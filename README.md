@@ -11,11 +11,29 @@
 | Quy ước code, API, DB, bảo mật, test, CI | [`docs/conventions/`](docs/conventions/) |
 | Luật cho AI (Claude Code) | [`CLAUDE.md`](CLAUDE.md), `apps/*/CLAUDE.md`, `packages/shared/CLAUDE.md` |
 
-## Làm việc với Claude Code (VS Code)
+## Làm việc với AI agent (Claude Code và Google Antigravity)
 
-- Repo có sẵn `.claude/`: hook tự chặn thao tác nguy hiểm và tự kiểm tra code, skill `/implement-issue <số>`, `/new-adr`, agent `code-reviewer`.
-- Bắt đầu một issue: mở Claude Code trong thư mục repo, gõ `/implement-issue 1`.
-- Yêu cầu: Node.js LTS, pnpm, Git, GitHub CLI (`gh auth login`).
+Một bộ luật dùng chung cho cả hai công cụ:
+
+| Thành phần | Nguồn duy nhất | Claude Code | Antigravity |
+| --- | --- | --- | --- |
+| Luật | `AGENTS.md` (gốc + `apps/*`, `packages/shared`) | `CLAUDE.md` nhập `@AGENTS.md` | Đọc trực tiếp `AGENTS.md` |
+| Lệnh `/implement-issue`, `/new-adr`, `/code-review` | `.agents/skills/*/SKILL.md` | `.claude/skills/*` gọi lại bản gốc | Đọc trực tiếp `.agents/skills/` |
+| Review độc lập | `.agents/skills/code-review/SKILL.md` | Agent `code-reviewer` | `/code-review` |
+| Chặn thao tác nguy hiểm | `scripts/agent-guards/rules.mjs` | Hook `.claude/settings.json` + git hooks | Git hooks |
+
+**Sau khi clone (bắt buộc, một lần):**
+
+```bash
+git config core.hooksPath .githooks
+gh auth login
+```
+
+**Bắt đầu một issue:** gõ `/implement-issue 1` trong Claude Code hoặc Antigravity. Nên review chéo: code bằng công cụ này, `/code-review` bằng công cụ kia.
+
+**Antigravity:** trong Settings, đặt chế độ chạy lệnh terminal ở mức cần duyệt.
+
+Yêu cầu: Node.js LTS, pnpm, Git, GitHub CLI.
 
 ## Trạng thái
 

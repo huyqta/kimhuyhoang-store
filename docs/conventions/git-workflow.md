@@ -22,7 +22,8 @@ Implements R2, R11, R13. Refs #31
 
 - Dùng template `.github/pull_request_template.md`, điền đủ: issue, quy tắc R liên quan, kế hoạch, test đã thêm, checklist bảo mật, migration, ảnh chụp màn hình (nếu UI).
 - `Closes #<số>` để tự đóng issue.
-- Chạy agent `code-reviewer` trước khi mở PR; dán tóm tắt kết quả review vào PR.
+- Review độc lập theo `.agents/skills/code-review/SKILL.md` trước khi mở PR (Claude Code: agent `code-reviewer`; Antigravity: `/code-review` trong hội thoại mới). Nên **chéo công cụ**: code bằng Claude Code thì review bằng Antigravity và ngược lại. Dán tóm tắt kết quả vào PR.
+- Không dùng `--no-verify`; git hooks phải bật (`git config core.hooksPath .githooks`).
 - Merge kiểu **squash**; tiêu đề PR theo Conventional Commits.
 
 ## Definition of Done (mọi issue)
@@ -32,4 +33,4 @@ Implements R2, R11, R13. Refs #31
 - [ ] `pnpm verify` và E2E xanh trên CI
 - [ ] Spec / ADR / tài liệu cập nhật nếu hành vi hoặc quyết định thay đổi
 - [ ] Không còn TODO, code chết, `console.log`, file tạm
-- [ ] Review bởi agent `code-reviewer` và chủ dự án
+- [ ] Review độc lập theo skill `code-review` (chéo công cụ nếu được) và chủ dự án

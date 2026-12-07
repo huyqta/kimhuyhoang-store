@@ -42,7 +42,8 @@ Closes #
 - [ ] Spec / ADR / `openapi.json` cập nhật nếu cần
 
 **Review**
-- [ ] Đã chạy agent `code-reviewer` – kết quả: <!-- ĐẠT / đã sửa các mục CHẶN -->
+- [ ] Đã review theo skill `code-review` bằng: <!-- Claude Code / Antigravity --> – kết quả: <!-- ĐẠT / đã sửa các mục CHẶN -->
+- [ ] Code được viết bằng: <!-- Claude Code / Antigravity / tay -->
 
 ## Ảnh chụp màn hình (nếu có UI)
 

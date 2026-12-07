@@ -47,8 +47,15 @@ Chạy tuần tự, dừng ở lỗi đầu tiên, giống hệt CI:
 - Secret: `CLOUDFLARE_API_TOKEN` (quyền tối thiểu: Workers, D1, R2 của account), `CLOUDFLARE_ACCOUNT_ID`.
 - Branch protection `main`: bắt buộc PR, bắt buộc `verify` + `e2e` + `security` xanh, cấm force push, cần 1 review (chủ dự án).
 
-## Hook của Claude Code (`.claude/settings.json`)
+## Lớp chặn cục bộ (chạy với mọi AI agent và cả khi commit tay)
 
-- `PreToolUse` (Edit/Write): chặn sửa migration đã commit, file bí mật, workflow CI, ADR đã có.
-- `PostToolUse` (Edit/Write): chạy Prettier + ESLint cho file vừa sửa, báo lỗi lại cho AI.
-- `Stop`: nếu có thay đổi code chưa kiểm tra, chạy `pnpm verify:quick`; đỏ thì AI phải sửa tiếp.
+Logic chặn viết **một lần** trong `scripts/agent-guards/rules.mjs`, dùng ở hai nơi:
+
+| Nơi | Áp dụng cho | Làm gì |
+| --- | --- | --- |
+| Git hooks `.githooks/` (bật bằng `git config core.hooksPath .githooks`; issue #1 thêm script `prepare` tự bật) | Mọi công cụ: Claude Code, Antigravity, commit tay | `pre-commit`: chặn file bí mật, sửa/xoá migration đã commit; file luật/hạ tầng chỉ commit được khi người đặt `ALLOW_PROTECTED_EDIT=1`; Prettier + ESLint file đang stage. `pre-push`: chặn push lên `main`, chạy `pnpm verify:quick` |
+| Hook Claude Code `.claude/settings.json` | Chỉ Claude Code | Chặn trước khi sửa file / chạy lệnh nguy hiểm; lint ngay sau mỗi lần sửa; `verify:quick` trước khi kết thúc lượt |
+
+Antigravity không có cơ chế hook tương đương; với Antigravity, git hooks + CI + branch protection là lớp chặn. Trong phần cài đặt của Antigravity, chủ dự án nên đặt chế độ chạy lệnh terminal ở mức **cần duyệt** (không tự động chạy mọi lệnh).
+
+Lớp cục bộ chỉ để phát hiện sớm – agent vẫn có thể lách trên máy. **Lớp chặn cuối cùng là CI + branch protection + CODEOWNERS** trên GitHub; không được nới các lớp này.
