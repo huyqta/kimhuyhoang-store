@@ -1,0 +1,39 @@
+# 04 – Mô hình dữ liệu (Cloudflare D1 / SQLite)
+
+18 bảng chính, một bảng ảo FTS5, hai bảng phụ. Hai bảng sổ là trung tâm: `stock_movements` (sổ biến động kho) và `customer_debt_ledger` (sổ công nợ); mọi chứng từ đều ghi vào đây.
+
+**Quy ước chung**
+
+- Khoá chính `TEXT` dạng ULID, sinh trước khi gửi batch (với chứng từ thì sinh trên trình duyệt – R13).
+- Thời gian `INTEGER` (Unix ms, UTC). Hiển thị và chốt ngày theo `Asia/Ho_Chi_Minh`.
+- Tiền `INTEGER` VNĐ; số lượng `INTEGER` × 1000 (R9).
+- Cột boolean là `INTEGER` 0/1.
+- Tên bảng, cột: `snake_case`, tiếng Anh.
+
+| Bảng | Trường chính | Ghi chú |
+| --- | --- | --- |
+| `stores` | id, code, name, address, phone, receipt_footer, is_active | Cửa hàng |
+| `users` | id, username, password_hash, full_name, role (`ADMIN`/`USER`), is_active | Tài khoản |
+| `user_stores` | user_id, store_id | Gán User vào cửa hàng (Admin thấy tất cả, không cần gán) |
+| `sessions` | id, user_id, current_store_id, expires_at, revoked_at, user_agent, created_at | Phiên đăng nhập web; khoá tài khoản hoặc đăng xuất từ xa thì phiên mất hiệu lực ngay |
+| `api_tokens` | id, name, token_hash, scopes, store_id, created_by, last_used_at, expires_at, revoked_at, created_at | Token cho tích hợp; chỉ hiện token một lần khi tạo (R14) |
+| `warehouses` | id, store_id (NULL = kho tổng), name, address, is_default_for_store, allow_negative_stock, is_active | Kho |
+| `categories` | id, name, parent_id | Nhóm hàng |
+| `products` | id, code, barcode, name, name_unaccent, category_id, unit, sale_price, cost_price, min_stock, image_key, is_active, created_at, updated_at | `name_unaccent` = tên bỏ dấu, chữ thường (đ → d); `image_key` trỏ tới ảnh trên R2 |
+| `products_fts` | code, barcode, name_unaccent | Bảng ảo FTS5 (external content trỏ về `products`), đồng bộ bằng trigger |
+| `store_prices` | store_id, product_id, sale_price, updated_at | Giá riêng theo cửa hàng (tuỳ chọn) |
+| `stock` | product_id, warehouse_id, quantity, updated_at | Tồn hiện tại; khoá (product_id, warehouse_id); trigger R3 |
+| `inventory_docs` | id, doc_no, store_id, type (`IMPORT`/`EXPORT`/`TRANSFER`), reason, warehouse_id, to_warehouse_id, supplier_name, status (`DRAFT`/`DONE`/`CANCELLED`), note, created_by, created_at, cancelled_by, cancelled_at | Phiếu nhập, xuất, chuyển kho |
+| `inventory_doc_items` | id, doc_id, product_id, quantity, unit_price | Dòng hàng của phiếu |
+| `customers` | id, code, name, phone (unique), address, group_name, debt_limit, debt_balance, created_at | Khách hàng dùng chung tất cả cửa hàng |
+| `invoices` | id, invoice_no, store_id, warehouse_id, type (`SALE`/`RETURN`), original_invoice_id, customer_id, subtotal, discount, total, paid_cash, paid_transfer, debt_amount, status (`DONE`/`CANCELLED`), created_by, created_at | Hoá đơn và phiếu trả; id do trình duyệt sinh (R13) |
+| `invoice_items` | id, invoice_id, product_id, quantity, unit_price, discount, cost_price, line_total | Lưu giá vốn tại thời điểm bán |
+| `debt_payments` | id, doc_no, customer_id, store_id, amount, method (`CASH`/`TRANSFER`), note, status, created_by, created_at | Phiếu thu nợ |
+| `customer_debt_ledger` | id, customer_id, store_id, amount (+ ghi nợ / − thu nợ), balance_after, ref_type (`INVOICE`/`PAYMENT`/`ADJUSTMENT`), ref_id, created_by, created_at | Sổ công nợ |
+| `stock_movements` | id, product_id, warehouse_id, quantity_change (+/−), quantity_after, ref_type (`INVOICE`/`INVENTORY_DOC`), ref_id, created_by, created_at | Nguồn cho thẻ kho và báo cáo XNT |
+
+**Bảng phụ:** `doc_counters` (store_id, doc_type, last_no) cho R8; `audit_logs` (id, actor_id, action, entity, entity_id, reason, payload, created_at) cho huỷ / điều chỉnh / thay đổi quyền.
+
+**Index bắt buộc:** `invoices (store_id, created_at)`, `stock_movements (product_id, warehouse_id, created_at)`, `customer_debt_ledger (customer_id, created_at)`, `products (barcode)` unique, `customers (phone)` unique, `sessions (user_id)`, `api_tokens (token_hash)` unique.
+
+**Báo cáo XNT** kỳ A–B lấy từ `stock_movements`: tồn đầu kỳ = tổng `quantity_change` trước A; nhập = tổng phần dương trong kỳ; xuất = tổng phần âm trong kỳ; tồn cuối = tồn đầu + nhập − xuất. Với dữ liệu của gia đình, tính thẳng từ sổ là đủ nhanh; chỉ thêm bảng chốt tồn theo ngày khi đo thấy báo cáo chậm.

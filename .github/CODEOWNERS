@@ -1,0 +1,7 @@
+# Chủ dự án review mọi thay đổi; đặc biệt file luật, hạ tầng và migration.
+* @huyqta
+/CLAUDE.md @huyqta
+/.claude/ @huyqta
+/.github/ @huyqta
+/docs/ @huyqta
+/apps/worker/migrations/ @huyqta

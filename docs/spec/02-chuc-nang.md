@@ -1,0 +1,63 @@
+# 02 – Chức năng (F1–F8)
+
+## F1. Quản lý hàng hoá
+
+- Thêm, sửa, ngừng kinh doanh hàng hoá (không xoá cứng nếu hàng đã có giao dịch – R10).
+- Thông tin: mã hàng (tự sinh hoặc nhập tay), mã vạch (không trùng), tên, nhóm hàng, đơn vị tính, giá bán, giá vốn, tồn tối thiểu, ảnh, ghi chú.
+- Tìm theo mã, tên, mã vạch bằng FTS5 trên cột tên đã bỏ dấu (gõ "ca phe" ra "cà phê"); lọc theo nhóm, trạng thái, sắp hết hàng.
+- Nhập danh mục hàng loạt từ file Excel theo mẫu.
+
+## F2. Quản lý cửa hàng và kho
+
+- Cửa hàng: thêm, sửa, ngừng hoạt động (tên, địa chỉ, số điện thoại, thông tin in trên hoá đơn).
+- Kho: thêm, sửa, ngừng sử dụng; mỗi kho thuộc một cửa hàng, hoặc là kho tổng (`store_id = NULL`).
+- Mỗi cửa hàng có đúng một kho bán hàng mặc định; hoá đơn của cửa hàng trừ tồn ở kho này.
+- Gán User vào một hoặc nhiều cửa hàng; User chỉ thấy dữ liệu của cửa hàng được gán, Admin thấy tất cả.
+- Giá bán riêng theo cửa hàng (tuỳ chọn); không đặt thì dùng giá bán chung.
+
+## F3. Nhập kho
+
+- Phiếu nhập: kho nhận, nhà cung cấp (nhập tự do), ngày, danh sách hàng với số lượng và đơn giá nhập, ghi chú.
+- Trạng thái: **Nháp** (chưa ảnh hưởng tồn) và **Hoàn thành** (cộng tồn, cập nhật giá vốn – R6).
+- Lý do nhập: mua hàng, khách trả hàng, kiểm kê thừa, nhập tồn đầu kỳ.
+- Chỉ Admin tạo phiếu nhập.
+
+## F4. Xuất kho (không phải bán)
+
+- Phiếu xuất: kho xuất, lý do (huỷ hàng hỏng, dùng nội bộ, trả nhà cung cấp, kiểm kê thiếu), danh sách hàng và số lượng.
+- Chuyển kho: một phiếu trừ kho A và cộng kho B cùng lúc (R7).
+- Chỉ Admin tạo phiếu xuất / chuyển kho.
+
+## F5. Bán hàng
+
+- Chọn cửa hàng đang làm việc (nếu được gán nhiều cửa hàng); quét mã vạch hoặc gõ tên để thêm hàng; sửa số lượng; giảm giá theo dòng hoặc cả đơn.
+- Khi mở màn hình, trình duyệt tải một lần danh mục hàng đang kinh doanh kèm giá của cửa hàng (và làm mới định kỳ). Tìm và quét mã chạy trên trình duyệt, không gọi API mỗi lần gõ phím. Tồn vẫn được kiểm tra lại khi lưu (R3).
+- Hiện tồn hiện tại ở kho bán hàng cạnh mỗi dòng; cảnh báo nếu bán vượt tồn.
+- Thanh toán: tiền mặt, chuyển khoản, hoặc trả một phần; phần thiếu ghi nợ cho khách. Tính tiền thừa trả khách.
+- Ghi nợ bắt buộc chọn khách hàng có tên và số điện thoại; không ghi nợ cho "Khách lẻ". Vượt hạn mức nợ: chỉ Admin được cho vượt.
+- Mỗi giỏ hàng có sẵn mã hoá đơn (ULID) sinh trên trình duyệt; bấm Thanh toán hai lần hoặc mạng gửi lại cũng chỉ tạo một hoá đơn (R13).
+- Lưu hoá đơn → tự trừ tồn ngay, cộng công nợ nếu có; in hoá đơn khổ K80 hoặc A5, hiện nợ cũ và nợ mới.
+- Trả hàng: phiếu trả gắn với hoá đơn gốc, cộng lại tồn; nếu hoá đơn gốc còn nợ thì trừ vào nợ trước, sau đó mới hoàn tiền.
+
+## F6. Lịch sử
+
+- **Lịch sử bán hàng**: danh sách hoá đơn, lọc theo ngày, nhân viên, khách, trạng thái; xem chi tiết, in lại, huỷ (chỉ Admin). User chỉ thấy hoá đơn của mình.
+- **Lịch sử nhập / xuất**: danh sách phiếu, lọc theo ngày, kho, loại phiếu.
+- **Thẻ kho**: chọn một mặt hàng + kho, xem từng dòng biến động theo thời gian (chứng từ, số lượng vào/ra, tồn sau giao dịch).
+
+## F7. Tồn kho và báo cáo
+
+- Bảng tồn hiện tại theo kho: số lượng, giá vốn, giá trị tồn (User không thấy giá vốn).
+- Báo cáo xuất – nhập – tồn theo kỳ: tồn đầu kỳ, tổng nhập, tổng xuất, tồn cuối kỳ cho từng mặt hàng.
+- Báo cáo bán hàng: doanh thu, giá vốn, lãi gộp theo ngày / tháng / cửa hàng; top hàng bán chạy.
+- Danh sách hàng dưới mức tồn tối thiểu.
+- Xuất các báo cáo ra Excel (tạo file trên trình duyệt).
+
+## F8. Công nợ khách hàng
+
+- Danh mục khách hàng: mã, tên, số điện thoại (không trùng), địa chỉ, nhóm khách, hạn mức nợ, ghi chú; dùng chung cho tất cả cửa hàng.
+- Ghi nợ phát sinh tự động từ hoá đơn bán thiếu tiền.
+- Phiếu thu nợ: chọn khách, số tiền, hình thức (tiền mặt / chuyển khoản), cửa hàng thu; tự phân bổ vào các hoá đơn nợ cũ nhất trước, hoặc chọn hoá đơn cụ thể. Không thu vượt dư nợ.
+- Sổ công nợ từng khách: từng dòng phát sinh nợ, thu nợ, điều chỉnh, kèm dư nợ sau mỗi dòng.
+- Danh sách khách đang nợ, lọc theo cửa hàng, số tiền, tuổi nợ (0–30, 31–60, trên 60 ngày).
+- Phiếu điều chỉnh công nợ (xoá nợ, sửa sai) chỉ Admin được tạo, bắt buộc ghi lý do.

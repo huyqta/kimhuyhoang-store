@@ -1,0 +1,64 @@
+# 06 – Kiến trúc, API và yêu cầu phi chức năng
+
+## Kiến trúc triển khai
+
+Toàn bộ hệ thống chạy trên gói **Cloudflare Workers Free (0 đồng/tháng)** trong **một Worker duy nhất** tại `store.kimhuyhoang.com`: giao diện là file tĩnh (không tốn lượt request), API chạy bằng Hono ở `/api/v1/*`. Frontend và API cùng tên miền nên cookie đăng nhập dùng chung, không cần CORS cho web.
+
+| Thành phần | Công nghệ | Ghi chú |
+| --- | --- | --- |
+| Frontend | Next.js `output: 'export'` (static export), React | Build ra file tĩnh, phục vụ bằng Workers Static Assets. Không dùng SSR, Server Actions, middleware, `next/image` |
+| Backend API | Hono + `@hono/zod-openapi` | Cùng Worker; chỉ `/api/*` chạy code (`run_worker_first`) |
+| Schema dùng chung | Zod trong `packages/shared` | Một schema cho form, kiểm tra đầu vào API và tài liệu OpenAPI |
+| Cơ sở dữ liệu | Cloudflare D1 | Tạo với `--location apac`, tắt read replication |
+| Truy cập DB | Drizzle ORM (driver D1) | Dùng `db.batch()`; **không** dùng Prisma |
+| Tìm hàng hoá | FTS5 trong D1 + danh mục tải về trình duyệt | |
+| Ảnh, file, sao lưu | Cloudflare R2 | Location hint `apac` |
+| Xác thực web | Cookie httpOnly chứa mã phiên; bảng `sessions`; PBKDF2 (WebCrypto) | Không dùng JWT |
+| Xác thực tích hợp | API token (`Authorization: Bearer`), webhook secret | Sau phiên bản 1 |
+| Tác vụ định kỳ | Cron Trigger trên cùng Worker (`scheduled`) | Sao lưu `30 17 * * *` (00:30 giờ VN; cron theo UTC) |
+
+## Khu vực (region)
+
+- Worker: không chọn region; Cloudflare tự chạy gần người dùng.
+- D1: `--location apac` cho cả staging và production (chỉ đặt được lúc tạo database).
+- R2: location hint `apac`.
+
+## Giới hạn gói Workers Free (bắt buộc tôn trọng khi code)
+
+| Giới hạn | Mức | Cách giữ trong hạn mức |
+| --- | --- | --- |
+| Request chạy code Worker | 100.000 / ngày (reset 0h UTC = 7h sáng VN); vượt thì lỗi 1027 | File tĩnh không tính; màn hình bán tìm trên danh mục đã tải |
+| CPU mỗi request | 10 ms | Hono nhẹ; chờ D1 không tính CPU; việc nặng (xuất Excel) làm trên trình duyệt |
+| Subrequest mỗi request | 50 | Đủ cho gửi tin Telegram / Zalo, đọc ghi R2 |
+| D1 | 500 MB / database; 5 triệu dòng đọc, 100.000 dòng ghi / ngày | Index đúng; không quét cả bảng |
+| D1 Time Travel | 7 ngày | Sao lưu hằng đêm ra R2, giữ 30 bản |
+| Cron Trigger | 5 / tài khoản | Dùng 1–2 |
+
+Vượt các mức này thì nâng gói Workers Paid (5 USD/tháng), không phải sửa code.
+
+## Giao dịch trên D1
+
+D1 không có `BEGIN/COMMIT` tương tác và không có `SELECT … FOR UPDATE`. `db.batch()` chạy các câu lệnh như một giao dịch. Mọi nghiệp vụ ghi phải là **một batch**, với kiểm tra đặt trong SQL (trigger, ràng buộc, subquery), không đặt trong JavaScript giữa hai lần ghi. Xem R2–R4, R6, R8, R11, R13 và ADR 0002.
+
+## API v1 và tích hợp
+
+- Đường dẫn `/api/v1/...`; tài liệu OpenAPI sinh tự động tại `/api/v1/openapi.json` từ schema Zod.
+- Ba cách xác thực: cookie phiên (web); API token `Authorization: Bearer` có scope (`stock:read`, `sales:read`, `debt:write`…); webhook riêng `/api/v1/webhooks/telegram`, `/api/v1/webhooks/zalo`.
+- Webhook Telegram kiểm tra header `X-Telegram-Bot-Api-Secret-Token`; Zalo kiểm tra chữ ký. Secret trong Worker secrets.
+- Webhook trả `200` ngay, xử lý nền bằng `ctx.waitUntil()`.
+
+## Yêu cầu phi chức năng
+
+- Lưu hoá đơn < 1 giây; tìm hàng < 300 ms với 10.000 mặt hàng.
+- Bảo mật: xem `docs/conventions/security.md`.
+- Thời gian lưu UTC; hiển thị `dd/mm/yyyy`, tiền `1.250.000đ`, múi giờ `Asia/Ho_Chi_Minh`.
+- Sao lưu: Time Travel 7 ngày + bản xuất hằng đêm trên R2 (30 bản).
+
+## Lộ trình
+
+0. Nền tảng kỹ thuật (monorepo, Worker, D1/R2 `apac`, CI/CD, đo CPU).
+1. Nền tảng nghiệp vụ (đăng nhập, phân quyền, cửa hàng, kho, hàng hoá – F1, F2).
+2. Kho (F3, F4, thẻ kho).
+3. Bán hàng và công nợ (F5, F6, F8).
+4. Báo cáo & vận hành (F7, sao lưu).
+5. Sau phiên bản 1: API token, bot Telegram, Zalo OA.
