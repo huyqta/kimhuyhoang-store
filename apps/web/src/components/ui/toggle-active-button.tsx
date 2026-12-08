@@ -2,10 +2,10 @@
 
 import { Ban, RotateCcw } from 'lucide-react'
 import type { ComponentProps } from 'react'
-import { Confirm } from '../../../components/ui/confirm'
-import { FormDialog } from '../../../components/ui/form-dialog'
-import { IconButton } from '../../../components/ui/icon-button'
-import { t } from '../../../i18n/vi'
+import { t } from '../../i18n/vi'
+import { Confirm } from './confirm'
+import { FormDialog } from './form-dialog'
+import { IconButton } from './icon-button'
 
 interface Target {
   id: string
@@ -26,7 +26,7 @@ function ToggleConfirm({
   useToggle,
   onDone,
 }: Readonly<Omit<ToggleActiveProps, 'label'> & { onDone: () => void }>) {
-  const confirmLabel = target.isActive ? t.stores.deactivateAction : t.stores.activateAction
+  const confirmLabel = target.isActive ? t.common.deactivate : t.common.reactivate
   const toggle = useToggle(target)
   return <Confirm question={question} confirmLabel={confirmLabel} action={toggle} onDone={onDone} />
 }

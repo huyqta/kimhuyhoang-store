@@ -6,12 +6,12 @@ import { useId } from 'react'
 import { Button } from '../../../components/ui/button'
 import { FormDialog } from '../../../components/ui/form-dialog'
 import { IconButton } from '../../../components/ui/icon-button'
+import { ToggleActiveButton } from '../../../components/ui/toggle-active-button'
 import { LoadError } from '../../../components/ui/load-error'
 import { Loading } from '../../../components/ui/loading'
 import { t } from '../../../i18n/vi'
 import { useStores, useToggleStoreActive, useWarehouses } from '../queries'
 import { CreateStoreForm, EditStoreForm } from './StoreForms'
-import { ToggleActiveButton } from './ToggleActiveButton'
 import { WarehouseList } from './WarehouseList'
 
 function StoreSection({ store, warehouses }: Readonly<{ store: Store; warehouses: Warehouse[] }>) {

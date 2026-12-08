@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatMoney } from './money'
+import { formatMoney, parseMoney } from './money'
 
 describe('formatMoney', () => {
   it.each([
@@ -18,4 +18,18 @@ describe('formatMoney', () => {
       expect(() => formatMoney(amount)).toThrow(RangeError)
     },
   )
+})
+
+describe('parseMoney', () => {
+  it.each([
+    ['0', 0],
+    [' 125000 ', 125_000],
+    ['1.250.000', 1_250_000],
+  ])('R9: "%s" → %i', (text, amount) => {
+    expect(parseMoney(text)).toBe(amount)
+  })
+
+  it.each(['', 'abc', '-1', '1,5', '1.25', '99999999999999999999'])('từ chối "%s"', (text) => {
+    expect(parseMoney(text)).toBeNull()
+  })
 })

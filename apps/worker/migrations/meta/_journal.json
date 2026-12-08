@@ -71,6 +71,13 @@
       "when": 1796752033627,
       "tag": "0009_index_stock_by_warehouse",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1796753925704,
+      "tag": "0010_add_product_note_and_name_index",
+      "breakpoints": true
     }
   ]
 }

@@ -49,12 +49,15 @@ export const products = sqliteTable(
     /** Số lượng × 1000. */
     minStock: integer('min_stock').notNull().default(0),
     imageKey: text('image_key'),
+    note: text('note').notNull().default(''),
     isActive: integer('is_active', { mode: 'boolean' }).notNull().default(true),
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
   },
   (table) => [
     uniqueIndex('products_barcode').on(table.barcode),
+    // Thứ tự của danh sách hàng.
+    index('products_by_name').on(table.nameUnaccent, table.id),
     // Lọc theo nhóm, và kiểm tra khoá ngoại khi xoá nhóm.
     index('products_category_id').on(table.categoryId),
     // Hàng không có barcode lưu NULL: chuỗi rỗng sẽ đụng UNIQUE.
