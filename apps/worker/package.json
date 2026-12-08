@@ -5,11 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "node ../../scripts/ensure-assets-dir.mjs && wrangler dev",
-    "build": "node ../../scripts/ensure-assets-dir.mjs && wrangler deploy --dry-run --outdir dist"
+    "build": "node ../../scripts/ensure-assets-dir.mjs && wrangler deploy --dry-run --outdir dist --env=\"\""
   },
   "dependencies": {
+    "@hono/zod-openapi": "catalog:",
     "@kimhuyhoang/shared": "workspace:*",
-    "hono": "catalog:"
+    "hono": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "catalog:",

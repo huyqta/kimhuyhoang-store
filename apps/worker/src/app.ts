@@ -1,6 +1,6 @@
-import { ErrorCode, errorBody } from '@kimhuyhoang/shared'
-import { Hono } from 'hono'
+import { createApp } from './create-app'
+import { registerSystemRoutes } from './routes/system'
 
-export const app = new Hono()
+export const app = createApp()
 
-app.notFound((c) => c.json(errorBody(ErrorCode.NotFound, 'Không tìm thấy'), 404))
+registerSystemRoutes(app)

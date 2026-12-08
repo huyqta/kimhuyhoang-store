@@ -1,0 +1,38 @@
+import type { Hook } from '@hono/zod-openapi'
+import { DomainError, ErrorCode, errorBody } from '@kimhuyhoang/shared'
+import type { Context, Env } from 'hono'
+import { HTTPException } from 'hono/http-exception'
+import { logError } from '../lib/logger'
+
+// Record đầy đủ: thêm mã lỗi mới mà quên khai báo HTTP status thì không biên dịch được.
+const STATUS = {
+  [ErrorCode.ValidationError]: 400,
+  [ErrorCode.Unauthenticated]: 401,
+  [ErrorCode.NotFound]: 404,
+  [ErrorCode.InternalError]: 500,
+} as const satisfies Record<ErrorCode, number>
+
+export const validationHook: Hook<unknown, Env, string, unknown> = (result, c) => {
+  if (result.success) return
+  const body = errorBody(ErrorCode.ValidationError, 'Dữ liệu không hợp lệ', result.error.issues)
+  return c.json(body, STATUS[ErrorCode.ValidationError])
+}
+
+export function handleError(error: Error, c: Context): Response {
+  if (error instanceof DomainError) {
+    return c.json(errorBody(error.code, error.message, error.details), STATUS[error.code])
+  }
+  // Validator của Hono ném HTTPException khi JSON hỏng (400) hoặc sai Content-Type (415).
+  if (error instanceof HTTPException && (error.status === 400 || error.status === 415)) {
+    const body = errorBody(ErrorCode.ValidationError, 'Dữ liệu không hợp lệ')
+    return c.json(body, STATUS[ErrorCode.ValidationError])
+  }
+  logError({
+    requestId: c.req.header('cf-ray') ?? crypto.randomUUID(),
+    method: c.req.method,
+    path: c.req.path,
+    error: error.stack ?? error.message,
+  })
+  const body = errorBody(ErrorCode.InternalError, 'Lỗi hệ thống')
+  return c.json(body, STATUS[ErrorCode.InternalError])
+}

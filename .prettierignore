@@ -8,6 +8,7 @@ coverage/
 playwright-report/
 test-results/
 next-env.d.ts
+apps/worker/openapi.json
 
 # Tài liệu và file luật viết tay: không để công cụ viết lại.
 *.md
