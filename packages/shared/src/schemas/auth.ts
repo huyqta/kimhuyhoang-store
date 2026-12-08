@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { Id, IdParams } from './id'
 import { pageOf } from './pagination'
 
 export const PASSWORD_MAX_LENGTH = 128
@@ -37,6 +38,4 @@ export const SessionList = pageOf(
 
 export type SessionList = z.infer<typeof SessionList>
 
-export const UserParams = z.object({ id: z.string().min(1).max(64) })
-
-export const SessionParams = UserParams.extend({ sessionId: z.string().min(1).max(64) })
+export const SessionParams = IdParams.extend({ sessionId: Id })

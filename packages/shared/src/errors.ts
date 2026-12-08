@@ -9,6 +9,9 @@ export const ErrorCode = {
   DocumentCompleted: 'DOCUMENT_COMPLETED',
   DuplicateBarcode: 'DUPLICATE_BARCODE',
   CannotDeactivateSelf: 'CANNOT_DEACTIVATE_SELF',
+  DuplicateCategoryName: 'DUPLICATE_CATEGORY_NAME',
+  CategoryInUse: 'CATEGORY_IN_USE',
+  CategoryCycle: 'CATEGORY_CYCLE',
   RateLimited: 'RATE_LIMITED',
   InternalError: 'INTERNAL_ERROR',
 } as const

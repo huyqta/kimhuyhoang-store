@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm'
 import {
   type AnySQLiteColumn,
   check,
+  index,
   integer,
   primaryKey,
   sqliteTable,
@@ -17,8 +18,17 @@ export const categories = sqliteTable(
     id: text('id').primaryKey(),
     name: text('name').notNull(),
     parentId: text('parent_id').references((): AnySQLiteColumn => categories.id),
+    /** Tên viết thường (giữ dấu) để chặn trùng; `lower()` của SQLite chỉ đổi được ASCII. */
+    nameKey: text('name_key').notNull().default(''),
   },
-  (table) => [check('categories_not_own_parent', sql`${bare(table.parentId)} <> ${bare(table.id)}`)],
+  (table) => [
+    check('categories_not_own_parent', sql`${bare(table.parentId)} <> ${bare(table.id)}`),
+    uniqueIndex('categories_sibling_name').on(table.parentId, table.nameKey),
+    // UNIQUE coi các NULL là khác nhau nên nhóm gốc cần index riêng.
+    uniqueIndex('categories_root_name')
+      .on(table.nameKey)
+      .where(sql`${bare(table.parentId)} IS NULL`),
+  ],
 )
 
 // Bảng ảo `products_fts` và trigger đồng bộ nằm trong migration viết tay. FTS5 trỏ vào rowid
@@ -45,6 +55,8 @@ export const products = sqliteTable(
   },
   (table) => [
     uniqueIndex('products_barcode').on(table.barcode),
+    // Lọc theo nhóm, và kiểm tra khoá ngoại khi xoá nhóm.
+    index('products_category_id').on(table.categoryId),
     // Hàng không có barcode lưu NULL: chuỗi rỗng sẽ đụng UNIQUE.
     check('products_barcode_not_empty', sql`${bare(table.barcode)} <> ''`),
     isNonNegativeInteger('products_sale_price_valid', table.salePrice),

@@ -4,6 +4,7 @@
 
 - Thêm, sửa, ngừng kinh doanh hàng hoá (không xoá cứng nếu hàng đã có giao dịch – R10).
 - Thông tin: mã hàng (tự sinh hoặc nhập tay), mã vạch (không trùng), tên, nhóm hàng, đơn vị tính, giá bán, giá vốn, tồn tối thiểu, ảnh, ghi chú.
+- Nhóm hàng lồng nhiều cấp, dùng chung toàn chuỗi; Admin thêm, sửa, xoá, User chỉ xem. Không trùng tên trong cùng nhóm cha (không phân biệt hoa thường, có phân biệt dấu). Chỉ xoá được nhóm không có nhóm con và không có hàng.
 - Tìm theo mã, tên, mã vạch bằng FTS5 trên cột tên đã bỏ dấu (gõ "ca phe" ra "cà phê"); lọc theo nhóm, trạng thái, sắp hết hàng.
 - Nhập danh mục hàng loạt từ file Excel theo mẫu.
 
