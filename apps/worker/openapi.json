@@ -77,6 +77,56 @@
           "lines"
         ]
       },
+      "StoreChoices": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "code",
+                "name"
+              ]
+            }
+          },
+          "currentStoreId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "currentStoreId"
+        ]
+      },
+      "SelectStoreInput": {
+        "type": "object",
+        "properties": {
+          "storeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "storeId"
+        ]
+      },
       "CurrentUser": {
         "type": "object",
         "properties": {
@@ -273,6 +323,44 @@
           },
           "409": {
             "description": "Không đủ tồn kho"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/stores": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Cửa hàng được dùng",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoreChoices"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/current-store": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelectStoreInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Đã chọn"
+          },
+          "404": {
+            "description": "Không tìm thấy"
           }
         }
       }

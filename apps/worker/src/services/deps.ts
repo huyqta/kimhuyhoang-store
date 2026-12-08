@@ -16,6 +16,7 @@ export interface Actor {
   fullName: string
   role: CurrentUser['role']
   sessionId: string
+  /** R12: cửa hàng đang làm việc, đã kiểm tra còn quyền ở request này; `null` khi chưa chọn. */
   currentStoreId: string | null
 }
 

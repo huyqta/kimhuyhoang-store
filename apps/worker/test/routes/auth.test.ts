@@ -1,36 +1,8 @@
 import { CurrentUser, SessionList } from '@kimhuyhoang/shared'
-import { env, exports } from 'cloudflare:workers'
+import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
+import { call, cookieFor, loginRequest as login } from '../factories/http'
 import { createUser, PASSWORD } from '../factories/users'
-
-const ORIGIN = 'http://localhost'
-
-interface Options {
-  cookie?: string
-  body?: unknown
-  headers?: Record<string, string>
-}
-
-const call = (method: string, path: string, { cookie, body, headers }: Options = {}) =>
-  exports.default.fetch(`${ORIGIN}/api/v1${path}`, {
-    method,
-    headers: {
-      origin: ORIGIN,
-      ...(cookie && { cookie }),
-      ...(body !== undefined && { 'content-type': 'application/json' }),
-      ...headers,
-    },
-    ...(body !== undefined && { body: JSON.stringify(body) }),
-  })
-
-const login = (username: string, password = PASSWORD) =>
-  call('POST', '/auth/login', { body: { username, password } })
-
-/** Đăng nhập qua API, trả header Cookie cho request sau. */
-async function cookieFor(username: string) {
-  const response = await login(username)
-  return response.headers.get('set-cookie')?.split(';')[0] ?? ''
-}
 
 describe('đăng nhập / đăng xuất', () => {
   it('đặt cookie sid httpOnly, Secure, SameSite=Lax; me trả người dùng; đăng xuất thì hết', async () => {

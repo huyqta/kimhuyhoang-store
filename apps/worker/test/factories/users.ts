@@ -1,9 +1,9 @@
 import { eq } from 'drizzle-orm'
-import { sessions, users } from '../../src/db/schema/users'
+import { sessions, userStores, users } from '../../src/db/schema/users'
 import { hashPassword } from '../../src/lib/password'
 import type { Actor, ServiceDeps } from '../../src/services/deps'
 import { newUuid } from '../../src/lib/uuid'
-import { login } from '../../src/services/auth'
+import { login, resolveSession } from '../../src/services/auth'
 import { db } from './catalog'
 
 export const PASSWORD = 'mat-khau-thu'
@@ -46,3 +46,13 @@ export async function signIn(deps: ServiceDeps, values: Partial<typeof users.$in
 }
 
 export const sessionsOf = (userId: string) => db.select().from(sessions).where(eq(sessions.userId, userId))
+
+export const assignStores = (userId: string, ...storeIds: string[]) =>
+  db.insert(userStores).values(storeIds.map((storeId) => ({ userId, storeId })))
+
+/** Actor đúng như middleware dựng từ cookie ở request tiếp theo. */
+export async function actorOf(deps: ServiceDeps, token: string): Promise<Actor> {
+  const session = await resolveSession(deps, token)
+  if (!session) throw new Error('Phiên không còn hiệu lực')
+  return session.actor
+}
