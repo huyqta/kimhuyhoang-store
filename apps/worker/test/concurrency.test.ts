@@ -1,0 +1,29 @@
+import { exports } from 'cloudflare:workers'
+import { describe, expect, it } from 'vitest'
+import { invoiceExists, movementsOf, seedStock, stockOf } from './factories/spike-stock'
+
+const sell = (id: string, productId: string) =>
+  exports.default.fetch('http://localhost/api/v1/system/spike-sale', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id, lines: [{ productId, quantityMilli: 1000 }] }),
+  })
+
+describe('đồng thời', () => {
+  it('R4: hai request cùng mua món còn 1 cái thì chỉ một request thành công', async () => {
+    const last = await seedStock(1000)
+
+    const ids = ['01JEH0000000000000000000EE', '01JEH0000000000000000000FF']
+
+    const responses = await Promise.all(ids.map((id) => sell(id, last)))
+
+    expect(responses.map((r) => r.status).sort()).toEqual([201, 409])
+    expect(await stockOf(last)).toBe(0)
+    // Request thua không để lại hoá đơn dở dang.
+    const winner = ids[responses.findIndex((r) => r.status === 201)]
+    expect(await Promise.all(ids.map(invoiceExists))).toEqual(ids.map((id) => id === winner))
+    expect(await movementsOf(last)).toEqual([
+      { invoice_id: winner, quantity_change: -1000, quantity_after: 0 },
+    ])
+  })
+})
