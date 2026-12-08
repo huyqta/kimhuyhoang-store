@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
+import { AppShell } from '../features/shell/components/AppShell'
 import { t } from '../i18n/vi'
 import './globals.css'
 import { Providers } from './providers'
@@ -13,7 +14,9 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html lang="vi">
       <body className="min-h-dvh bg-surface text-ink antialiased">
-        <Providers>{children}</Providers>
+        <Providers>
+          <AppShell>{children}</AppShell>
+        </Providers>
       </body>
     </html>
   )

@@ -1,18 +1,13 @@
 // pnpm db:seed [--staging | --production] – tạo Admin đầu tiên, cửa hàng và kho mặc định.
 // Mặc định ghi vào D1 local. Mật khẩu lấy từ SEED_ADMIN_PASSWORD, tên từ SEED_ADMIN_USERNAME.
-import { execFileSync } from 'node:child_process'
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { createInterface } from 'node:readline/promises'
-import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { buildSeedSql } from '../apps/worker/src/db/seed'
 import { hashPassword } from '../apps/worker/src/lib/password'
 import { PASSWORD_MAX_LENGTH } from '../packages/shared/src/schemas/auth'
+import { executeSql } from './d1'
 
 const MIN_PASSWORD_LENGTH = 8
-const worker = fileURLToPath(new URL('../apps/worker/', import.meta.url))
-// Đường dẫn tương đối để không phải bọc nháy khi chạy qua shell trên Windows.
-const SQL_FILE = '.wrangler/seed.sql'
 
 const { values } = parseArgs({
   options: { staging: { type: 'boolean' }, production: { type: 'boolean' } },
@@ -45,17 +40,5 @@ const statements = buildSeedSql({
 const WRANGLER_TARGET = { staging: ['--remote', '--env=staging'], production: ['--remote', '--env='] }
 const target = remote ? WRANGLER_TARGET[remote] : ['--local']
 
-mkdirSync(`${worker}.wrangler`, { recursive: true })
-writeFileSync(`${worker}${SQL_FILE}`, `${statements.join(';\n')};\n`)
-try {
-  const command = ['--filter', '@kimhuyhoang/worker', 'exec', 'wrangler', 'd1', 'execute', 'DB']
-  execFileSync('pnpm', [...command, ...target, `--file=${SQL_FILE}`], {
-    cwd: worker,
-    stdio: 'inherit',
-    shell: process.platform === 'win32',
-  })
-} finally {
-  // File chứa hash mật khẩu.
-  rmSync(`${worker}${SQL_FILE}`, { force: true })
-}
+executeSql(statements, target)
 process.stdout.write('Xong. Bảng đã có dữ liệu được giữ nguyên, kể cả mật khẩu cũ.\n')

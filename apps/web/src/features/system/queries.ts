@@ -1,13 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 import { api } from '../../lib/api/client'
+import { unwrap } from '../../lib/api/errors'
 
 export function useHealth() {
   return useQuery({
     queryKey: ['system', 'health'],
-    queryFn: async () => {
-      const { data, response } = await api.GET('/api/v1/health')
-      if (!data) throw new Error(`HTTP ${String(response.status)}`)
-      return data
-    },
+    queryFn: async () => unwrap(await api.GET('/api/v1/health')),
   })
 }

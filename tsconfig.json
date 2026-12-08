@@ -5,5 +5,11 @@
     "resolveJsonModule": true,
     "types": ["node"]
   },
-  "include": ["vitest.config.ts", "scripts/openapi.ts", "scripts/seed.ts", "scripts/workers-globals.d.ts"]
+  "include": [
+    "vitest.config.ts",
+    "scripts/openapi.ts",
+    "scripts/seed.ts",
+    "scripts/e2e-seed.ts",
+    "scripts/workers-globals.d.ts"
+  ]
 }

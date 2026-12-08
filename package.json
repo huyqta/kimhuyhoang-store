@@ -21,6 +21,7 @@
     "db:migrate:local": "pnpm --filter @kimhuyhoang/worker db:migrate:local",
     "db:check": "node scripts/db-check.mjs",
     "db:seed": "tsx scripts/seed.ts",
+    "db:seed:e2e": "tsx scripts/e2e-seed.ts",
     "api:generate": "tsx scripts/openapi.ts",
     "api:check": "tsx scripts/openapi.ts --check",
     "check:deps": "node scripts/check-deps.mjs",
