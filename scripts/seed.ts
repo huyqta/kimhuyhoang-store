@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { buildSeedSql } from '../apps/worker/src/db/seed'
 import { hashPassword } from '../apps/worker/src/lib/password'
+import { PASSWORD_MAX_LENGTH } from '../packages/shared/src/schemas/auth'
 
 const MIN_PASSWORD_LENGTH = 8
 const worker = fileURLToPath(new URL('../apps/worker/', import.meta.url))
@@ -29,8 +30,10 @@ if (remote) {
 }
 
 const password = process.env.SEED_ADMIN_PASSWORD ?? ''
-if (password.length < MIN_PASSWORD_LENGTH) {
-  throw new Error(`Đặt SEED_ADMIN_PASSWORD, tối thiểu ${String(MIN_PASSWORD_LENGTH)} ký tự.`)
+// Dài hơn mức API đăng nhập nhận thì tạo ra Admin không đăng nhập được.
+if (password.length < MIN_PASSWORD_LENGTH || password.length > PASSWORD_MAX_LENGTH) {
+  const range = `${String(MIN_PASSWORD_LENGTH)}–${String(PASSWORD_MAX_LENGTH)}`
+  throw new Error(`Đặt SEED_ADMIN_PASSWORD, dài ${range} ký tự.`)
 }
 
 const statements = buildSeedSql({

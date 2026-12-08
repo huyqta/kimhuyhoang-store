@@ -1,4 +1,4 @@
-import type { Database } from './db/client'
+import type { Actor, ServiceDeps } from './services/deps'
 
 /** Binding và biến khai báo trong wrangler.jsonc. */
 export interface Bindings {
@@ -9,5 +9,6 @@ export interface Bindings {
 
 export interface AppEnv {
   Bindings: Bindings
-  Variables: { db: Database }
+  /** `actor` chỉ có ở route `user` / `admin` (do requireAuth gắn). */
+  Variables: { deps: ServiceDeps; actor: Actor }
 }

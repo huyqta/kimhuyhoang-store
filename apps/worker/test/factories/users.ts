@@ -1,0 +1,47 @@
+import { eq } from 'drizzle-orm'
+import { sessions, users } from '../../src/db/schema/users'
+import { hashPassword } from '../../src/lib/password'
+import type { Actor, ServiceDeps } from '../../src/services/deps'
+import { newUlid } from '../../src/lib/ulid'
+import { login } from '../../src/services/auth'
+import { db } from './catalog'
+
+export const PASSWORD = 'mat-khau-thu'
+
+/** Thời gian chỉ đổi khi test tự đổi `clock.now`. */
+export function testDeps(start = 1_800_000_000_000) {
+  const clock = { now: start }
+  const deps: ServiceDeps = { db, now: () => clock.now, newId: () => newUlid(clock.now) }
+  return { deps, clock }
+}
+
+export async function createUser(values: Partial<typeof users.$inferInsert> = {}) {
+  const id = newUlid()
+  const user = {
+    id,
+    username: id.toLowerCase(),
+    passwordHash: await hashPassword(PASSWORD),
+    fullName: 'Người thử',
+    role: 'USER' as const,
+    ...values,
+  }
+  await db.insert(users).values(user)
+  return user
+}
+
+/** Đăng nhập thật qua service; trả mã phiên và actor. */
+export async function signIn(deps: ServiceDeps, values: Partial<typeof users.$inferInsert> = {}) {
+  const user = await createUser(values)
+  const { token } = await login(deps, { username: user.username, password: PASSWORD }, { ip: '1.1.1.1' })
+  const actor: Actor = {
+    userId: user.id,
+    username: user.username,
+    fullName: user.fullName,
+    role: user.role,
+    sessionId: '',
+    currentStoreId: null,
+  }
+  return { user, token, actor }
+}
+
+export const sessionsOf = (userId: string) => db.select().from(sessions).where(eq(sessions.userId, userId))

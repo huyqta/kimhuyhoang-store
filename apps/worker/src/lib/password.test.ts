@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { hashPassword } from './password'
+import { hashPassword, verifyPassword } from './password'
 
 const decode = (value: string) => Uint8Array.from(atob(value), (char) => char.charCodeAt(0))
 
@@ -24,5 +24,27 @@ describe('hashPassword', () => {
 
   it('mỗi lần một salt khác', async () => {
     expect(await hashPassword('giống nhau')).not.toBe(await hashPassword('giống nhau'))
+  })
+})
+
+describe('verifyPassword', () => {
+  it('đúng mật khẩu thì khớp, sai thì không', async () => {
+    const stored = await hashPassword('mật khẩu đúng')
+
+    expect(await verifyPassword('mật khẩu đúng', stored)).toBe(true)
+    expect(await verifyPassword('mật khẩu sai', stored)).toBe(false)
+  })
+
+  it('dùng số vòng lưu trong hash, không phải hằng số hiện tại', async () => {
+    const salt = crypto.getRandomValues(new Uint8Array(16))
+    const hash = await derive('cũ', salt, 1000)
+    const encode = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes))
+
+    expect(await verifyPassword('cũ', `pbkdf2$1000$${encode(salt)}$${encode(hash)}`)).toBe(true)
+  })
+
+  it('không truyền hash (không có tài khoản) hoặc chuỗi hỏng thì không khớp', async () => {
+    expect(await verifyPassword('gì cũng được')).toBe(false)
+    expect(await verifyPassword('gì cũng được', 'khong-phai-hash')).toBe(false)
   })
 })

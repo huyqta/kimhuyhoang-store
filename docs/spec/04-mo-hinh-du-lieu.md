@@ -32,7 +32,7 @@
 | `customer_debt_ledger` | id, customer_id, store_id, amount (+ ghi nợ / − thu nợ), balance_after, ref_type (`INVOICE`/`PAYMENT`/`ADJUSTMENT`), ref_id, created_by, created_at | Sổ công nợ |
 | `stock_movements` | id, product_id, warehouse_id, quantity_change (+/−), quantity_after, ref_type (`INVOICE`/`INVENTORY_DOC`), ref_id, created_by, created_at | Nguồn cho thẻ kho và báo cáo XNT |
 
-**Bảng phụ:** `doc_counters` (store_id, doc_type, last_no) cho R8; `audit_logs` (id, actor_id, action, entity, entity_id, reason, payload, created_at) cho huỷ / điều chỉnh / thay đổi quyền. `system_checks` (name, count, checked_at) là bảng kỹ thuật để kiểm tra đường đọc/ghi D1, không chứa dữ liệu nghiệp vụ.
+**Bảng phụ:** `doc_counters` (store_id, doc_type, last_no) cho R8; `audit_logs` (id, actor_id, action, entity, entity_id, reason, payload, created_at) cho huỷ / điều chỉnh / thay đổi quyền. `login_attempts` (username, ip, attempts, window_started_at) đếm đăng nhập sai: quá 5 lần trong 15 phút thì chặn đến hết cửa sổ. Phiên web hết hạn sau 7 ngày không dùng; cron hằng ngày xoá phiên hết hạn và bộ đếm cũ. `system_checks` (name, count, checked_at) là bảng kỹ thuật để kiểm tra đường đọc/ghi D1, không chứa dữ liệu nghiệp vụ.
 
 **Index bắt buộc:** `invoices (store_id, created_at)`, `stock_movements (product_id, warehouse_id, created_at)`, `customer_debt_ledger (customer_id, created_at)`, `products (barcode)` unique, `customers (phone)` unique, `sessions (user_id)`, `api_tokens (token_hash)` unique.
 

@@ -48,5 +48,20 @@ export const sessions = sqliteTable(
     userAgent: text('user_agent'),
     createdAt: integer('created_at').notNull(),
   },
-  (table) => [index('sessions_user_id').on(table.userId)],
+  (table) => [index('sessions_user_id').on(table.userId), index('sessions_expires_at').on(table.expiresAt)],
+)
+
+/** Bộ đếm đăng nhập sai theo username + IP, trong một cửa sổ thời gian. */
+export const loginAttempts = sqliteTable(
+  'login_attempts',
+  {
+    username: text('username').notNull(),
+    ip: text('ip').notNull(),
+    attempts: integer('attempts').notNull(),
+    windowStartedAt: integer('window_started_at').notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.username, table.ip] }),
+    index('login_attempts_window_started_at').on(table.windowStartedAt),
+  ],
 )

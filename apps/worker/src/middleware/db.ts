@@ -1,8 +1,8 @@
 import type { MiddlewareHandler } from 'hono'
-import { createDb } from '../db/client'
 import type { AppEnv } from '../env'
+import { createServiceDeps } from '../services/deps'
 
-export const attachDb: MiddlewareHandler<AppEnv> = async (c, next) => {
-  c.set('db', createDb(c.env.DB))
+export const attachDeps: MiddlewareHandler<AppEnv> = async (c, next) => {
+  c.set('deps', createServiceDeps(c.env.DB))
   await next()
 }
