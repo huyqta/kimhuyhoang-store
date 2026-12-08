@@ -42,6 +42,6 @@ Triển khai issue có số do người dùng đưa (ký hiệu `<N>` bên dư�
 
 ## 5. Bàn giao
 
-1. Commit theo Conventional Commits (tiếng Anh), mỗi commit build được.
+1. Commit theo Conventional Commits (tiếng Anh). Trước khi push, gộp thành **một commit duy nhất** có nội dung đầy đủ, theo `docs/conventions/git-workflow.md`.
 2. `git push -u origin <nhánh>`; `gh pr create` dùng `.github/pull_request_template.md`, điền đủ các mục, có `Closes #<N>`.
 3. Báo lại cho chủ dự án: link PR, tóm tắt thay đổi, rủi ro còn lại, việc phát sinh đề xuất thành issue mới.

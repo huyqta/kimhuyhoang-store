@@ -33,7 +33,36 @@ gh auth login
 
 **Antigravity:** trong Settings, đặt chế độ chạy lệnh terminal ở mức cần duyệt.
 
-Yêu cầu: Node.js LTS, pnpm, Git, GitHub CLI.
+Yêu cầu: Node.js 24 (xem `.nvmrc`), pnpm 9, Git, GitHub CLI.
+
+## Cài đặt và chạy
+
+```bash
+pnpm install   # cài đặt; tự bật git hooks
+pnpm dev       # web: http://localhost:3000 – worker (API + file tĩnh): http://localhost:8787
+```
+
+`pnpm dev` chạy Next.js và `wrangler dev` song song. Worker phục vụ bản web đã build gần nhất; chạy `pnpm build` nếu muốn xem giao diện qua cổng 8787.
+
+## Kiểm tra
+
+| Lệnh | Làm gì |
+| --- | --- |
+| `pnpm verify` | Toàn bộ quality gate, giống CI |
+| `pnpm verify:quick` | Format, lint, kiểu, test của file thay đổi |
+| `pnpm test` | Test (shared và worker trong runtime Workers) |
+| `pnpm test:e2e` | Playwright trên `wrangler dev`; lần đầu chạy `pnpm --filter @kimhuyhoang/web exec playwright install chromium` |
+
+## Cấu trúc thư mục
+
+| Thư mục | Nội dung |
+| --- | --- |
+| `apps/web` | Giao diện Next.js, build thành file tĩnh |
+| `apps/worker` | Cloudflare Worker: Hono API và phục vụ file tĩnh |
+| `packages/shared` | Kiểu, schema và helper dùng chung |
+| `scripts` | Script cho quality gate và hook |
+
+Chi tiết các tầng: [`docs/conventions/architecture.md`](docs/conventions/architecture.md).
 
 ## Trạng thái
 

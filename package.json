@@ -1,0 +1,53 @@
+{
+  "name": "kimhuyhoang-store",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.15.5",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "prepare": "git config core.hooksPath .githooks",
+    "dev": "pnpm -r --parallel dev",
+    "build": "pnpm -r build",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint . --max-warnings 0 && node scripts/check-lint-directives.mjs",
+    "typecheck": "tsc -b tsconfig.json packages/shared apps/worker apps/web",
+    "depcruise": "depcruise apps packages --config .dependency-cruiser.cjs",
+    "knip": "knip",
+    "dupes": "jscpd apps packages scripts",
+    "check:deps": "node scripts/check-deps.mjs",
+    "check:size": "node scripts/check-size.mjs",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "pnpm --filter @kimhuyhoang/web test:e2e",
+    "verify:quick": "pnpm format:check && pnpm lint && pnpm typecheck && vitest run --changed origin/main --passWithNoTests",
+    "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm depcruise && pnpm knip && pnpm dupes && pnpm check:deps && pnpm test:coverage && pnpm build && pnpm check:size"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "catalog:",
+    "@eslint/js": "catalog:",
+    "@next/eslint-plugin-next": "catalog:",
+    "@types/node": "catalog:",
+    "@vitest/coverage-istanbul": "catalog:",
+    "dependency-cruiser": "catalog:",
+    "eslint": "catalog:",
+    "eslint-plugin-jsx-a11y": "catalog:",
+    "eslint-plugin-react-hooks": "catalog:",
+    "jscpd": "catalog:",
+    "knip": "catalog:",
+    "prettier": "catalog:",
+    "prettier-plugin-tailwindcss": "catalog:",
+    "typescript": "catalog:",
+    "typescript-eslint": "catalog:",
+    "vitest": "catalog:"
+  },
+  "pnpm": {
+    "peerDependencyRules": {
+      "allowedVersions": {
+        "eslint-plugin-jsx-a11y>eslint": "10"
+      }
+    }
+  }
+}

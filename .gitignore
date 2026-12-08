@@ -4,7 +4,7 @@ node_modules/
 
 # Build output
 .next/
-out/
+apps/web/out/
 dist/
 .wrangler/
 coverage/
@@ -27,3 +27,7 @@ CLAUDE.local.md
 .DS_Store
 Thumbs.db
 *.log
+
+# Sinh bởi Next.js / TypeScript
+next-env.d.ts
+*.tsbuildinfo

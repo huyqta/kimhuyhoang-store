@@ -54,7 +54,7 @@ Khi đã có tính năng mẫu (feature `categories`), **làm theo đúng cấu 
 4. Viết test trước cho tầng service, sau đó code.
 5. Chạy `pnpm verify` tới khi xanh. Không tắt lint rule, không `// @ts-ignore`, không `eslint-disable` (trừ khi có lý do ghi rõ ngay dòng đó và được chủ dự án đồng ý).
 6. Chạy review độc lập theo skill `/code-review` (Claude Code: agent `code-reviewer`), sửa các vấn đề tìm ra. Tốt nhất dùng **công cụ/model khác** với công cụ đã viết code.
-7. Commit theo Conventional Commits, mở PR theo template, liên kết `Closes #<số>`.
+7. Gộp nhánh thành **một commit duy nhất** (Conventional Commits, nội dung đầy đủ), mở PR theo template, liên kết `Closes #<số>`. Không để nhiều commit trong một PR (`docs/conventions/git-workflow.md`).
 
 Một issue = một PR. Không làm thêm việc ngoài phạm vi issue; thấy vấn đề khác thì ghi vào mô tả PR hoặc đề xuất issue mới.
 
@@ -87,7 +87,7 @@ pnpm db:migrate:local # áp migration vào D1 local
 
 ## 7. Những việc cấm làm
 
-- Push trực tiếp lên `main`, `git push --force`, sửa lịch sử đã push.
+- Push trực tiếp lên `main`, `git push --force`, sửa lịch sử đã push. Ngoại lệ duy nhất: amend commit trên nhánh PR của mình để giữ một commit; việc force push nhánh đó do chủ dự án làm.
 - Sửa migration đã commit (tạo migration mới).
 - Deploy production (chỉ CI làm, sau khi chủ dự án duyệt).
 - Tự ý thay đổi `docs/adr/*` đã có, `docs/conventions/*`, `.github/workflows/*`, `.claude/*`, `.agents/*`, `.githooks/*`, `scripts/agent-guards/*`, `AGENTS.md`, `CLAUDE.md` – chỉ khi issue yêu cầu.

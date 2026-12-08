@@ -37,7 +37,7 @@ Chỉ `zod`. Không phụ thuộc runtime nào khác.
 
 ## Dev dependencies (mọi workspace)
 
-`typescript`, `wrangler`, `@cloudflare/workers-types`, `drizzle-kit`, `vitest`, `@vitest/coverage-istanbul`, `@cloudflare/vitest-pool-workers`, `@playwright/test`, `eslint`, `typescript-eslint`, `@eslint/js`, `eslint-plugin-react-hooks`, `eslint-plugin-jsx-a11y`, `@next/eslint-plugin-next`, `prettier`, `prettier-plugin-tailwindcss`, `dependency-cruiser`, `knip`, `jscpd`, `openapi-typescript`, `tsx`.
+`typescript`, `wrangler`, `@cloudflare/workers-types`, `drizzle-kit`, `vitest`, `@vitest/coverage-istanbul`, `@cloudflare/vitest-plugin`, `@types/node`, `@types/react`, `@types/react-dom`, `@playwright/test`, `eslint`, `typescript-eslint`, `@eslint/js`, `eslint-plugin-react-hooks`, `eslint-plugin-jsx-a11y`, `@next/eslint-plugin-next`, `prettier`, `prettier-plugin-tailwindcss`, `dependency-cruiser`, `knip`, `jscpd`, `openapi-typescript`, `tsx`.
 
 Không dùng `@opennextjs/*` (frontend là static export, xem ADR 0001).
 

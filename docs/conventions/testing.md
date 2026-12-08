@@ -2,7 +2,7 @@
 
 ## Công cụ
 
-- **Vitest** + **`@cloudflare/vitest-pool-workers`**: test chạy trong runtime Workers với D1 cục bộ thật (miniflare), mỗi test file một DB sạch có migration.
+- **Vitest** + **`@cloudflare/vitest-plugin`** (ADR 0005): test chạy trong runtime Workers với D1 cục bộ thật (miniflare), mỗi test file một DB sạch có migration.
 - **Playwright**: E2E trên `wrangler dev` với D1 local đã seed.
 - Không mock D1 cho test service/route – dùng DB thật cục bộ. Chỉ mock thứ bên ngoài (Telegram API, thời gian `now()`).
 
