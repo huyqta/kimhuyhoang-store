@@ -1,10 +1,9 @@
-import { SessionList, SessionParams, UserParams } from '@kimhuyhoang/shared'
+import { PageQuery, SessionList, SessionParams, UserParams } from '@kimhuyhoang/shared'
 import type { App } from '../../create-app'
 import { listUserSessions, revokeSession, revokeUserSessions } from '../../services/auth'
 import { deactivateUser } from '../../services/users'
 import { defineRoute } from '../define-route'
 
-// 401 / 403 là chung cho mọi route cần quyền nên không lặp lại ở từng route.
 const notFound = { 404: { description: 'Không tìm thấy' } }
 const done = { 204: { description: 'Đã thực hiện' }, ...notFound }
 
@@ -12,7 +11,7 @@ const listSessionsRoute = defineRoute({
   method: 'get',
   path: '/users/{id}/sessions',
   auth: 'admin',
-  request: { params: UserParams },
+  request: { params: UserParams, query: PageQuery },
   responses: {
     200: { content: { 'application/json': { schema: SessionList } }, description: 'Phiên còn hiệu lực' },
     ...notFound,
@@ -45,7 +44,7 @@ const deactivateRoute = defineRoute({
 
 export function registerUserRoutes(app: App): void {
   app.openapi(listSessionsRoute, async (c) =>
-    c.json(await listUserSessions(c.var.deps, c.req.valid('param').id), 200),
+    c.json(await listUserSessions(c.var.deps, c.req.valid('param').id, c.req.valid('query')), 200),
   )
   app.openapi(revokeSessionsRoute, async (c) => {
     await revokeUserSessions(c.var.deps, c.var.actor, c.req.valid('param').id)

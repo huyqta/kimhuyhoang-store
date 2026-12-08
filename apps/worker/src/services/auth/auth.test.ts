@@ -187,9 +187,31 @@ describe('Admin quản lý phiên', () => {
     clock.now += MINUTE
     await login(deps, { username: user.username, password: PASSWORD }, meta)
 
-    const { items } = await listUserSessions(deps, user.id)
+    const { items, nextCursor } = await listUserSessions(deps, user.id, { limit: 50 })
 
     expect(items.map((item) => item.createdAt)).toEqual([clock.now, clock.now - MINUTE])
+    expect(nextCursor).toBeNull()
+  })
+
+  it('phân trang bằng cursor: đủ mọi phiên, không lặp, kể cả phiên tạo cùng lúc', async () => {
+    const { deps, clock } = testDeps()
+    const { user } = await signIn(deps)
+    const again = () => login(deps, { username: user.username, password: PASSWORD }, meta)
+    await again()
+    clock.now += MINUTE
+    await again()
+
+    const seen: string[] = []
+    let cursor: string | undefined
+    do {
+      const page = await listUserSessions(deps, user.id, { limit: 1, cursor })
+      seen.push(...page.items.map((item) => item.id))
+      cursor = page.nextCursor ?? undefined
+    } while (cursor)
+
+    const all = await sessionsOf(user.id)
+    expect(seen).toHaveLength(3)
+    expect(new Set(seen)).toEqual(new Set(all.map((session) => session.id)))
   })
 
   it('đăng xuất một phiên và ghi audit; làm lại lần nữa là 404, không ghi thêm', async () => {
@@ -239,7 +261,7 @@ describe('Admin quản lý phiên', () => {
     const admin = await signIn(deps, { role: 'ADMIN' })
     const notFound = { code: ErrorCode.NotFound }
 
-    await expect(listUserSessions(deps, 'khong-co')).rejects.toMatchObject(notFound)
+    await expect(listUserSessions(deps, 'khong-co', { limit: 50 })).rejects.toMatchObject(notFound)
     await expect(revokeUserSessions(deps, admin.actor, 'khong-co')).rejects.toMatchObject(notFound)
   })
 })

@@ -1,5 +1,3 @@
-import type { ErrorResponse } from './schemas/error'
-
 /** Mã lỗi dùng chung giữa API và giao diện (docs/conventions/api.md). */
 export const ErrorCode = {
   ValidationError: 'VALIDATION_ERROR',
@@ -7,6 +5,9 @@ export const ErrorCode = {
   Forbidden: 'FORBIDDEN',
   NotFound: 'NOT_FOUND',
   InsufficientStock: 'INSUFFICIENT_STOCK',
+  DebtLimitExceeded: 'DEBT_LIMIT_EXCEEDED',
+  DocumentCompleted: 'DOCUMENT_COMPLETED',
+  DuplicateBarcode: 'DUPLICATE_BARCODE',
   CannotDeactivateSelf: 'CANNOT_DEACTIVATE_SELF',
   RateLimited: 'RATE_LIMITED',
   InternalError: 'INTERNAL_ERROR',
@@ -24,8 +25,4 @@ export class DomainError extends Error {
     super(message)
     this.name = 'DomainError'
   }
-}
-
-export function errorBody(code: ErrorCode, message: string, details?: unknown): ErrorResponse {
-  return { error: { code, message, ...(details === undefined ? {} : { details }) } }
 }

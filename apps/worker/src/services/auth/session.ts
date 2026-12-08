@@ -1,7 +1,9 @@
-import { DomainError, ErrorCode, type SessionList } from '@kimhuyhoang/shared'
+import { DomainError, ErrorCode, type PageQuery, type SessionList } from '@kimhuyhoang/shared'
 import { and, desc, eq, gt, isNull, type SQL, sql } from 'drizzle-orm'
 import { runBatch } from '../../db/batch'
+import { olderThan } from '../../db/queries/keyset'
 import { sessions, users } from '../../db/schema/users'
+import { decodeCursor, toPage } from '../../lib/cursor'
 import { hashSessionToken } from '../../lib/session-token'
 import { buildAuditLog } from '../audit'
 import type { Actor, ServiceDeps } from '../deps'
@@ -11,7 +13,6 @@ const DAY_MS = 86_400_000
 export const SESSION_TTL_MS = 7 * DAY_MS
 // Gia hạn nhiều nhất một lần mỗi ngày để đỡ tốn lượt ghi D1.
 const RENEW_AFTER_MS = DAY_MS
-const LIST_LIMIT = 100
 
 const active = (now: number) => and(isNull(sessions.revokedAt), gt(sessions.expiresAt, now))
 
@@ -57,9 +58,16 @@ export async function assertUserExists({ db }: ServiceDeps, userId: string): Pro
   if (!user) throw new DomainError(ErrorCode.NotFound, 'Không tìm thấy tài khoản')
 }
 
-export async function listUserSessions(deps: ServiceDeps, userId: string): Promise<SessionList> {
+export async function listUserSessions(
+  deps: ServiceDeps,
+  userId: string,
+  { limit, cursor }: PageQuery,
+): Promise<SessionList> {
   await assertUserExists(deps, userId)
-  const items = await deps.db
+  const after = cursor
+    ? olderThan({ time: sessions.createdAt, id: sessions.id }, decodeCursor(cursor))
+    : undefined
+  const rows = await deps.db
     .select({
       id: sessions.id,
       userAgent: sessions.userAgent,
@@ -67,10 +75,10 @@ export async function listUserSessions(deps: ServiceDeps, userId: string): Promi
       expiresAt: sessions.expiresAt,
     })
     .from(sessions)
-    .where(and(eq(sessions.userId, userId), active(deps.now())))
-    .orderBy(desc(sessions.createdAt))
-    .limit(LIST_LIMIT)
-  return { items }
+    .where(and(eq(sessions.userId, userId), active(deps.now()), after))
+    .orderBy(desc(sessions.createdAt), desc(sessions.id))
+    .limit(limit + 1)
+  return toPage(rows, limit, (row) => ({ time: row.createdAt, id: row.id }))
 }
 
 /** `when` sai thì không thu hồi phiên nào. */

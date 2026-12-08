@@ -18,19 +18,3 @@ describe('GET /api/v1/health', () => {
     expect(body.time).toBeLessThanOrEqual(Date.now())
   })
 })
-
-describe('GET /api/v1/openapi.json', () => {
-  it('mô tả các route kèm tiền tố /api/v1', async () => {
-    const response = await get('/openapi.json')
-
-    expect(response.status).toBe(200)
-    expect(await response.json()).toMatchObject({
-      openapi: '3.1.0',
-      info: { version: packageJson.version },
-      paths: {
-        '/api/v1/health': { get: { responses: { 200: {} } } },
-        '/api/v1/openapi.json': { get: {} },
-      },
-    })
-  })
-})

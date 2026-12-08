@@ -48,7 +48,12 @@ export const sessions = sqliteTable(
     userAgent: text('user_agent'),
     createdAt: integer('created_at').notNull(),
   },
-  (table) => [index('sessions_user_id').on(table.userId), index('sessions_expires_at').on(table.expiresAt)],
+  (table) => [
+    index('sessions_user_id').on(table.userId),
+    // Đủ cho phân trang phiên của một tài khoản theo (created_at, id).
+    index('sessions_user_id_created_at').on(table.userId, table.createdAt, table.id),
+    index('sessions_expires_at').on(table.expiresAt),
+  ],
 )
 
 /** Bộ đếm đăng nhập sai theo username + IP, trong một cửa sổ thời gian. */

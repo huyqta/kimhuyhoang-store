@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { DomainError, ErrorCode, errorBody } from './errors'
-import { ErrorResponse } from './schemas/error'
+import { DomainError, ErrorCode } from './errors'
+import { ErrorResponse, errorBody } from './schemas/error'
 
 describe('errorBody', () => {
   it('dựng thân lỗi theo định dạng chung, không có details khi không truyền', () => {
