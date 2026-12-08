@@ -27,7 +27,7 @@
 ## Màn hình bán hàng
 
 - Tải `GET /api/v1/pos/catalog` khi mở và làm mới theo `?since=`; tìm/quét chạy trên dữ liệu trong bộ nhớ (chuẩn hoá bỏ dấu bằng hàm trong `packages/shared`).
-- Sinh ULID hoá đơn khi tạo giỏ mới; giữ nguyên khi gửi lại; khoá nút Thanh toán khi đang gửi (R13).
+- Sinh UUID v7 cho hoá đơn khi tạo giỏ mới; giữ nguyên khi gửi lại; khoá nút Thanh toán khi đang gửi (R13).
 
 ## In ấn và Excel
 

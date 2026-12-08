@@ -4,7 +4,7 @@
 
 **Quy ước chung**
 
-- Khoá chính `TEXT` dạng ULID, sinh trước khi gửi batch (với chứng từ thì sinh trên trình duyệt – R13).
+- Khoá chính `TEXT` dạng UUID v7, sinh trước khi gửi batch (với chứng từ thì sinh trên trình duyệt – R13).
 - Thời gian `INTEGER` (Unix ms, UTC). Hiển thị và chốt ngày theo `Asia/Ho_Chi_Minh`.
 - Tiền `INTEGER` VNĐ; số lượng `INTEGER` × 1000 (R9).
 - Cột boolean là `INTEGER` 0/1.

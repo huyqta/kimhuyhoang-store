@@ -15,7 +15,7 @@ apps/
         schema/            # Drizzle schema, mỗi feature một file
         queries/           # hàm truy vấn đọc dùng lại (không chứa nghiệp vụ)
         batch.ts           # helper chạy batch, map lỗi trigger/unique → lỗi nghiệp vụ
-      lib/                 # tiện ích kỹ thuật thuần (ulid, crypto, time) không phụ thuộc feature
+      lib/                 # tiện ích kỹ thuật thuần (uuid, crypto, time) không phụ thuộc feature
       cron/                # handler cho scheduled
     migrations/            # SQL migration (sinh bởi drizzle-kit + trigger viết tay)
     test/                  # test tích hợp (route + D1 thật cục bộ)

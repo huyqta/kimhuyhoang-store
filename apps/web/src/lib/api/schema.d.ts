@@ -508,7 +508,7 @@ export interface components {
             createdAt: number;
         };
         SpikeSaleInput: {
-            /** Format: ulid */
+            /** Format: uuid */
             id: string;
             lines: {
                 productId: string;

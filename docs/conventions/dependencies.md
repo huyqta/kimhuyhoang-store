@@ -13,7 +13,6 @@ Chỉ dùng các gói dưới đây. Script `scripts/check-deps.mjs` (issue #1) 
 | `@hono/swagger-ui` | Trang tài liệu API (chỉ Admin) |
 | `zod` | Validate |
 | `drizzle-orm` | Truy cập D1 |
-| `ulidx` | Sinh ULID |
 
 Không dùng: `bcrypt`/`argon2` (dùng WebCrypto PBKDF2), `jsonwebtoken` (dùng phiên), `lodash`, `moment`, `axios`, Prisma, Express, NestJS.
 
@@ -28,7 +27,6 @@ Không dùng: `bcrypt`/`argon2` (dùng WebCrypto PBKDF2), `jsonwebtoken` (dùng 
 | `tailwindcss` và plugin chính thức | Style |
 | `@radix-ui/*`, `class-variance-authority`, `clsx`, `tailwind-merge`, `lucide-react` | shadcn/ui |
 | `date-fns`, `@date-fns/tz` | Hiển thị ngày giờ (múi giờ VN) |
-| `ulidx` | ULID cho chứng từ (R13) |
 | SheetJS (`xlsx`) | Xuất Excel – **cài từ nguồn chính thức của SheetJS** (cdn.sheetjs.com), không dùng bản cũ trên npm registry |
 
 ## packages/shared

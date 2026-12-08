@@ -1,10 +1,10 @@
 // Dữ liệu đầu tiên của một D1 mới. Chạy bằng `pnpm db:seed` (scripts/seed.ts), không phải
 // migration: mật khẩu do người chạy đặt, không nằm trong repo.
 
-// ULID cố định để chạy lại không tạo thêm bản ghi.
-const ADMIN_ID = '01SEED00000000000000000001'
-const STORE_ID = '01SEED00000000000000000002'
-const WAREHOUSE_ID = '01SEED00000000000000000003'
+// ID cố định để chạy lại không tạo thêm bản ghi.
+const ADMIN_ID = '00000000-0000-7000-8000-000000000001'
+const STORE_ID = '00000000-0000-7000-8000-000000000002'
+const WAREHOUSE_ID = '00000000-0000-7000-8000-000000000003'
 
 const USERNAME = /^[a-z0-9._-]{3,32}$/
 

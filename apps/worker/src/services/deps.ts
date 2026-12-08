@@ -1,6 +1,6 @@
 import type { CurrentUser } from '@kimhuyhoang/shared'
 import { createDb, type Database } from '../db/client'
-import { newUlid } from '../lib/ulid'
+import { newUuid } from '../lib/uuid'
 
 export interface ServiceDeps {
   db: Database
@@ -22,5 +22,5 @@ export interface Actor {
 export const createServiceDeps = (d1: D1Database): ServiceDeps => ({
   db: createDb(d1),
   now: Date.now,
-  newId: () => newUlid(),
+  newId: () => newUuid(),
 })

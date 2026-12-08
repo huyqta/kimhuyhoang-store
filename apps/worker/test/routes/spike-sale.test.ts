@@ -5,7 +5,7 @@ import { app } from '../../src/app'
 import { seedStock, stockOf } from '../factories/spike-stock'
 
 const PATH = '/api/v1/system/spike-sale'
-const ID = '01JEH0000000000000000000GG'
+const ID = '01900000-0000-7000-8000-000000000001'
 
 const request = (body: unknown): RequestInit => ({
   method: 'POST',
@@ -29,7 +29,7 @@ describe('POST /api/v1/system/spike-sale', () => {
     const productId = await seedStock(1000)
 
     const response = await post({
-      id: '01JEH0000000000000000000HH',
+      id: '01900000-0000-7000-8000-000000000002',
       lines: [{ productId, quantityMilli: 1001 }],
     })
 
@@ -40,7 +40,9 @@ describe('POST /api/v1/system/spike-sale', () => {
   const line = { productId: 'p', quantityMilli: 1000 }
 
   it.each([
-    ['id không phải ULID', { id: 'x', lines: [line] }],
+    ['id không phải UUID v7', { id: 'x', lines: [line] }],
+    ['id là UUID v4', { id: '3f2b8c1e-9a4d-4e6f-8b21-5c7d9e0f1a2b', lines: [line] }],
+    ['id là ULID', { id: '01ARZ3NDEKTSV4RRFFQ69G5FAV', lines: [line] }],
     ['không có dòng', { id: ID, lines: [] }],
     ['quá 20 dòng', { id: ID, lines: Array.from({ length: 21 }, () => line) }],
     ['R9: số lượng không nguyên', { id: ID, lines: [{ ...line, quantityMilli: 1.5 }] }],
@@ -51,7 +53,7 @@ describe('POST /api/v1/system/spike-sale', () => {
 
   it('trả 404 và không ghi gì khi cờ không bật', async () => {
     const productId = await seedStock(1000)
-    const body = { id: '01JEH0000000000000000000JJ', lines: [{ productId, quantityMilli: 1000 }] }
+    const body = { id: '01900000-0000-7000-8000-000000000003', lines: [{ productId, quantityMilli: 1000 }] }
 
     const response = await app.request(PATH, request(body), { DB: env.DB })
 

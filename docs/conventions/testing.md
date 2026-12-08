@@ -10,7 +10,7 @@
 
 | Loại | Vị trí | Bắt buộc cho |
 | --- | --- | --- |
-| Unit thuần | cạnh file: `*.test.ts` trong `packages/shared`, `lib/` | Helper tiền, số lượng, thời gian, ULID, hash |
+| Unit thuần | cạnh file: `*.test.ts` trong `packages/shared`, `lib/` | Helper tiền, số lượng, thời gian, UUID, hash |
 | Service (tích hợp D1) | `apps/worker/src/services/**/*.test.ts` | Mọi hàm service; mọi quy tắc R bị đụng |
 | Route | `apps/worker/test/routes/*.test.ts` | Status code, validate, định dạng lỗi, R13 |
 | Ma trận quyền | `apps/worker/test/authz-matrix.test.ts` | Tự động cho **mọi** route trong registry |

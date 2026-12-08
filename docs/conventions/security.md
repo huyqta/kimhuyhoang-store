@@ -24,7 +24,7 @@ Nguyên tắc: **giao diện chỉ để dễ dùng, bảo mật nằm ở API.*
 - Truy vấn chỉ qua Drizzle / prepared statement với tham số bind. **Cấm** nối chuỗi SQL với dữ liệu người dùng (kể cả trong FTS5 `MATCH` – phải escape/quote token).
 - Frontend: không dùng `dangerouslySetInnerHTML`; dữ liệu từ API hiển thị như text.
 - Lỗi 500 không trả stack/SQL ra ngoài; log nội bộ có request id.
-- Upload ảnh: chỉ nhận `image/jpeg|png|webp`, tối đa 2 MB, đặt tên file bằng ULID (không dùng tên người dùng gửi).
+- Upload ảnh: chỉ nhận `image/jpeg|png|webp`, tối đa 2 MB, đặt tên file bằng UUID v7 (không dùng tên người dùng gửi).
 
 ## Header và CSRF
 
