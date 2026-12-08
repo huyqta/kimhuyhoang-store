@@ -79,6 +79,17 @@ describe('ràng buộc của bảng nền tảng', () => {
     await expect(createWarehouse({ isDefaultForStore: true })).rejects.toThrow()
   })
 
+  it('categories.name_key không được để trống', async () => {
+    const insert = run("INSERT INTO categories (id, name) VALUES (?, 'Thiếu khoá')", newUuid())
+    await expect(insert).rejects.toThrow('CATEGORY_NAME_KEY_REQUIRED')
+
+    const id = newUuid()
+    await run("INSERT INTO categories (id, name, name_key) VALUES (?, 'Đủ', 'đủ')", id)
+    await expect(run("UPDATE categories SET name_key = '' WHERE id = ?", id)).rejects.toThrow(
+      'CATEGORY_NAME_KEY_REQUIRED',
+    )
+  })
+
   it('khoá ngoại được kiểm tra', async () => {
     await expect(createWarehouse({ storeId: 'missing' })).rejects.toThrow()
     await expect(createProduct({ categoryId: 'missing' })).rejects.toThrow()

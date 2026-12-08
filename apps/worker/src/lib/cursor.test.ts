@@ -1,6 +1,6 @@
 import { ErrorCode } from '@kimhuyhoang/shared'
 import { describe, expect, it } from 'vitest'
-import { decodeCursor, toPage } from './cursor'
+import { decodeCursor, decodeIdCursor, toPage } from './cursor'
 
 const rows = [
   { id: 'c', createdAt: 3 },
@@ -16,6 +16,13 @@ describe('cursor', () => {
     expect(page.items).toEqual(rows.slice(0, 2))
     expect(page.nextCursor).toMatch(/^[\w-]+$/)
     expect(decodeCursor(page.nextCursor ?? '')).toEqual({ time: 2, id: 'b' })
+  })
+
+  it('khoá chỉ gồm id', () => {
+    const page = toPage(rows, 2, (row) => ({ id: row.id }))
+
+    expect(decodeIdCursor(page.nextCursor ?? '')).toBe('b')
+    expect(() => decodeIdCursor(btoa('[1]'))).toThrow()
   })
 
   it('vừa hết: không có nextCursor', () => {

@@ -1,4 +1,4 @@
-import { PageQuery, SessionList, SessionParams, UserParams } from '@kimhuyhoang/shared'
+import { IdParams, PageQuery, SessionList, SessionParams } from '@kimhuyhoang/shared'
 import type { App } from '../../create-app'
 import { listUserSessions, revokeSession, revokeUserSessions } from '../../services/auth'
 import { deactivateUser } from '../../services/users'
@@ -11,7 +11,7 @@ const listSessionsRoute = defineRoute({
   method: 'get',
   path: '/users/{id}/sessions',
   auth: 'admin',
-  request: { params: UserParams, query: PageQuery },
+  request: { params: IdParams, query: PageQuery },
   responses: {
     200: { content: { 'application/json': { schema: SessionList } }, description: 'Phiên còn hiệu lực' },
     ...notFound,
@@ -22,7 +22,7 @@ const revokeSessionsRoute = defineRoute({
   method: 'post',
   path: '/users/{id}/sessions/revoke',
   auth: 'admin',
-  request: { params: UserParams },
+  request: { params: IdParams },
   responses: done,
 })
 
@@ -38,7 +38,7 @@ const deactivateRoute = defineRoute({
   method: 'post',
   path: '/users/{id}/deactivate',
   auth: 'admin',
-  request: { params: UserParams },
+  request: { params: IdParams },
   responses: { ...done, 409: { description: 'Không thể tự khoá tài khoản của mình' } },
 })
 

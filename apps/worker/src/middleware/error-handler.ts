@@ -17,6 +17,9 @@ const STATUS = {
   [ErrorCode.DocumentCompleted]: 409,
   [ErrorCode.DuplicateBarcode]: 409,
   [ErrorCode.CannotDeactivateSelf]: 409,
+  [ErrorCode.DuplicateCategoryName]: 409,
+  [ErrorCode.CategoryInUse]: 409,
+  [ErrorCode.CategoryCycle]: 409,
   [ErrorCode.RateLimited]: 429,
   [ErrorCode.InternalError]: 500,
 } as const satisfies Record<ErrorCode, number>

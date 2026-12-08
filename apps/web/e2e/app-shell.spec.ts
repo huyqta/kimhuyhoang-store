@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { t } from '../src/i18n/vi'
-import { ACCOUNTS, E2E_PASSWORD, STORES } from './accounts'
+import { ACCOUNTS, STORES } from './accounts'
+import { logIn, pickStore, submitLogin } from './session'
 
 const LOGIN_URL = /\/login\/$/
 
@@ -17,20 +18,8 @@ const ADMIN_MENU = [
 ]
 const USER_MENU = [t.nav.dashboard, t.nav.products, t.nav.pos, t.nav.sales, t.nav.customers]
 
-async function submitLogin(page: Page, username: string, password = E2E_PASSWORD) {
-  await page.getByLabel(t.auth.username).fill(username)
-  await page.getByLabel(t.auth.password).fill(password)
-  await page.getByRole('button', { name: t.auth.submit }).click()
-}
-
-async function logIn(page: Page, username: string) {
-  await page.goto('/login/')
-  await submitLogin(page, username)
-}
-
 const menuLinks = (page: Page) => page.getByRole('navigation', { name: t.nav.label }).getByRole('link')
 const heading = (page: Page, name: string) => page.getByRole('heading', { level: 1, name })
-const pickStore = (page: Page, name: string) => page.getByRole('button', { name }).click()
 const logOut = (page: Page) => page.getByRole('button', { name: t.auth.logout }).click()
 const alertInMain = (page: Page) => page.getByRole('main').getByRole('alert')
 
