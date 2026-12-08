@@ -5,7 +5,7 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
-import { checkFile } from './rules.mjs'
+import { checkFile, isJournalAppend, MIGRATION_JOURNAL } from './rules.mjs'
 
 const root = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim()
 const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' })
@@ -45,7 +45,15 @@ for (let i = 0; i < staged.length; ) {
 
 const errors = []
 const needApproval = []
-for (const { file } of entries) {
+// So bản trong HEAD với bản đang stage (không phải bản trên đĩa).
+const appendsToJournal = ({ status, file }) =>
+  status === 'M' &&
+  file === MIGRATION_JOURNAL &&
+  isJournalAppend(git('show', `HEAD:${file}`), git('show', `:${file}`))
+
+for (const entry of entries) {
+  if (appendsToJournal(entry)) continue
+  const { file } = entry
   const { decision, reason } = checkFile(file, inHead(file))
   if (decision === 'deny') errors.push(reason)
   if (decision === 'ask') needApproval.push(reason)
