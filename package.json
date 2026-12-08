@@ -17,13 +17,15 @@
     "depcruise": "depcruise apps packages --config .dependency-cruiser.cjs",
     "knip": "knip",
     "dupes": "jscpd apps packages scripts",
+    "api:generate": "tsx scripts/openapi.ts",
+    "api:check": "tsx scripts/openapi.ts --check",
     "check:deps": "node scripts/check-deps.mjs",
     "check:size": "node scripts/check-size.mjs",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "pnpm --filter @kimhuyhoang/web test:e2e",
     "verify:quick": "pnpm format:check && pnpm lint && pnpm typecheck && vitest run --changed origin/main --passWithNoTests",
-    "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm depcruise && pnpm knip && pnpm dupes && pnpm check:deps && pnpm test:coverage && pnpm build && pnpm check:size"
+    "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm depcruise && pnpm knip && pnpm dupes && pnpm check:deps && pnpm api:check && pnpm test:coverage && pnpm build && pnpm check:size"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "catalog:",
@@ -39,6 +41,7 @@
     "knip": "catalog:",
     "prettier": "catalog:",
     "prettier-plugin-tailwindcss": "catalog:",
+    "tsx": "catalog:",
     "typescript": "catalog:",
     "typescript-eslint": "catalog:",
     "vitest": "catalog:"

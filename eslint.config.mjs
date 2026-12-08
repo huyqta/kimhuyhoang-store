@@ -35,10 +35,17 @@ const bannedSyntax = {
       message: 'R9: tiền và số lượng là số nguyên.',
     },
   ],
+  routeBypass: {
+    selector:
+      'CallExpression[callee.object.name=/^(app|router)$/][callee.property.name=/^(get|post|put|patch|delete|all|on|doc|doc31)$/]',
+    message: 'Khai báo route bằng defineRoute (docs/conventions/api.md).',
+  },
   newDate: { selector: 'NewExpression[callee.name="Date"]', message: 'Dùng deps.now() trong service.' },
 }
 
 const restrictSyntax = (...rules) => ['error', bannedSyntax.focusedOrSkippedTest, ...rules.flat()]
+
+const noNodeImports = { group: ['node:*'], message: 'Dùng Web API (runtime Workers).' }
 
 const nodeGlobals = { console: 'readonly', process: 'readonly', URL: 'readonly' }
 
@@ -109,11 +116,29 @@ export default defineConfig(
   {
     files: ['apps/worker/src/**/*.ts'],
     rules: {
+      'no-restricted-syntax': restrictSyntax(bannedSyntax.routeBypass),
       'no-restricted-imports': [
         'error',
-        { patterns: [{ group: ['node:*'], message: 'Dùng Web API (runtime Workers).' }] },
+        {
+          paths: [
+            {
+              name: '@hono/zod-openapi',
+              importNames: ['createRoute'],
+              message: 'Khai báo route bằng defineRoute (docs/conventions/api.md).',
+            },
+          ],
+          patterns: [noNodeImports],
+        },
       ],
     },
+  },
+  {
+    files: ['apps/worker/src/routes/define-route.ts'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [noNodeImports] }] },
+  },
+  {
+    files: ['apps/worker/src/lib/logger.ts'],
+    rules: { 'no-console': ['error', { allow: ['error'] }] },
   },
   {
     files: ['apps/worker/src/services/**/*.ts'],
@@ -123,7 +148,7 @@ export default defineConfig(
         'error',
         {
           patterns: [
-            { group: ['node:*'], message: 'Dùng Web API (runtime Workers).' },
+            noNodeImports,
             { group: ['hono', 'hono/*', '@hono/*'], message: 'Service không biết về HTTP.' },
           ],
         },
