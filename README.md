@@ -44,6 +44,18 @@ pnpm dev       # web: http://localhost:3000 – worker (API + file tĩnh): http:
 
 `pnpm dev` chạy Next.js và `wrangler dev` song song. Worker phục vụ bản web đã build gần nhất; chạy `pnpm build` nếu muốn xem giao diện qua cổng 8787. Cổng 3000 không chuyển tiếp `/api`, nên phần giao diện gọi API phải xem qua cổng 8787.
 
+## Dữ liệu đầu tiên
+
+`pnpm db:seed` tạo tài khoản Admin, cửa hàng `CH01` và kho mặc định trên D1 đã áp migration. Bảng đã có dữ liệu thì giữ nguyên, nên chạy lại không đổi mật khẩu. Ghi vào D1 thật phải gõ tên môi trường để xác nhận.
+
+```powershell
+pnpm db:migrate:local
+$env:SEED_ADMIN_PASSWORD = '<mật khẩu từ 8 ký tự>'   # tuỳ chọn: $env:SEED_ADMIN_USERNAME (mặc định admin)
+pnpm db:seed             # D1 local
+pnpm db:seed --staging   # D1 thật của staging (cần đăng nhập wrangler)
+pnpm db:seed --production
+```
+
 ## Deploy
 
 Chỉ CI deploy (`.github/workflows/deploy.yml`): `pnpm verify` → áp migration D1 → `wrangler deploy` → smoke test.
