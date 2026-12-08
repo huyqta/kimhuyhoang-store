@@ -35,7 +35,7 @@ await runBatch(db, statements) // map lỗi: INSUFFICIENT_STOCK, UNIQUE(id) → 
 
 ## Trigger bắt buộc
 
-- `stock`: `BEFORE UPDATE`/`INSERT` – chặn tồn âm khi kho không cho phép (R3), `RAISE(ABORT, 'INSUFFICIENT_STOCK')`.
+- `stock`: `AFTER UPDATE`/`INSERT` – chặn tồn âm khi kho không cho phép (R3), `RAISE(ABORT, 'INSUFFICIENT_STOCK')`. Không dùng `BEFORE`: `BEFORE INSERT` vẫn chạy khi upsert rơi vào nhánh `UPDATE`, nên chặn nhầm mọi lệnh trừ tồn.
 - `products` → `products_fts`: đồng bộ FTS5 khi insert/update/delete.
 - Lỗi trigger được `runBatch` map sang `DomainError` theo chuỗi thông báo; danh sách chuỗi khai báo trong `packages/shared/src/errors.ts`.
 
