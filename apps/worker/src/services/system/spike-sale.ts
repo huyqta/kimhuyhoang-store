@@ -1,6 +1,7 @@
 import type { SpikeSale, SpikeSaleInput } from '@kimhuyhoang/shared'
 import { sql } from 'drizzle-orm'
 import { runBatch } from '../../db/batch'
+import { newUuid } from '../../lib/uuid'
 import { spikeInvoices, spikeStock, spikeStockMovements } from '../../db/schema/spike-sale'
 import type { ServiceDeps } from '../deps'
 
@@ -11,7 +12,7 @@ export async function createSpikeSale(
   { id, lines }: SpikeSaleInput,
 ): Promise<SpikeSale> {
   const createdAt = now()
-  const json = JSON.stringify(lines.map((line) => ({ ...line, movementId: crypto.randomUUID() })))
+  const json = JSON.stringify(lines.map((line) => ({ ...line, movementId: newUuid() })))
   await runBatch(db, [
     db.insert(spikeInvoices).values({ id, createdAt }),
     // Không đọc tồn trước (R4): trừ thẳng, trigger quyết định (R3).

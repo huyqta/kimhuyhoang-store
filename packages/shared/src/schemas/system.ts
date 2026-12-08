@@ -24,7 +24,7 @@ const SPIKE_SALE_MAX_LINES = 20
 
 export const SpikeSaleInput = z
   .object({
-    id: z.ulid(),
+    id: z.uuidv7(),
     lines: z
       .array(
         z.object({

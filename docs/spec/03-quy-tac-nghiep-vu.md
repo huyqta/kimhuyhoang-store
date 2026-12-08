@@ -18,7 +18,7 @@ Mỗi quy tắc dưới đây **phải có ít nhất một test** mang tên ch�
 | R10 | Hàng ngừng kinh doanh không hiện ở màn hình bán nhưng vẫn có trong báo cáo và lịch sử. |
 | R11 | Dư nợ khách = tổng `amount` trong `customer_debt_ledger` (ghi nợ dương, thu nợ âm). Cột `customers.debt_balance` là bản lưu nhanh, cập nhật cùng batch. Nợ gắn với khách, không gắn với cửa hàng: khách nợ ở cửa hàng A có thể trả ở cửa hàng B. |
 | R12 | User chỉ đọc / ghi được dữ liệu của cửa hàng được gán; backend luôn thêm điều kiện `store_id` từ **phiên đăng nhập** vào truy vấn, không tin `store_id` gửi từ trình duyệt. Dữ liệu User không được xem (giá vốn, lãi gộp) **không được gửi về** cho User, không chỉ là ẩn trên giao diện. |
-| R13 | Chống lưu trùng: trình duyệt sinh ULID cho chứng từ (hoá đơn, phiếu kho, phiếu thu nợ) ngay khi mở form và gửi kèm khi lưu. Gửi lại cùng ID thì batch lỗi trùng khoá chính và bị hoàn tác; backend nhận ra lỗi này và trả về chứng từ đã lưu, không báo lỗi cho người dùng. |
+| R13 | Chống lưu trùng: trình duyệt sinh UUID v7 cho chứng từ (hoá đơn, phiếu kho, phiếu thu nợ) ngay khi mở form và gửi kèm khi lưu. Gửi lại cùng ID thì batch lỗi trùng khoá chính và bị hoàn tác; backend nhận ra lỗi này và trả về chứng từ đã lưu, không báo lỗi cho người dùng. |
 | R14 | Tích hợp ngoài (bot Telegram / Zalo, script) chỉ đi qua API v1. Gọi vào bằng API token (lưu bản hash, có phạm vi quyền, gắn cửa hàng, thu hồi được); webhook xác thực bằng secret hoặc chữ ký của từng nền tảng. Mọi thao tác ghi gọi cùng service với giao diện web, nên R2–R13 vẫn áp dụng. |
 
 ## Ví dụ kiểm thử bắt buộc cho R6

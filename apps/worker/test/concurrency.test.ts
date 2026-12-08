@@ -13,7 +13,7 @@ describe('đồng thời', () => {
   it('R4: hai request cùng mua món còn 1 cái thì chỉ một request thành công', async () => {
     const last = await seedStock(1000)
 
-    const ids = ['01JEH0000000000000000000EE', '01JEH0000000000000000000FF']
+    const ids = ['01900000-0000-7000-8000-0000000000ee', '01900000-0000-7000-8000-0000000000ff']
 
     const responses = await Promise.all(ids.map((id) => sell(id, last)))
 

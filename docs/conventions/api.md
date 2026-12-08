@@ -57,7 +57,7 @@ Mã lỗi nghiệp vụ khai báo một lần trong `packages/shared/src/errors.
 
 ## Idempotency (R13)
 
-- Endpoint tạo chứng từ nhận `id` (ULID) trong body. Nếu `id` đã tồn tại và thuộc cùng actor/cửa hàng → trả 200 với chứng từ đã lưu.
+- Endpoint tạo chứng từ nhận `id` (UUID v7) trong body. Nếu `id` đã tồn tại và thuộc cùng actor/cửa hàng → trả 200 với chứng từ đã lưu.
 - Không dùng header Idempotency-Key riêng.
 
 ## Tiền, số lượng, thời gian trong JSON

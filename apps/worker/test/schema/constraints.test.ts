@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
 import { createProduct, createStore, createWarehouse } from '../factories/catalog'
+import { newUuid } from '../../src/lib/uuid'
 
 const run = (query: string, ...values: unknown[]) =>
   env.DB.prepare(query)
@@ -10,7 +11,7 @@ const run = (query: string, ...values: unknown[]) =>
 const insertUser = (username: string, role: string) =>
   run(
     `INSERT INTO users (id, username, password_hash, full_name, role) VALUES (?, ?, 'x', 'Thử', ?)`,
-    crypto.randomUUID(),
+    newUuid(),
     username,
     role,
   )

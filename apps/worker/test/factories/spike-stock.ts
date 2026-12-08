@@ -1,8 +1,9 @@
 import { env } from 'cloudflare:workers'
+import { newUuid } from '../../src/lib/uuid'
 
 /** Nạp tồn thử, trả về mã hàng mới để các test không đụng nhau. */
 export async function seedStock(quantityMilli: number): Promise<string> {
-  const productId = crypto.randomUUID()
+  const productId = newUuid()
   await env.DB.prepare('INSERT INTO spike_stock (product_id, quantity, updated_at) VALUES (?, ?, 0)')
     .bind(productId, quantityMilli)
     .run()

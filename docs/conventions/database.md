@@ -2,7 +2,7 @@
 
 ## Schema
 
-- Mỗi feature một file trong `apps/worker/src/db/schema/`. Tên bảng/cột `snake_case` tiếng Anh; khoá chính `id TEXT` (ULID).
+- Mỗi feature một file trong `apps/worker/src/db/schema/`. Tên bảng/cột `snake_case` tiếng Anh; khoá chính `id TEXT` (UUID v7, ADR 0006).
 - Kiểu: tiền `integer`, số lượng `integer` (× 1000), thời gian `integer` (Unix ms), boolean `integer` 0/1 (`mode: 'boolean'`).
 - Ràng buộc ở DB, không chỉ ở code: `NOT NULL`, `UNIQUE`, `CHECK` (ví dụ `CHECK (amount <> 0)`), khoá ngoại.
 - Bảng tham chiếu `docs/spec/04-mo-hinh-du-lieu.md`. Thêm/bớt cột khác spec → cập nhật spec trong cùng PR.

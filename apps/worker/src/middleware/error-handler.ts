@@ -4,6 +4,7 @@ import type { Context } from 'hono'
 import { HTTPException } from 'hono/http-exception'
 import type { AppEnv } from '../env'
 import { logError } from '../lib/logger'
+import { newUuid } from '../lib/uuid'
 
 // Record đầy đủ: thêm mã lỗi mới mà quên khai báo HTTP status thì không biên dịch được.
 const STATUS = {
@@ -33,7 +34,7 @@ export function handleError(error: Error, c: Context): Response {
     return c.json(body, STATUS[ErrorCode.ValidationError])
   }
   logError({
-    requestId: c.req.header('cf-ray') ?? crypto.randomUUID(),
+    requestId: c.req.header('cf-ray') ?? newUuid(),
     method: c.req.method,
     path: c.req.path,
     error: error.stack ?? error.message,

@@ -35,7 +35,7 @@
 - Hiện tồn hiện tại ở kho bán hàng cạnh mỗi dòng; cảnh báo nếu bán vượt tồn.
 - Thanh toán: tiền mặt, chuyển khoản, hoặc trả một phần; phần thiếu ghi nợ cho khách. Tính tiền thừa trả khách.
 - Ghi nợ bắt buộc chọn khách hàng có tên và số điện thoại; không ghi nợ cho "Khách lẻ". Vượt hạn mức nợ: chỉ Admin được cho vượt.
-- Mỗi giỏ hàng có sẵn mã hoá đơn (ULID) sinh trên trình duyệt; bấm Thanh toán hai lần hoặc mạng gửi lại cũng chỉ tạo một hoá đơn (R13).
+- Mỗi giỏ hàng có sẵn mã hoá đơn (UUID v7) sinh trên trình duyệt; bấm Thanh toán hai lần hoặc mạng gửi lại cũng chỉ tạo một hoá đơn (R13).
 - Lưu hoá đơn → tự trừ tồn ngay, cộng công nợ nếu có; in hoá đơn khổ K80 hoặc A5, hiện nợ cũ và nợ mới.
 - Trả hàng: phiếu trả gắn với hoá đơn gốc, cộng lại tồn; nếu hoá đơn gốc còn nợ thì trừ vào nợ trước, sau đó mới hoàn tiền.
 

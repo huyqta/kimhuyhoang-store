@@ -3,23 +3,24 @@ import { createDb } from '../../src/db/client'
 import { products } from '../../src/db/schema/catalog'
 import { stock } from '../../src/db/schema/stock'
 import { stores, warehouses } from '../../src/db/schema/stores'
+import { newUuid } from '../../src/lib/uuid'
 
 export const db = createDb(env.DB)
 
 export async function createStore(values: Partial<typeof stores.$inferInsert> = {}) {
-  const id = crypto.randomUUID()
+  const id = newUuid()
   await db.insert(stores).values({ id, code: id, name: 'Cửa hàng thử', ...values })
   return id
 }
 
 export async function createWarehouse(values: Partial<typeof warehouses.$inferInsert> = {}) {
-  const id = crypto.randomUUID()
+  const id = newUuid()
   await db.insert(warehouses).values({ id, name: 'Kho thử', ...values })
   return id
 }
 
 export async function createProduct(values: Partial<typeof products.$inferInsert> = {}) {
-  const id = crypto.randomUUID()
+  const id = newUuid()
   await db.insert(products).values({
     id,
     code: id,

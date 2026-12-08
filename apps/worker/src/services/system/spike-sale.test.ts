@@ -1,15 +1,16 @@
 import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
+import { newUuid } from '../../lib/uuid'
 import { invoiceExists, movementsOf, seedStock, stockOf } from '../../../test/factories/spike-stock'
 import { createDb } from '../../db/client'
 import { createSpikeSale } from '.'
 
 const deps = { db: createDb(env.DB), now: () => 1000 }
 
-const INVOICE_A = '01JEH0000000000000000000AA'
-const INVOICE_B = '01JEH0000000000000000000BB'
-const INVOICE_C = '01JEH0000000000000000000CC'
-const INVOICE_D = '01JEH0000000000000000000DD'
+const INVOICE_A = '01900000-0000-7000-8000-0000000000aa'
+const INVOICE_B = '01900000-0000-7000-8000-0000000000bb'
+const INVOICE_C = '01900000-0000-7000-8000-0000000000cc'
+const INVOICE_D = '01900000-0000-7000-8000-0000000000dd'
 
 describe('bán thử bằng một batch', () => {
   it('R2: ghi hoá đơn, trừ tồn và ghi sổ cùng lúc', async () => {
@@ -54,7 +55,7 @@ describe('bán thử bằng một batch', () => {
   })
 
   it('R3: chặn bán hàng chưa từng có tồn', async () => {
-    const unknown = crypto.randomUUID()
+    const unknown = newUuid()
 
     const sale = createSpikeSale(deps, {
       id: INVOICE_C,
@@ -76,13 +77,13 @@ describe('bán thử bằng một batch', () => {
       ],
     })
 
-    await expect(createSpikeSale(deps, twice('01JEH0000000000000000000KK'))).rejects.toMatchObject({
+    await expect(createSpikeSale(deps, twice('01900000-0000-7000-8000-000000000004'))).rejects.toMatchObject({
       code: 'INSUFFICIENT_STOCK',
     })
     expect(await stockOf(pen)).toBe(3000)
 
     await env.DB.prepare('UPDATE spike_stock SET quantity = 4000 WHERE product_id = ?').bind(pen).run()
-    await createSpikeSale(deps, twice('01JEH0000000000000000000MM'))
+    await createSpikeSale(deps, twice('01900000-0000-7000-8000-000000000005'))
 
     expect(await movementsOf(pen)).toMatchObject([{ quantity_after: 2000 }, { quantity_after: 0 }])
   })
@@ -92,7 +93,7 @@ describe('bán thử bằng một batch', () => {
     const book = await seedStock(1000)
 
     await createSpikeSale(deps, {
-      id: '01JEH0000000000000000000PP',
+      id: '01900000-0000-7000-8000-000000000007',
       lines: [
         { productId: pen, quantityMilli: 1000 },
         { productId: book, quantityMilli: 300 },
@@ -108,7 +109,7 @@ describe('bán thử bằng một batch', () => {
     const pen = await seedStock(20_000)
     const lines = Array.from({ length: 20 }, () => ({ productId: pen, quantityMilli: 1000 }))
 
-    await createSpikeSale(deps, { id: '01JEH0000000000000000000NN', lines })
+    await createSpikeSale(deps, { id: '01900000-0000-7000-8000-000000000006', lines })
 
     expect(await stockOf(pen)).toBe(0)
     expect(await movementsOf(pen)).toHaveLength(20)

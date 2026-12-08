@@ -2,7 +2,7 @@ import { eq } from 'drizzle-orm'
 import { sessions, users } from '../../src/db/schema/users'
 import { hashPassword } from '../../src/lib/password'
 import type { Actor, ServiceDeps } from '../../src/services/deps'
-import { newUlid } from '../../src/lib/ulid'
+import { newUuid } from '../../src/lib/uuid'
 import { login } from '../../src/services/auth'
 import { db } from './catalog'
 
@@ -11,15 +11,16 @@ export const PASSWORD = 'mat-khau-thu'
 /** Thời gian chỉ đổi khi test tự đổi `clock.now`. */
 export function testDeps(start = 1_800_000_000_000) {
   const clock = { now: start }
-  const deps: ServiceDeps = { db, now: () => clock.now, newId: () => newUlid(clock.now) }
+  const deps: ServiceDeps = { db, now: () => clock.now, newId: () => newUuid(clock.now) }
   return { deps, clock }
 }
 
 export async function createUser(values: Partial<typeof users.$inferInsert> = {}) {
-  const id = newUlid()
+  const id = newUuid()
   const user = {
     id,
-    username: id.toLowerCase(),
+    // Bỏ gạch nối cho vừa giới hạn 32 ký tự của username.
+    username: id.replaceAll('-', ''),
     passwordHash: await hashPassword(PASSWORD),
     fullName: 'Người thử',
     role: 'USER' as const,
