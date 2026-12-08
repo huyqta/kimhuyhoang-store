@@ -5,6 +5,7 @@ export const ErrorCode = {
   ValidationError: 'VALIDATION_ERROR',
   Unauthenticated: 'UNAUTHENTICATED',
   NotFound: 'NOT_FOUND',
+  InsufficientStock: 'INSUFFICIENT_STOCK',
   InternalError: 'INTERNAL_ERROR',
 } as const
 

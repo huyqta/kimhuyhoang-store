@@ -24,6 +24,58 @@
           "count",
           "checkedAt"
         ]
+      },
+      "SpikeSale": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "createdAt"
+        ]
+      },
+      "SpikeSaleInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "ulid"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "productId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "quantityMilli": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 1000000000
+                }
+              },
+              "required": [
+                "productId",
+                "quantityMilli"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "id",
+          "lines"
+        ]
       }
     },
     "parameters": {}
@@ -106,6 +158,38 @@
           },
           "404": {
             "description": "Endpoint thử D1 không bật ở môi trường này"
+          }
+        }
+      }
+    },
+    "/api/v1/system/spike-sale": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpikeSaleInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Đã lưu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SpikeSale"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Endpoint thử D1 không bật ở môi trường này"
+          },
+          "409": {
+            "description": "Không đủ tồn kho"
           }
         }
       }

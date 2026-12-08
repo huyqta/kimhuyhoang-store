@@ -1,2 +1,2 @@
 export { DomainError, ErrorCode, errorBody } from './errors'
-export { DbCheck, Health } from './schemas/system'
+export { DbCheck, Health, SpikeSale, SpikeSaleInput } from './schemas/system'

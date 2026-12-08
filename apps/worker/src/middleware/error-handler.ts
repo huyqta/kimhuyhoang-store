@@ -10,6 +10,7 @@ const STATUS = {
   [ErrorCode.ValidationError]: 400,
   [ErrorCode.Unauthenticated]: 401,
   [ErrorCode.NotFound]: 404,
+  [ErrorCode.InsufficientStock]: 409,
   [ErrorCode.InternalError]: 500,
 } as const satisfies Record<ErrorCode, number>
 
