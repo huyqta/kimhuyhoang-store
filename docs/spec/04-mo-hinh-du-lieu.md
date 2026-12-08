@@ -15,7 +15,7 @@
 | `stores` | id, code, name, address, phone, receipt_footer, is_active | Cửa hàng |
 | `users` | id, username, password_hash, full_name, role (`ADMIN`/`USER`), is_active | Tài khoản |
 | `user_stores` | user_id, store_id | Gán User vào cửa hàng (Admin thấy tất cả, không cần gán) |
-| `sessions` | id, user_id, current_store_id, expires_at, revoked_at, user_agent, created_at | Phiên đăng nhập web; khoá tài khoản hoặc đăng xuất từ xa thì phiên mất hiệu lực ngay |
+| `sessions` | id, user_id, current_store_id, expires_at, revoked_at, user_agent, created_at | Phiên đăng nhập web (`id` là hash của mã phiên); khoá tài khoản hoặc đăng xuất từ xa thì phiên mất hiệu lực ngay |
 | `api_tokens` | id, name, token_hash, scopes, store_id, created_by, last_used_at, expires_at, revoked_at, created_at | Token cho tích hợp; chỉ hiện token một lần khi tạo (R14) |
 | `warehouses` | id, store_id (NULL = kho tổng), name, address, is_default_for_store, allow_negative_stock, is_active | Kho |
 | `categories` | id, name, parent_id | Nhóm hàng |
