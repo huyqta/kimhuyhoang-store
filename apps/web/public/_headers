@@ -6,3 +6,9 @@
   Strict-Transport-Security: max-age=31536000
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
+  # no-transform: Cloudflare không chèn script (Web Analytics, JavaScript Detections) vào trang.
+  Cache-Control: public, max-age=0, must-revalidate, no-transform
+# File build của Next không phải HTML: bỏ no-transform để vẫn được nén ở edge.
+/_next/*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate

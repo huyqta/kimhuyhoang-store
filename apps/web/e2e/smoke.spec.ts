@@ -43,6 +43,16 @@ test('CSP không chặn script của trang nhưng chặn script chèn thêm', as
   await expect(page.locator('html')).not.toHaveAttribute('data-injected')
 })
 
+test('trang HTML cấm proxy sửa nội dung, file JS thì không', async ({ page, request }) => {
+  const response = await page.goto('/')
+  // Không có no-transform, zone Cloudflare tự chèn script vào trang và CSP chặn chúng.
+  expect(response?.headers()['cache-control']).toBe('public, max-age=0, must-revalidate, no-transform')
+
+  const src = await page.locator('script[src^="/_next/"]').first().getAttribute('src')
+  const script = await request.get(src ?? '')
+  expect(script.headers()['cache-control']).not.toContain('no-transform')
+})
+
 test('đường dẫn lạ ngoài /api trả trang 404 tĩnh', async ({ page }) => {
   await recordCspViolations(page)
   const response = await page.goto('/khong-ton-tai', { waitUntil: 'networkidle' })
