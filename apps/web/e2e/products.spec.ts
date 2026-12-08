@@ -26,6 +26,16 @@ async function addProduct(page: Page, name: string, fields: [label: string, valu
   await save(page)
 }
 
+const image = (page: Page, name: string) =>
+  row(page, name).getByRole('img', { name: t.products.imageOf(name) })
+
+const pickImage = (page: Page, name: string, buffer: Buffer) =>
+  dialog(page).getByLabel(t.products.image).setInputFiles({ name, mimeType: 'image/png', buffer })
+
+/** Ảnh đã tải xong từ API và đã được thu nhỏ trước khi gửi (màn hình test rộng 1280 px). */
+const expectLoaded = (page: Page, name: string) =>
+  expect.poll(() => image(page, name).evaluate((node) => (node as HTMLImageElement).naturalWidth)).toBe(800)
+
 const confirm = (page: Page, action: string) =>
   dialog(page).getByRole('button', { name: action, exact: true }).click()
 
@@ -76,6 +86,15 @@ test('Admin thêm, tìm, sửa, ngừng, xoá hàng hoá; nhân viên chỉ xem,
   await save(page)
   await expect(row(page, NAME)).toContainText(t.products.salePriceOf('27.000đ', 'gói'))
 
+  await button(page, t.products.edit(NAME)).click()
+  await pickImage(page, 'hong.png', Buffer.from('khong phai anh'))
+  await expect(dialog(page).getByRole('alert')).toHaveText(t.products.imageUnreadable)
+  await pickImage(page, 'anh.png', await page.screenshot())
+  await expect(button(page, t.products.removeImage)).toBeVisible()
+  await expect(dialog(page).getByRole('alert')).toHaveCount(0)
+  await dialog(page).getByRole('button', { name: t.common.close }).click()
+  await expectLoaded(page, NAME)
+
   await button(page, t.products.deactivate(NAME)).click()
   await confirm(page, t.common.deactivate)
   await expect(row(page, NAME)).toHaveCount(0)
@@ -92,9 +111,16 @@ test('Admin thêm, tìm, sửa, ngừng, xoá hàng hoá; nhân viên chỉ xem,
   await openProducts(staff)
   await expect(row(staff, NAME)).toContainText('27.000đ')
   await expect(row(staff, NAME)).not.toContainText('18.000đ')
+  await expectLoaded(staff, NAME)
   await expect(button(staff, t.products.add)).toHaveCount(0)
   await expect(list(staff).getByRole('button')).toHaveCount(0)
   await staff.close()
+
+  await button(page, t.products.edit(NAME)).click()
+  await button(page, t.products.removeImage).click()
+  await expect(button(page, t.products.removeImage)).toHaveCount(0)
+  await dialog(page).getByRole('button', { name: t.common.close }).click()
+  await expect(image(page, NAME)).toHaveCount(0)
 
   for (const name of [NAME, 'Trà sen']) {
     await button(page, t.products.remove(name)).click()

@@ -6,11 +6,13 @@ const ORIGIN = 'http://localhost'
 interface Options {
   cookie?: string
   body?: unknown
+  /** Body gửi nguyên (file); nhớ đặt `content-type` trong `headers`. */
+  raw?: BodyInit
   headers?: Record<string, string>
 }
 
 /** Gọi API qua Worker thật, cùng origin như trình duyệt. */
-export const call = (method: string, path: string, { cookie, body, headers }: Options = {}) =>
+export const call = (method: string, path: string, { cookie, body, raw, headers }: Options = {}) =>
   exports.default.fetch(`${ORIGIN}/api/v1${path}`, {
     method,
     headers: {
@@ -20,6 +22,7 @@ export const call = (method: string, path: string, { cookie, body, headers }: Op
       ...headers,
     },
     ...(body !== undefined && { body: JSON.stringify(body) }),
+    ...(raw !== undefined && { body: raw }),
   })
 
 export const loginRequest = (username: string, password = PASSWORD) =>

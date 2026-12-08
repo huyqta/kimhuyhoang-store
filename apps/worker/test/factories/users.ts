@@ -1,3 +1,4 @@
+import { env } from 'cloudflare:workers'
 import { eq } from 'drizzle-orm'
 import { sessions, userStores, users } from '../../src/db/schema/users'
 import { hashPassword } from '../../src/lib/password'
@@ -11,7 +12,12 @@ export const PASSWORD = 'mat-khau-thu'
 /** Thời gian chỉ đổi khi test tự đổi `clock.now`. */
 export function testDeps(start = 1_800_000_000_000) {
   const clock = { now: start }
-  const deps: ServiceDeps = { db, now: () => clock.now, newId: () => newUuid(clock.now) }
+  const deps: ServiceDeps = {
+    db,
+    bucket: env.BUCKET,
+    now: () => clock.now,
+    newId: () => newUuid(clock.now),
+  }
   return { deps, clock }
 }
 

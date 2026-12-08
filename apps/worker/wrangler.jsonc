@@ -23,6 +23,8 @@
       "database_id": "e3597274-12b9-4710-b5f4-ff4614cabb3c",
     },
   ],
+  // R2 tạo với --location apac, không công khai: ảnh chỉ đi qua API. Binding không được env kế thừa.
+  "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "kimhuyhoang-store" }],
   // Staging là Worker riêng (kimhuyhoang-store-staging); khoá nào không khai lại thì kế thừa từ trên.
   "env": {
     "staging": {
@@ -35,6 +37,7 @@
           "database_id": "7c8f4f4f-619c-4b3f-ab12-5c7f0a1a52fc",
         },
       ],
+      "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "kimhuyhoang-store-staging" }],
       "vars": { "DB_CHECK_ENABLED": "1" },
     },
   },

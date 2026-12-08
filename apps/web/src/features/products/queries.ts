@@ -2,6 +2,7 @@ import type { CreateProductInput, ProductProfile, ProductQuery } from '@kimhuyho
 import { keepPreviousData, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../lib/api/client'
 import { unwrap } from '../../lib/api/errors'
+import { resizeImage } from '../../lib/resize-image'
 
 export interface ProductFilters {
   q: string
@@ -61,6 +62,36 @@ export function useDeleteProduct(id: string) {
     mutationFn: async () => {
       unwrap(await api.DELETE('/api/v1/products/{id}', { params: { path: { id } } }))
     },
+    onSettled: useRefreshProducts(),
+  })
+}
+
+export class UnreadableImageError extends Error {}
+
+export function useSetProductImage(id: string) {
+  return useMutation({
+    mutationFn: async (file: File) => {
+      const image = await resizeImage(file).catch((cause: unknown) => {
+        throw new UnreadableImageError('Cannot read image', { cause })
+      })
+      return unwrap(
+        await api.PUT('/api/v1/products/{id}/image', {
+          params: { path: { id } },
+          // Body là chính file; kiểu sinh từ OpenAPI chỉ biết "chuỗi nhị phân" nên đưa file qua serializer.
+          body: '',
+          bodySerializer: () => image,
+          headers: { 'content-type': image.type },
+        }),
+      )
+    },
+    onSettled: useRefreshProducts(),
+  })
+}
+
+export function useRemoveProductImage(id: string) {
+  return useMutation({
+    mutationFn: async () =>
+      unwrap(await api.DELETE('/api/v1/products/{id}/image', { params: { path: { id } } })),
     onSettled: useRefreshProducts(),
   })
 }
