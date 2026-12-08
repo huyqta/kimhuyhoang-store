@@ -59,6 +59,7 @@ export default defineConfig(
     '**/playwright-report/',
     '**/test-results/',
     '**/next-env.d.ts',
+    'apps/web/src/lib/api/schema.d.ts',
   ]),
   js.configs.recommended,
   {

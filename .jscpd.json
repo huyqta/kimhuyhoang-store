@@ -8,6 +8,7 @@
     "**/*.spec.ts",
     "**/test/**",
     "**/migrations/**",
+    "apps/web/src/lib/api/schema.d.ts",
     "**/.next/**",
     "**/.wrangler/**",
     "apps/web/out/**",

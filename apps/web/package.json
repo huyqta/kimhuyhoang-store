@@ -5,11 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node ../../scripts/apply-csp.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@tanstack/react-query": "catalog:",
     "next": "catalog:",
+    "openapi-fetch": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:"
   },

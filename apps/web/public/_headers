@@ -1,0 +1,8 @@
+# Áp cho file tĩnh (Workers Static Assets). Header của API đặt trong apps/worker.
+# script-src ở đây nới 'unsafe-inline'; scripts/apply-csp.mjs chèn <meta> siết lại theo hash từng trang.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY

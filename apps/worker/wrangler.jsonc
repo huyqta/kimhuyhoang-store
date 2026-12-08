@@ -22,6 +22,8 @@
   // Staging là Worker riêng (kimhuyhoang-store-staging); các khoá ở trên được kế thừa.
   "env": {
     "staging": {
+      // Custom domain: Cloudflare tự tạo bản ghi DNS và chứng chỉ khi deploy.
+      "routes": [{ "pattern": "staging.store.kimhuyhoang.com", "custom_domain": true }],
       "d1_databases": [
         {
           "binding": "DB",

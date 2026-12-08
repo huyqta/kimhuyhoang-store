@@ -42,7 +42,17 @@ pnpm install   # cài đặt; tự bật git hooks
 pnpm dev       # web: http://localhost:3000 – worker (API + file tĩnh): http://localhost:8787
 ```
 
-`pnpm dev` chạy Next.js và `wrangler dev` song song. Worker phục vụ bản web đã build gần nhất; chạy `pnpm build` nếu muốn xem giao diện qua cổng 8787.
+`pnpm dev` chạy Next.js và `wrangler dev` song song. Worker phục vụ bản web đã build gần nhất; chạy `pnpm build` nếu muốn xem giao diện qua cổng 8787. Cổng 3000 không chuyển tiếp `/api`, nên phần giao diện gọi API phải xem qua cổng 8787.
+
+## Staging
+
+Địa chỉ: `https://staging.store.kimhuyhoang.com` (Worker `kimhuyhoang-store-staging`, D1 riêng). Deploy tay cho tới khi có CI/CD (#6):
+
+```bash
+pnpm build
+pnpm --filter @kimhuyhoang/worker exec wrangler d1 migrations apply DB --env staging --remote
+pnpm --filter @kimhuyhoang/worker exec wrangler deploy --env staging
+```
 
 ## Kiểm tra
 
