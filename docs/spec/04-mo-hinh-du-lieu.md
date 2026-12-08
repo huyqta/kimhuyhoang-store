@@ -34,6 +34,6 @@
 
 **Bảng phụ:** `doc_counters` (store_id, doc_type, last_no) cho R8; `audit_logs` (id, actor_id, action, entity, entity_id, reason, payload, created_at) cho huỷ / điều chỉnh / thay đổi quyền. `login_attempts` (username, ip, attempts, window_started_at) đếm đăng nhập sai: quá 5 lần trong 15 phút thì chặn đến hết cửa sổ. Phiên web hết hạn sau 7 ngày không dùng; cron hằng ngày xoá phiên hết hạn và bộ đếm cũ. `system_checks` (name, count, checked_at) là bảng kỹ thuật để kiểm tra đường đọc/ghi D1, không chứa dữ liệu nghiệp vụ.
 
-**Index bắt buộc:** `invoices (store_id, created_at)`, `stock_movements (product_id, warehouse_id, created_at)`, `customer_debt_ledger (customer_id, created_at)`, `products (barcode)` unique, `customers (phone)` unique, `sessions (user_id)`, `api_tokens (token_hash)` unique.
+**Index bắt buộc:** `invoices (store_id, created_at)`, `stock_movements (product_id, warehouse_id, created_at)`, `customer_debt_ledger (customer_id, created_at)`, `products (barcode)` unique, `customers (phone)` unique, `stock (warehouse_id)`, `sessions (user_id)`, `api_tokens (token_hash)` unique.
 
 **Báo cáo XNT** kỳ A–B lấy từ `stock_movements`: tồn đầu kỳ = tổng `quantity_change` trước A; nhập = tổng phần dương trong kỳ; xuất = tổng phần âm trong kỳ; tồn cuối = tồn đầu + nhập − xuất. Với dữ liệu của gia đình, tính thẳng từ sổ là đủ nhanh; chỉ thêm bảng chốt tồn theo ngày khi đo thấy báo cáo chậm.

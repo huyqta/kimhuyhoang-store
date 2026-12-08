@@ -1,0 +1,1 @@
+CREATE INDEX `stock_by_warehouse` ON `stock` (`warehouse_id`);

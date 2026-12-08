@@ -24,6 +24,10 @@ const STATUS = {
   [ErrorCode.DuplicateCategoryName]: 409,
   [ErrorCode.CategoryInUse]: 409,
   [ErrorCode.CategoryCycle]: 409,
+  [ErrorCode.DuplicateStoreCode]: 409,
+  [ErrorCode.WarehouseHasStock]: 409,
+  [ErrorCode.DefaultWarehouseRequired]: 409,
+  [ErrorCode.WarehouseNotEligible]: 409,
   [ErrorCode.RateLimited]: 429,
   [ErrorCode.InternalError]: 500,
 } as const satisfies Record<ErrorCode, number>

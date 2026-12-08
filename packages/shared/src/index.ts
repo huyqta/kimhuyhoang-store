@@ -32,6 +32,22 @@ export {
 } from './schemas/categories'
 export { flattenCategoryTree, type CategoryRow, withoutSubtree } from './category-tree'
 export { IdParams } from './schemas/id'
-export { SelectStoreInput, StoreChoices } from './schemas/stores'
+export {
+  CreateStoreInput,
+  SelectStoreInput,
+  Store,
+  STORE_CODE_PATTERN,
+  StoreChoices,
+  StoreList,
+  StoreProfile,
+  UpdateStoreInput,
+} from './schemas/stores'
+export {
+  CreateWarehouseInput,
+  UpdateWarehouseInput,
+  Warehouse,
+  WarehouseList,
+  WarehouseProfile,
+} from './schemas/warehouses'
 export { DbCheck, Health, SpikeSale, SpikeSaleInput } from './schemas/system'
 export { normalizeVietnamese } from './text'

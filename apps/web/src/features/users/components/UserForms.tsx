@@ -2,53 +2,12 @@
 
 import { zodResolver } from '@hookform/resolvers/zod'
 import { CreateUserInput, ResetPasswordInput, type User, UserProfile } from '@kimhuyhoang/shared'
-import type { ReactNode } from 'react'
-import { FormProvider, useForm, type FieldValues, type UseFormReturn } from 'react-hook-form'
-import { Button } from '../../../components/ui/button'
-import { ErrorAlert } from '../../../components/ui/error-alert'
+import { useForm } from 'react-hook-form'
+import { FormShell } from '../../../components/ui/form-shell'
 import { TextField } from '../../../components/ui/text-field'
 import { t } from '../../../i18n/vi'
-import { errorMessage } from '../../../lib/api/errors'
 import { useCreateUser, useResetPassword, useUpdateUser } from '../queries'
 import { ProfileFields } from './ProfileFields'
-
-interface FormShellProps<Values extends FieldValues> {
-  form: UseFormReturn<Values>
-  save: {
-    mutate: (values: Values, options: { onSuccess: () => void }) => void
-    isPending: boolean
-    error: Error | null
-  }
-  onDone: () => void
-  children: ReactNode
-}
-
-function FormShell<Values extends FieldValues>({
-  form,
-  save,
-  onDone,
-  children,
-}: Readonly<FormShellProps<Values>>) {
-  return (
-    <FormProvider {...form}>
-      <form
-        noValidate
-        className="flex flex-col gap-4"
-        onSubmit={(event) => {
-          void form.handleSubmit((values) => {
-            save.mutate(values, { onSuccess: onDone })
-          })(event)
-        }}
-      >
-        {children}
-        {save.error && <ErrorAlert message={errorMessage(save.error)} />}
-        <Button type="submit" disabled={save.isPending}>
-          {save.isPending ? t.common.saving : t.common.save}
-        </Button>
-      </form>
-    </FormProvider>
-  )
-}
 
 export function CreateUserForm({ onDone }: Readonly<{ onDone: () => void }>) {
   const form = useForm<CreateUserInput>({
