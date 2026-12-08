@@ -11,6 +11,8 @@
     "not_found_handling": "404-page",
   },
   "observability": { "enabled": true },
+  // 18:00 UTC = 01:00 giờ Việt Nam: dọn phiên hết hạn. Staging kế thừa.
+  "triggers": { "crons": ["0 18 * * *"] },
   // Production. Custom domain: Cloudflare tự tạo bản ghi DNS và chứng chỉ khi deploy.
   "routes": [{ "pattern": "store.kimhuyhoang.com", "custom_domain": true }],
   // D1 tạo với --location apac, read replication tắt. Binding không được env kế thừa.

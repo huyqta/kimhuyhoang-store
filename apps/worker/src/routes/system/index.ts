@@ -71,13 +71,11 @@ export function registerSystemRoutes(app: App): void {
 
   // Đuôi `/*` khớp cả chính đường dẫn này.
   app.use(`${DB_CHECK_PATH}/*`, requireDbCheck)
-  app.openapi(readDbCheckRoute, async (c) => c.json(await readDbCheck({ db: c.var.db, now: Date.now }), 200))
-  app.openapi(recordDbCheckRoute, async (c) =>
-    c.json(await recordDbCheck({ db: c.var.db, now: Date.now }), 200),
-  )
+  app.openapi(readDbCheckRoute, async (c) => c.json(await readDbCheck(c.var.deps), 200))
+  app.openapi(recordDbCheckRoute, async (c) => c.json(await recordDbCheck(c.var.deps), 200))
 
   app.use(`${SPIKE_SALE_PATH}/*`, requireDbCheck)
   app.openapi(spikeSaleRoute, async (c) =>
-    c.json(await createSpikeSale({ db: c.var.db, now: Date.now }, c.req.valid('json')), 201),
+    c.json(await createSpikeSale(c.var.deps, c.req.valid('json')), 201),
   )
 }

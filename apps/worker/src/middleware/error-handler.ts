@@ -9,8 +9,11 @@ import { logError } from '../lib/logger'
 const STATUS = {
   [ErrorCode.ValidationError]: 400,
   [ErrorCode.Unauthenticated]: 401,
+  [ErrorCode.Forbidden]: 403,
   [ErrorCode.NotFound]: 404,
   [ErrorCode.InsufficientStock]: 409,
+  [ErrorCode.CannotDeactivateSelf]: 409,
+  [ErrorCode.RateLimited]: 429,
   [ErrorCode.InternalError]: 500,
 } as const satisfies Record<ErrorCode, number>
 

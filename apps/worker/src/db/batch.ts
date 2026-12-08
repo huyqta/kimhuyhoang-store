@@ -1,5 +1,5 @@
 import { DomainError, ErrorCode } from '@kimhuyhoang/shared'
-import type { BatchItem } from 'drizzle-orm/batch'
+import type { BatchItem, BatchResponse } from 'drizzle-orm/batch'
 import type { Database } from './client'
 
 export type Statements = [BatchItem<'sqlite'>, ...BatchItem<'sqlite'>[]]
@@ -12,9 +12,9 @@ const errorText = (error: unknown): string =>
   error instanceof Error ? `${error.message} ${errorText(error.cause)}` : ''
 
 /** Chạy một batch (R2) và đổi lỗi trigger thành lỗi nghiệp vụ. */
-export async function runBatch(db: Database, statements: Statements): Promise<void> {
+export async function runBatch<T extends Statements>(db: Database, statements: T): Promise<BatchResponse<T>> {
   try {
-    await db.batch(statements)
+    return await db.batch(statements)
   } catch (error) {
     const text = errorText(error)
     const known = TRIGGER_ERRORS.find(({ code }) => text.includes(code))

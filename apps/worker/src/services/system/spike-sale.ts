@@ -7,7 +7,7 @@ import type { ServiceDeps } from '../deps'
 // Luôn 3 câu lệnh, các dòng truyền vào bằng một tham số JSON: dựng 2 câu cho mỗi dòng
 // thì hoá đơn 20 dòng vượt 10 ms CPU (đo ở issue #4) và gần chạm 50 truy vấn / request.
 export async function createSpikeSale(
-  { db, now }: ServiceDeps,
+  { db, now }: Pick<ServiceDeps, 'db' | 'now'>,
   { id, lines }: SpikeSaleInput,
 ): Promise<SpikeSale> {
   const createdAt = now()

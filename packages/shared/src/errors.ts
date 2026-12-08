@@ -4,8 +4,11 @@ import type { ErrorResponse } from './schemas/error'
 export const ErrorCode = {
   ValidationError: 'VALIDATION_ERROR',
   Unauthenticated: 'UNAUTHENTICATED',
+  Forbidden: 'FORBIDDEN',
   NotFound: 'NOT_FOUND',
   InsufficientStock: 'INSUFFICIENT_STOCK',
+  CannotDeactivateSelf: 'CANNOT_DEACTIVATE_SELF',
+  RateLimited: 'RATE_LIMITED',
   InternalError: 'INTERNAL_ERROR',
 } as const
 

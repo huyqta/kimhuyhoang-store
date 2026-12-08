@@ -1,10 +1,14 @@
 import { createApp } from './create-app'
-import { attachDb } from './middleware/db'
+import { attachDeps } from './middleware/db'
+import { registerAuthRoutes } from './routes/auth'
 import { registerSystemRoutes } from './routes/system'
+import { registerUserRoutes } from './routes/users'
 
 export const app = createApp()
 
-// Trước các route: handler đọc `c.var.db`.
-app.use('*', attachDb)
+// Trước các route: middleware quyền và handler đọc `c.var.deps`.
+app.use('*', attachDeps)
 
 registerSystemRoutes(app)
+registerAuthRoutes(app)
+registerUserRoutes(app)

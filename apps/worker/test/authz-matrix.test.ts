@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { app } from '../src/app'
 import { createApp } from '../src/create-app'
 import { type Auth, defineRoute, routeRegistry } from '../src/routes/define-route'
+import { signIn, testDeps } from './factories/users'
 
 // Chụp trước khi test thêm route giả vào registry.
 const appRoutes = [...routeRegistry]
@@ -30,8 +31,22 @@ describe('ma trận quyền', () => {
     else expect(response.status).toBe(401)
   })
 
-  // Chưa có đăng nhập: route cần quyền phải đóng, không được mở nhầm.
-  it.each<Auth>(['user', 'admin'])('route %s từ chối 401 khi chưa đăng nhập', async (auth) => {
+  it.each(appRoutes.filter((r) => r.auth === 'admin'))(
+    '$method $path: User gọi route admin → 403',
+    async ({ method, path }) => {
+      const { token } = await signIn(testDeps(Date.now()).deps)
+
+      const response = await app.request(
+        toUrl(path),
+        { method: method.toUpperCase(), headers: { cookie: `sid=${token}` } },
+        env,
+      )
+
+      expect(response.status).toBe(403)
+    },
+  )
+
+  it.each<Auth>(['user', 'admin'])('route %s từ chối 401 khi không có cookie', async (auth) => {
     const guarded = createApp()
     guarded.openapi(
       defineRoute({

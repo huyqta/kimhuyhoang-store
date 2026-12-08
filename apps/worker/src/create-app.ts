@@ -3,6 +3,7 @@ import { ErrorCode, errorBody } from '@kimhuyhoang/shared'
 import { secureHeaders } from 'hono/secure-headers'
 import type { AppEnv } from './env'
 import { handleError, validationHook } from './middleware/error-handler'
+import { requireSameOrigin } from './middleware/require-same-origin'
 
 /** App rỗng với cấu hình chung; route được gắn ở app.ts (hoặc trong test). */
 export function createApp() {
@@ -21,6 +22,7 @@ export function createApp() {
   const app = root.basePath('/api/v1')
   app.notFound((c) => c.json(errorBody(ErrorCode.NotFound, 'Không tìm thấy'), 404))
   app.onError(handleError)
+  app.use('*', requireSameOrigin)
   return app
 }
 

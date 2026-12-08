@@ -7,12 +7,12 @@ const CHECK_NAME = 'd1'
 
 const columns = { count: systemChecks.count, checkedAt: systemChecks.checkedAt }
 
-export async function readDbCheck({ db }: ServiceDeps): Promise<DbCheck> {
+export async function readDbCheck({ db }: Pick<ServiceDeps, 'db'>): Promise<DbCheck> {
   const row = await db.select(columns).from(systemChecks).where(eq(systemChecks.name, CHECK_NAME)).get()
   return row ?? { count: 0, checkedAt: null }
 }
 
-export async function recordDbCheck({ db, now }: ServiceDeps): Promise<DbCheck> {
+export async function recordDbCheck({ db, now }: Pick<ServiceDeps, 'db' | 'now'>): Promise<DbCheck> {
   // Một câu lệnh duy nhất, count cộng trong SQL: ghi đồng thời không mất lượt.
   return db
     .insert(systemChecks)

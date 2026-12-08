@@ -15,7 +15,7 @@ export function defineRoute<R extends Omit<RouteConfig, 'middleware'>>(definitio
     ...route,
     // Không `required` thì request thiếu Content-Type bỏ qua validate và handler nhận {}.
     ...(body && { request: { ...route.request, body: { ...body, required: true } } }),
-    middleware: auth === 'public' ? [] : [requireAuth],
+    middleware: auth === 'public' ? [] : [requireAuth(auth)],
   } as RouteConfig
 
   // Trả về đúng kiểu R: zod-openapi suy kiểu của `c.req.valid()` và response từ đó.
