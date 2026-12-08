@@ -27,14 +27,15 @@ Toàn bộ hệ thống chạy trên gói **Cloudflare Workers Free (0 đồng/t
 
 | Giới hạn | Mức | Cách giữ trong hạn mức |
 | --- | --- | --- |
-| Request chạy code Worker | 100.000 / ngày (reset 0h UTC = 7h sáng VN); vượt thì lỗi 1027 | File tĩnh không tính; màn hình bán tìm trên danh mục đã tải |
+| Request chạy code Worker | 100.000 / ngày (reset 0h UTC = 7h sáng VN); vượt thì `/api/*` bị chặn, file tĩnh vẫn phục vụ | File tĩnh không tính; màn hình bán tìm trên danh mục đã tải |
 | CPU mỗi request | 10 ms | Hono nhẹ; chờ D1 không tính CPU; việc nặng (xuất Excel) làm trên trình duyệt |
 | Subrequest mỗi request | 50 | Đủ cho gửi tin Telegram / Zalo, đọc ghi R2 |
-| D1 | 500 MB / database; 5 triệu dòng đọc, 100.000 dòng ghi / ngày | Index đúng; không quét cả bảng |
+| D1 | 500 MB / database, 5 GB / tài khoản; 5 triệu dòng đọc, 100.000 dòng ghi / ngày (vượt thì mọi truy vấn báo lỗi) | Index đúng; không quét cả bảng |
+| Truy vấn D1 mỗi request | 50 (một `db.batch()` tính là một) | Số truy vấn không tăng theo số dòng dữ liệu |
 | D1 Time Travel | 7 ngày | Sao lưu hằng đêm ra R2, giữ 30 bản |
 | Cron Trigger | 5 / tài khoản | Dùng 1–2 |
 
-Vượt các mức này thì nâng gói Workers Paid (5 USD/tháng), không phải sửa code.
+Vượt các mức này thì nâng gói Workers Paid (5 USD/tháng), không phải sửa code. Ngưỡng cần nâng và số đo thực tế: ADR 0001.
 
 ## Giao dịch trên D1
 
