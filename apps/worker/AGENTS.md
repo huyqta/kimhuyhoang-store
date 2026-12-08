@@ -11,4 +11,4 @@
 - Bindings khai báo kiểu trong `src/env.ts` (`DB: D1Database`, `BUCKET: R2Bucket`, `ASSETS: Fetcher`, secrets). Không truy cập binding ngoài middleware `db` và `lib/`.
 - `wrangler.jsonc`: `assets.directory` trỏ tới bản build của `apps/web`; `run_worker_first` chỉ cho `/api/*`. D1 và R2 khai báo riêng cho `staging` và `production`.
 - Migration nằm trong `migrations/`; đã commit thì không sửa.
-- Test: `vitest` với `@cloudflare/vitest-pool-workers`, D1 thật cục bộ. Factory dữ liệu trong `test/factories/`.
+- Test: `vitest` với `@cloudflare/vitest-plugin` (ADR 0005), D1 thật cục bộ. Factory dữ liệu trong `test/factories/`.

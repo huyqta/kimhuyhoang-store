@@ -1,0 +1,17 @@
+# Sinh tự động
+pnpm-lock.yaml
+.next/
+apps/web/out/
+dist/
+.wrangler/
+coverage/
+playwright-report/
+test-results/
+next-env.d.ts
+
+# Tài liệu và file luật viết tay: không để công cụ viết lại.
+*.md
+
+# Harness của AI agent: file được bảo vệ, định dạng tay. ESLint vẫn kiểm tra.
+.claude/
+scripts/agent-guards/

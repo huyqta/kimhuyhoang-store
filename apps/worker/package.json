@@ -1,0 +1,18 @@
+{
+  "name": "@kimhuyhoang/worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node ../../scripts/ensure-assets-dir.mjs && wrangler dev",
+    "build": "node ../../scripts/ensure-assets-dir.mjs && wrangler deploy --dry-run --outdir dist"
+  },
+  "dependencies": {
+    "@kimhuyhoang/shared": "workspace:*",
+    "hono": "catalog:"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "catalog:",
+    "wrangler": "catalog:"
+  }
+}

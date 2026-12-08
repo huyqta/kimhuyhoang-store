@@ -20,6 +20,8 @@ Implements R2, R11, R13. Refs #31
 
 ## Pull request
 
+- **Mỗi PR đúng một commit.** Trước khi mở PR, gộp mọi commit của nhánh thành một commit duy nhất trên `main` mới nhất (`git fetch origin && git rebase origin/main`, rồi `git reset --soft origin/main && git commit`). Nội dung commit phải đầy đủ: mọi thay đổi, lý do, quy tắc R liên quan, `Refs #<số>`.
+- Cần sửa sau khi đã push (CI đỏ, góp ý review): gộp phần sửa vào commit đó (`git commit --amend`) và cập nhật lại nội dung commit. **AI không force push** – dừng lại và đề nghị chủ dự án chạy `git push --force-with-lease` cho nhánh của PR.
 - Dùng template `.github/pull_request_template.md`, điền đủ: issue, quy tắc R liên quan, kế hoạch, test đã thêm, checklist bảo mật, migration, ảnh chụp màn hình (nếu UI).
 - `Closes #<số>` để tự đóng issue.
 - Review độc lập theo `.agents/skills/code-review/SKILL.md` trước khi mở PR (Claude Code: agent `code-reviewer`; Antigravity: `/code-review` trong hội thoại mới). Nên **chéo công cụ**: code bằng Claude Code thì review bằng Antigravity và ngược lại. Dán tóm tắt kết quả vào PR.
