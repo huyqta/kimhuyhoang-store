@@ -11,6 +11,8 @@
     "not_found_handling": "404-page",
   },
   "observability": { "enabled": true },
+  // Production. Custom domain: Cloudflare tự tạo bản ghi DNS và chứng chỉ khi deploy.
+  "routes": [{ "pattern": "store.kimhuyhoang.com", "custom_domain": true }],
   // D1 tạo với --location apac, read replication tắt. Binding không được env kế thừa.
   "d1_databases": [
     {
@@ -19,7 +21,7 @@
       "database_id": "e3597274-12b9-4710-b5f4-ff4614cabb3c",
     },
   ],
-  // Staging là Worker riêng (kimhuyhoang-store-staging); các khoá ở trên được kế thừa.
+  // Staging là Worker riêng (kimhuyhoang-store-staging); khoá nào không khai lại thì kế thừa từ trên.
   "env": {
     "staging": {
       // Custom domain: Cloudflare tự tạo bản ghi DNS và chứng chỉ khi deploy.

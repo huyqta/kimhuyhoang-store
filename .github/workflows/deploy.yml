@@ -1,0 +1,83 @@
+name: deploy
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+# Đặt ở cấp workflow để deploy theo đúng thứ tự push, không theo job verify nào xong trước.
+# Không huỷ giữa chừng: dừng sau migration mà chưa deploy sẽ để lệch schema và code.
+concurrency:
+  group: deploy-${{ github.ref_type }}
+  cancel-in-progress: false
+
+jobs:
+  # Không có secret ở job này; production chỉ xin duyệt sau khi verify đã xanh.
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Tag production phải nằm trên main
+        if: github.ref_type == 'tag'
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm verify
+
+  deploy:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: ${{ github.ref_type == 'tag' && 'production' || 'staging' }}
+      url: ${{ github.ref_type == 'tag' && 'https://store.kimhuyhoang.com' || 'https://staging.store.kimhuyhoang.com' }}
+    env:
+      # Chuỗi rỗng = môi trường gốc trong wrangler.jsonc (production).
+      WRANGLER_ENV: ${{ github.ref_type != 'tag' && 'staging' || '' }}
+      APP_URL: ${{ github.ref_type == 'tag' && 'https://store.kimhuyhoang.com' || 'https://staging.store.kimhuyhoang.com' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      # Token chỉ đặt cho hai bước gọi wrangler để thu hẹp nơi đọc được.
+      - name: Áp migration D1
+        run: pnpm --filter @kimhuyhoang/worker exec wrangler d1 migrations apply DB --remote --env="$WRANGLER_ENV"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Deploy Worker
+        run: pnpm --filter @kimhuyhoang/worker exec wrangler deploy --env="$WRANGLER_ENV"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      # Thử lại vì tên miền và chứng chỉ mới cần ít phút sau lần deploy đầu.
+      # Đặt User-Agent riêng: zone Cloudflare trả 403 cho UA mặc định của curl ở trang giao diện.
+      - name: Smoke test
+        shell: bash
+        run: |
+          fetch() {
+            curl --fail --silent --show-error --max-time 15 --user-agent deploy-smoke-test \
+              --retry 30 --retry-delay 10 --retry-max-time 300 --retry-all-errors "$@"
+          }
+          fetch --output health.json "$APP_URL/api/v1/health"
+          jq -e '.version and .time' health.json
+          fetch --output home.html "$APP_URL/"
+          grep -q '<h1' home.html

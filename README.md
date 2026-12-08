@@ -44,15 +44,30 @@ pnpm dev       # web: http://localhost:3000 – worker (API + file tĩnh): http:
 
 `pnpm dev` chạy Next.js và `wrangler dev` song song. Worker phục vụ bản web đã build gần nhất; chạy `pnpm build` nếu muốn xem giao diện qua cổng 8787. Cổng 3000 không chuyển tiếp `/api`, nên phần giao diện gọi API phải xem qua cổng 8787.
 
-## Staging
+## Deploy
 
-Địa chỉ: `https://staging.store.kimhuyhoang.com` (Worker `kimhuyhoang-store-staging`, D1 riêng). Deploy tay cho tới khi có CI/CD (#6):
+Chỉ CI deploy (`.github/workflows/deploy.yml`): `pnpm verify` → áp migration D1 → `wrangler deploy` → smoke test.
+
+| Môi trường | Khi nào | Địa chỉ | Worker / D1 |
+| --- | --- | --- | --- |
+| Staging | Merge vào `main` | `https://staging.store.kimhuyhoang.com` | `kimhuyhoang-store-staging` |
+| Production | Đẩy tag `v*` trỏ vào commit trên `main`, rồi duyệt trong tab Actions | `https://store.kimhuyhoang.com` | `kimhuyhoang-store` |
+
+Phát hành production:
 
 ```bash
-pnpm build
-pnpm --filter @kimhuyhoang/worker exec wrangler d1 migrations apply DB --env staging --remote
-pnpm --filter @kimhuyhoang/worker exec wrangler deploy --env staging
+git switch main && git pull
+git tag v0.1.0
+git push origin v0.1.0
 ```
+
+Migration chạy trước khi code mới được deploy và không tự hoàn tác, nên migration phải tương thích với code đang chạy.
+
+### Cài đặt GitHub (một lần)
+
+- Hai environment: `staging` (chỉ nhánh `main`) và `production` (chỉ tag `v*`, chủ dự án duyệt).
+- Mỗi environment có secret `CLOUDFLARE_ACCOUNT_ID` và `CLOUDFLARE_API_TOKEN`. Quyền của token: Account → Workers Scripts: Edit, D1: Edit; Zone `kimhuyhoang.com` → Workers Routes: Edit.
+- Branch protection cho `main`: bắt buộc PR, cần 1 review của chủ dự án, cấm force push, bắt buộc các check `verify`, `e2e`, `codeql`, `gitleaks`, `audit`.
 
 ## Kiểm tra
 
