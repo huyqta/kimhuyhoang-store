@@ -9,6 +9,7 @@
     "**/test/**",
     "**/migrations/**",
     "apps/web/src/lib/api/schema.d.ts",
+    "apps/worker/openapi.json",
     "**/.next/**",
     "**/.wrangler/**",
     "apps/web/out/**",

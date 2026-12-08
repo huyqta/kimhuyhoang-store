@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { pageOf } from './pagination'
 
 export const PASSWORD_MAX_LENGTH = 128
 
@@ -23,20 +24,16 @@ export const CurrentUser = z
 
 export type CurrentUser = z.infer<typeof CurrentUser>
 
-export const SessionList = z
-  .object({
-    items: z.array(
-      z.object({
-        /** Hash của mã phiên: dùng để đăng xuất, không dùng được làm cookie. */
-        id: z.string(),
-        userAgent: z.string().nullable(),
-        /** Unix ms. */
-        createdAt: z.number().int(),
-        expiresAt: z.number().int(),
-      }),
-    ),
-  })
-  .meta({ id: 'SessionList' })
+export const SessionList = pageOf(
+  z.object({
+    /** Hash của mã phiên: dùng để đăng xuất, không dùng được làm cookie. */
+    id: z.string(),
+    userAgent: z.string().nullable(),
+    /** Unix ms. */
+    createdAt: z.number().int(),
+    expiresAt: z.number().int(),
+  }),
+).meta({ id: 'SessionList' })
 
 export type SessionList = z.infer<typeof SessionList>
 
