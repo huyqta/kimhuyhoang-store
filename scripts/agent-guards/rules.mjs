@@ -39,6 +39,23 @@ export function checkFile(rel, committed) {
   return allow
 }
 
+export const MIGRATION_JOURNAL = 'apps/worker/migrations/meta/_journal.json'
+
+/**
+ * drizzle-kit ghi thêm vào journal mỗi khi sinh migration. Chỉ chấp nhận thêm mục vào cuối:
+ * mọi mục cũ và phần còn lại của file phải giữ nguyên. Chỉ git hook dùng; checkFile vẫn chặn sửa tay.
+ */
+export function isJournalAppend(before, after) {
+  try {
+    const { entries: oldEntries, ...oldMeta } = JSON.parse(before)
+    const { entries: newEntries, ...newMeta } = JSON.parse(after)
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+    return same(oldMeta, newMeta) && same(oldEntries, newEntries.slice(0, oldEntries.length))
+  } catch {
+    return false
+  }
+}
+
 const DENY_COMMANDS = [
   [/git\s+push\b[^\n]*(--force\b|\s-f\b|--force-with-lease\b)/, 'Cấm force push.'],
   [/git\s+push\b[^\n]*\s(\S+:)?main(\s|$)/, 'Cấm push thẳng lên main. Hãy push nhánh và mở PR.'],
