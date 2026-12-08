@@ -1,0 +1,81 @@
+import type { CreateProductInput, ProductProfile, ProductQuery } from '@kimhuyhoang/shared'
+import { keepPreviousData, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { api } from '../../lib/api/client'
+import { unwrap } from '../../lib/api/errors'
+
+export interface ProductFilters {
+  q: string
+  /** Chuỗi rỗng: mọi nhóm. */
+  categoryId: string
+  status: ProductQuery['status']
+  lowStock: boolean
+}
+
+const productsKey = ['products'] as const
+
+export function useProducts({ q, categoryId, status, lowStock }: ProductFilters) {
+  const query = {
+    status,
+    ...(q && { q }),
+    ...(categoryId && { categoryId }),
+    ...(lowStock && { lowStock: 'true' as const }),
+  }
+  return useInfiniteQuery({
+    queryKey: [...productsKey, query],
+    queryFn: async ({ pageParam }) =>
+      unwrap(
+        await api.GET('/api/v1/products', {
+          params: { query: { ...query, ...(pageParam && { cursor: pageParam }) } },
+        }),
+      ),
+    initialPageParam: null as string | null,
+    getNextPageParam: (page) => page.nextCursor,
+    // Giữ kết quả cũ trong lúc gõ tiếp, để màn hình không nháy.
+    placeholderData: keepPreviousData,
+  })
+}
+
+/** Cả khi lỗi cũng tải lại: lỗi thường do danh sách đang xem đã cũ. */
+function useRefreshProducts() {
+  const client = useQueryClient()
+  return () => client.invalidateQueries({ queryKey: productsKey })
+}
+
+export function useCreateProduct() {
+  return useMutation({
+    mutationFn: async (body: CreateProductInput) => unwrap(await api.POST('/api/v1/products', { body })),
+    onSettled: useRefreshProducts(),
+  })
+}
+
+export function useUpdateProduct(id: string) {
+  return useMutation({
+    mutationFn: async (body: ProductProfile) =>
+      unwrap(await api.PATCH('/api/v1/products/{id}', { params: { path: { id } }, body })),
+    onSettled: useRefreshProducts(),
+  })
+}
+
+export function useDeleteProduct(id: string) {
+  return useMutation({
+    mutationFn: async () => {
+      unwrap(await api.DELETE('/api/v1/products/{id}', { params: { path: { id } } }))
+    },
+    onSettled: useRefreshProducts(),
+  })
+}
+
+/** Ngừng kinh doanh hàng đang bán, bán lại hàng đã ngừng. */
+export function useToggleProductActive({ id, isActive }: { id: string; isActive: boolean }) {
+  return useMutation({
+    mutationFn: async () => {
+      const params = { path: { id } }
+      unwrap(
+        isActive
+          ? await api.POST('/api/v1/products/{id}/deactivate', { params })
+          : await api.POST('/api/v1/products/{id}/activate', { params }),
+      )
+    },
+    onSettled: useRefreshProducts(),
+  })
+}

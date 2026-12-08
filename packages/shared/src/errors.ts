@@ -15,6 +15,8 @@ export const ErrorCode = {
   DuplicateCategoryName: 'DUPLICATE_CATEGORY_NAME',
   CategoryInUse: 'CATEGORY_IN_USE',
   CategoryCycle: 'CATEGORY_CYCLE',
+  DuplicateProductCode: 'DUPLICATE_PRODUCT_CODE',
+  ProductInUse: 'PRODUCT_IN_USE',
   DuplicateStoreCode: 'DUPLICATE_STORE_CODE',
   WarehouseHasStock: 'WAREHOUSE_HAS_STOCK',
   DefaultWarehouseRequired: 'DEFAULT_WAREHOUSE_REQUIRED',

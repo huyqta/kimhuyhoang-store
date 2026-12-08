@@ -1,0 +1,92 @@
+'use client'
+
+import {
+  type CategoryRow,
+  formatMoney,
+  formatQuantity,
+  type Product,
+  type ProductForAdmin,
+} from '@kimhuyhoang/shared'
+import { Pencil, Trash2 } from 'lucide-react'
+import { Confirm } from '../../../components/ui/confirm'
+import { FormDialog } from '../../../components/ui/form-dialog'
+import { IconButton } from '../../../components/ui/icon-button'
+import { ToggleActiveButton } from '../../../components/ui/toggle-active-button'
+import { t } from '../../../i18n/vi'
+import { useDeleteProduct, useToggleProductActive } from '../queries'
+import { EditProductForm } from './ProductForms'
+
+function DeleteConfirm({ product, onDone }: Readonly<{ product: Product; onDone: () => void }>) {
+  const remove = useDeleteProduct(product.id)
+  return (
+    <Confirm
+      question={t.products.removeConfirm(product.name)}
+      confirmLabel={t.common.delete}
+      action={remove}
+      onDone={onDone}
+    />
+  )
+}
+
+function RowActions({
+  product,
+  categories,
+}: Readonly<{ product: ProductForAdmin; categories: CategoryRow[] }>) {
+  const { name, isActive } = product
+  return (
+    <div className="flex shrink-0">
+      <FormDialog
+        title={t.products.editTitle}
+        trigger={<IconButton icon={Pencil} aria-label={t.products.edit(name)} />}
+      >
+        {(close) => <EditProductForm product={product} categories={categories} onDone={close} />}
+      </FormDialog>
+      <ToggleActiveButton
+        target={product}
+        label={(isActive ? t.products.deactivate : t.products.activate)(name)}
+        question={(isActive ? t.products.deactivateConfirm : t.products.activateConfirm)(name)}
+        useToggle={useToggleProductActive}
+      />
+      <FormDialog
+        title={t.products.removeTitle}
+        trigger={<IconButton icon={Trash2} aria-label={t.products.remove(name)} />}
+      >
+        {(close) => <DeleteConfirm product={product} onDone={close} />}
+      </FormDialog>
+    </div>
+  )
+}
+
+export function ProductRow({
+  product,
+  categories,
+}: Readonly<{ product: Product; categories: CategoryRow[] }>) {
+  const category = categories.find((row) => row.id === product.categoryId)
+  // R12: API chỉ gửi giá vốn cho Admin, nên có trường này nghĩa là được sửa.
+  const forAdmin = 'costPrice' in product ? product : null
+  const details = [
+    product.code,
+    product.barcode,
+    category?.name,
+    product.minStock > 0 && t.products.minStockOf(formatQuantity(product.minStock), product.unit),
+  ].filter(Boolean)
+  const prices = [
+    t.products.salePriceOf(formatMoney(product.salePrice), product.unit),
+    forAdmin && t.products.costPriceOf(formatMoney(forAdmin.costPrice)),
+  ].filter(Boolean)
+
+  return (
+    <li className="flex min-h-16 items-center gap-2 py-2">
+      <div className="min-w-0 flex-1 break-words">
+        <p className="font-medium">
+          {product.name}
+          {!product.isActive && <span className="ml-2 text-sm text-accent">{t.products.inactive}</span>}
+        </p>
+        <p className="text-sm text-ink/70">{details.join(' · ')}</p>
+        <p className="text-sm">{prices.join(' · ')}</p>
+        {product.note && <p className="text-sm text-ink/70">{product.note}</p>}
+      </div>
+      {forAdmin && <RowActions product={forAdmin} categories={categories} />}
+    </li>
+  )
+}

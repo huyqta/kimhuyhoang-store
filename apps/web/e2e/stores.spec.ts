@@ -51,6 +51,6 @@ test('Admin tạo cửa hàng kèm kho mặc định, thêm kho và đổi mặc
 
   // Ngừng ở cuối để không để lại thêm cửa hàng hoạt động cho các spec khác.
   await button(page, t.stores.deactivate(STORE)).click()
-  await button(page, t.stores.deactivateAction).click()
+  await button(page, t.common.deactivate).click()
   await expect(page.getByRole('region', { name: STORE })).toContainText(t.stores.inactive)
 })

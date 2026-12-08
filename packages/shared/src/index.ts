@@ -1,7 +1,8 @@
 export { DomainError, ErrorCode } from './errors'
 export { ErrorResponse, errorBody } from './schemas/error'
 export { DateRangeQuery, PageQuery, pageOf } from './schemas/pagination'
-export { formatMoney } from './money'
+export { formatMoney, parseMoney } from './money'
+export { formatQuantity, parseQuantity } from './quantity'
 export { formatVnDate, formatVnDateTime, vnDayRange } from './time'
 export {
   ChangePasswordForm,
@@ -32,6 +33,17 @@ export {
 } from './schemas/categories'
 export { flattenCategoryTree, type CategoryRow, withoutSubtree } from './category-tree'
 export { IdParams } from './schemas/id'
+export {
+  CreateProductInput,
+  Product,
+  PRODUCT_NAME_MAX_LENGTH,
+  ProductForAdmin,
+  ProductForUser,
+  ProductList,
+  ProductProfile,
+  ProductQuery,
+  UpdateProductInput,
+} from './schemas/products'
 export {
   CreateStoreInput,
   SelectStoreInput,

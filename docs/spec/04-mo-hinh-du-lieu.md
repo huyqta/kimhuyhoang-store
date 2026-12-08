@@ -19,7 +19,7 @@
 | `api_tokens` | id, name, token_hash, scopes, store_id, created_by, last_used_at, expires_at, revoked_at, created_at | Token cho tích hợp; chỉ hiện token một lần khi tạo (R14) |
 | `warehouses` | id, store_id (NULL = kho tổng), name, address, is_default_for_store, allow_negative_stock, is_active | Kho |
 | `categories` | id, name, parent_id, name_key | Nhóm hàng nhiều cấp; `name_key` = tên chữ thường (giữ dấu) để chặn trùng tên trong cùng nhóm cha |
-| `products` | id, code, barcode, name, name_unaccent, category_id, unit, sale_price, cost_price, min_stock, image_key, is_active, created_at, updated_at | `name_unaccent` = tên bỏ dấu, chữ thường (đ → d); `image_key` trỏ tới ảnh trên R2 |
+| `products` | id, code, barcode, name, name_unaccent, category_id, unit, sale_price, cost_price, min_stock, image_key, note, is_active, created_at, updated_at | `name_unaccent` = tên bỏ dấu, chữ thường (đ → d); `image_key` trỏ tới ảnh trên R2 |
 | `products_fts` | code, barcode, name_unaccent | Bảng ảo FTS5 (external content trỏ về `products`), đồng bộ bằng trigger |
 | `store_prices` | store_id, product_id, sale_price, updated_at | Giá riêng theo cửa hàng (tuỳ chọn) |
 | `stock` | product_id, warehouse_id, quantity, updated_at | Tồn hiện tại; khoá (product_id, warehouse_id); trigger R3 |

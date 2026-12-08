@@ -10,6 +10,7 @@ import { TextField } from '../../../components/ui/text-field'
 import { t } from '../../../i18n/vi'
 import { errorMessage } from '../../../lib/api/errors'
 import { useSaveCategory } from '../queries'
+import { CategoryOptions } from './CategoryOptions'
 
 interface CategoryFormProps {
   /** Có `id` là sửa nhóm đó. */
@@ -18,9 +19,6 @@ interface CategoryFormProps {
   rows: CategoryRow[]
   onDone: () => void
 }
-
-/** Ký tự trắng không ngắt: trình duyệt giữ nguyên trong `<option>`. */
-const INDENT = '   '
 
 export function CategoryForm({ id, initial, rows, onDone }: Readonly<CategoryFormProps>) {
   const save = useSaveCategory(id)
@@ -51,11 +49,7 @@ export function CategoryForm({ id, initial, rows, onDone }: Readonly<CategoryFor
         {...register('parentId', { setValueAs: (value: string | null) => (value === '' ? null : value) })}
       >
         <option value="">{t.categories.noParent}</option>
-        {parents.map((row) => (
-          <option key={row.id} value={row.id}>
-            {INDENT.repeat(row.depth) + row.name}
-          </option>
-        ))}
+        <CategoryOptions rows={parents} />
       </SelectField>
       {save.isError && <ErrorAlert message={errorMessage(save.error)} />}
       <Button type="submit" disabled={save.isPending}>

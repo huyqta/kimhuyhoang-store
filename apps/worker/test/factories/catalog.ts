@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers'
 import { createDb } from '../../src/db/client'
-import { products } from '../../src/db/schema/catalog'
+import { categories, products } from '../../src/db/schema/catalog'
 import { stock } from '../../src/db/schema/stock'
 import { stores, warehouses } from '../../src/db/schema/stores'
 import { newUuid } from '../../src/lib/uuid'
@@ -16,6 +16,12 @@ export async function createStore(values: Partial<typeof stores.$inferInsert> = 
 export async function createWarehouse(values: Partial<typeof warehouses.$inferInsert> = {}) {
   const id = newUuid()
   await db.insert(warehouses).values({ id, name: 'Kho thử', ...values })
+  return id
+}
+
+export async function createCategory(values: Partial<typeof categories.$inferInsert> = {}) {
+  const id = newUuid()
+  await db.insert(categories).values({ id, name: 'Nhóm thử', nameKey: id, ...values })
   return id
 }
 
