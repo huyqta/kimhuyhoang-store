@@ -1,7 +1,8 @@
 'use client'
 
 import type { CurrentUser, StoreChoices } from '@kimhuyhoang/shared'
-import { Menu } from 'lucide-react'
+import { Menu, UserRound } from 'lucide-react'
+import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState, type ReactNode } from 'react'
 import { Button } from '../../../components/ui/button'
@@ -9,7 +10,7 @@ import { Sheet } from '../../../components/ui/sheet'
 import { t } from '../../../i18n/vi'
 import { LogoutButton } from '../../auth/components/LogoutButton'
 import { StoreSwitcher } from '../../stores/components/StoreSwitcher'
-import { canOpen, normalizePath } from '../nav'
+import { ACCOUNT_PATH, canOpen, normalizePath } from '../nav'
 import { NavMenu } from './NavMenu'
 
 interface AppFrameProps {
@@ -53,10 +54,17 @@ export function AppFrame({ user, choices, children }: Readonly<AppFrameProps>) {
           <div className="min-w-0 flex-1">
             <StoreSwitcher {...choices} />
           </div>
-          <p className="hidden text-right text-sm leading-tight sm:block">
-            <span className="block font-medium">{user.fullName}</span>
-            <span className="text-ink/60">{t.auth.roles[user.role]}</span>
-          </p>
+          <Link
+            href={ACCOUNT_PATH}
+            className="flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-md px-2 hover:bg-ink/5"
+          >
+            <UserRound aria-hidden className="size-5 shrink-0" />
+            <span className="sr-only">{t.account.title}</span>
+            <span className="hidden text-sm leading-tight sm:block">
+              <span className="block font-medium">{user.fullName}</span>
+              <span className="text-ink/60">{t.auth.roles[user.role]}</span>
+            </span>
+          </Link>
           <LogoutButton compact />
         </header>
         {/* Đổi cửa hàng thì dựng lại trang, không giữ state của cửa hàng cũ. */}

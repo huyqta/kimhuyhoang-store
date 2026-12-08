@@ -2,26 +2,17 @@
 
 import { type CategoryRow, flattenCategoryTree } from '@kimhuyhoang/shared'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
-import type { ComponentProps } from 'react'
 import { Button } from '../../../components/ui/button'
-import { ErrorAlert } from '../../../components/ui/error-alert'
+import { IconButton } from '../../../components/ui/icon-button'
+import { LoadError } from '../../../components/ui/load-error'
 import { Loading } from '../../../components/ui/loading'
 import { t } from '../../../i18n/vi'
-import { errorMessage } from '../../../lib/api/errors'
 import { useCurrentUser } from '../../auth/queries'
 import { useCategories } from '../queries'
 import { CategoryFormDialog, DeleteCategoryDialog } from './CategoryDialogs'
 
 /** Cây sâu hơn mức này không thụt thêm, để còn chỗ cho tên trên điện thoại. */
 const MAX_INDENT_LEVEL = 6
-
-function IconButton({ icon: Icon, ...props }: ComponentProps<'button'> & { icon: typeof Plus }) {
-  return (
-    <Button variant="ghost" className="min-w-11 px-0" {...props}>
-      <Icon aria-hidden className="size-5" />
-    </Button>
-  )
-}
 
 function RowActions({ row, rows }: Readonly<{ row: CategoryRow; rows: CategoryRow[] }>) {
   return (
@@ -50,15 +41,7 @@ export function CategoryList() {
   const { data, error, refetch } = useCategories()
   const canEdit = useCurrentUser().data?.role === 'ADMIN'
 
-  if (!data) {
-    if (!error) return <Loading />
-    return (
-      <div className="flex flex-col items-start gap-3">
-        <ErrorAlert message={errorMessage(error)} />
-        <Button onClick={() => void refetch()}>{t.common.retry}</Button>
-      </div>
-    )
-  }
+  if (!data) return error ? <LoadError error={error} onRetry={() => void refetch()} /> : <Loading />
   const rows = flattenCategoryTree(data)
 
   return (

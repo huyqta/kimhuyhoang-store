@@ -3,7 +3,26 @@ export { ErrorResponse, errorBody } from './schemas/error'
 export { DateRangeQuery, PageQuery, pageOf } from './schemas/pagination'
 export { formatMoney } from './money'
 export { formatVnDate, formatVnDateTime, vnDayRange } from './time'
-export { CurrentUser, LoginInput, PASSWORD_MAX_LENGTH, SessionList, SessionParams } from './schemas/auth'
+export {
+  ChangePasswordForm,
+  ChangePasswordInput,
+  CurrentUser,
+  LoginInput,
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+  SessionList,
+  SessionParams,
+} from './schemas/auth'
+export {
+  CreateUserInput,
+  FULL_NAME_MAX_LENGTH,
+  ResetPasswordInput,
+  UpdateUserInput,
+  User,
+  USERNAME_PATTERN,
+  UserList,
+  UserProfile,
+} from './schemas/users'
 export {
   CATEGORY_NAME_MAX_LENGTH,
   Category,

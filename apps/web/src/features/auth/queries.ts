@@ -1,4 +1,4 @@
-import type { LoginInput } from '@kimhuyhoang/shared'
+import type { ChangePasswordInput, LoginInput } from '@kimhuyhoang/shared'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { api } from '../../lib/api/client'
@@ -34,6 +34,16 @@ export function useLogout() {
   return useMutation({
     mutationFn: async () => {
       unwrap(await api.POST('/api/v1/auth/logout'))
+    },
+    onSuccess: useSwitchAccount('/login'),
+  })
+}
+
+/** API thu hồi mọi phiên, kể cả phiên này. */
+export function useChangePassword() {
+  return useMutation({
+    mutationFn: async (body: ChangePasswordInput) => {
+      unwrap(await api.POST('/api/v1/auth/change-password', { body }))
     },
     onSuccess: useSwitchAccount('/login'),
   })

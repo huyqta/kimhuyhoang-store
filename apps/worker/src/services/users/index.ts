@@ -1,1 +1,5 @@
-export { deactivateUser } from './deactivate'
+export { createUser } from './create'
+export { listUsers } from './list'
+export { activateUser, deactivateUser } from './status'
+export { resetPassword } from './reset-password'
+export { updateUser } from './update'

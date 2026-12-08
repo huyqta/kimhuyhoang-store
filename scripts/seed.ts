@@ -4,10 +4,8 @@ import { createInterface } from 'node:readline/promises'
 import { parseArgs } from 'node:util'
 import { buildSeedSql } from '../apps/worker/src/db/seed'
 import { hashPassword } from '../apps/worker/src/lib/password'
-import { PASSWORD_MAX_LENGTH } from '../packages/shared/src/schemas/auth'
+import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '../packages/shared/src/schemas/auth'
 import { executeSql } from './d1'
-
-const MIN_PASSWORD_LENGTH = 8
 
 const { values } = parseArgs({
   options: { staging: { type: 'boolean' }, production: { type: 'boolean' } },
@@ -26,8 +24,8 @@ if (remote) {
 
 const password = process.env.SEED_ADMIN_PASSWORD ?? ''
 // Dài hơn mức API đăng nhập nhận thì tạo ra Admin không đăng nhập được.
-if (password.length < MIN_PASSWORD_LENGTH || password.length > PASSWORD_MAX_LENGTH) {
-  const range = `${String(MIN_PASSWORD_LENGTH)}–${String(PASSWORD_MAX_LENGTH)}`
+if (password.length < PASSWORD_MIN_LENGTH || password.length > PASSWORD_MAX_LENGTH) {
+  const range = `${String(PASSWORD_MIN_LENGTH)}–${String(PASSWORD_MAX_LENGTH)}`
   throw new Error(`Đặt SEED_ADMIN_PASSWORD, dài ${range} ký tự.`)
 }
 

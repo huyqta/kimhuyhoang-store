@@ -17,6 +17,10 @@ const STATUS = {
   [ErrorCode.DocumentCompleted]: 409,
   [ErrorCode.DuplicateBarcode]: 409,
   [ErrorCode.CannotDeactivateSelf]: 409,
+  [ErrorCode.CannotModifySelf]: 409,
+  [ErrorCode.DuplicateUsername]: 409,
+  // Không dùng 401: giao diện coi 401 là mất phiên và đưa về trang đăng nhập.
+  [ErrorCode.WrongCurrentPassword]: 409,
   [ErrorCode.DuplicateCategoryName]: 409,
   [ErrorCode.CategoryInUse]: 409,
   [ErrorCode.CategoryCycle]: 409,
