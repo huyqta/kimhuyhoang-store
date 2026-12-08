@@ -12,24 +12,24 @@ async function recordCspViolations(page: Page) {
   })
 }
 
-test('trang chủ hiển thị tên cửa hàng và gọi được API cùng tên miền', async ({ page }) => {
-  await page.goto('/')
+test('trang đăng nhập hiển thị tên cửa hàng và gọi được API cùng tên miền', async ({ page }) => {
+  await page.goto('/login/')
 
   await expect(page.getByRole('heading', { level: 1, name: t.appName })).toBeVisible()
   await expect(page.getByRole('status')).toHaveText(CONNECTED)
 })
 
-test('trang chủ báo lỗi khi API không phản hồi được', async ({ page }) => {
+test('trang đăng nhập báo lỗi khi API không phản hồi được', async ({ page }) => {
   await page.route('**/api/v1/health', (route) => route.fulfill({ status: 500 }))
 
-  await page.goto('/')
+  await page.goto('/login/')
 
   await expect(page.getByRole('main').getByRole('alert')).toHaveText(t.apiStatus.error)
 })
 
 test('CSP không chặn script của trang nhưng chặn script chèn thêm', async ({ page }) => {
   await recordCspViolations(page)
-  await page.goto('/')
+  await page.goto('/login/')
   await expect(page.getByRole('status')).toHaveText(CONNECTED)
   await expect(page.locator('html')).not.toHaveAttribute('data-csp-violation')
 
@@ -64,6 +64,13 @@ test('đường dẫn lạ ngoài /api trả trang 404 tĩnh', async ({ page }) 
   await expect(page.locator('html')).not.toHaveAttribute('data-csp-violation')
   await page.getByRole('link', { name: t.notFound.backHome }).click()
   await expect(page.getByRole('heading', { level: 1, name: t.appName })).toBeVisible()
+})
+
+test('HTML tĩnh của trang chủ có tiêu đề mà smoke test sau deploy tìm', async ({ request }) => {
+  // deploy.yml tải "/" bằng curl (không chạy JavaScript) rồi tìm thẻ h1.
+  const response = await request.get('/')
+
+  expect(await response.text()).toContain('<h1')
 })
 
 test('API cùng tên miền trả lỗi 404 dạng JSON', async ({ request }) => {

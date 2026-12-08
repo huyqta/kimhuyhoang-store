@@ -5,15 +5,22 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node ../../scripts/apply-csp.mjs",
+    "build": "next build && node ../../scripts/flatten-segments.mjs && node ../../scripts/apply-csp.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@hookform/resolvers": "catalog:",
+    "@kimhuyhoang/shared": "workspace:*",
+    "@radix-ui/react-dialog": "catalog:",
     "@tanstack/react-query": "catalog:",
+    "lucide-react": "catalog:",
     "next": "catalog:",
     "openapi-fetch": "catalog:",
     "react": "catalog:",
-    "react-dom": "catalog:"
+    "react-dom": "catalog:",
+    "react-hook-form": "catalog:",
+    "tailwind-merge": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@playwright/test": "catalog:",

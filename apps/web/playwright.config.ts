@@ -8,12 +8,13 @@ export default defineConfig({
   reporter: [['list'], ['html', { open: 'never' }]],
   use: { baseURL: `http://localhost:${String(PORT)}`, trace: 'retain-on-failure' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
-  // Chạy đúng như production: một Worker phục vụ cả file tĩnh lẫn API.
+  // Chạy đúng như production: một Worker phục vụ cả file tĩnh lẫn API, trên D1 local đã seed riêng.
   // --local-upstream: không có nó, Worker thấy URL và Origin là tên miền trong `routes`.
   webServer: {
-    command: `pnpm -w build && pnpm --filter @kimhuyhoang/worker exec wrangler dev --port ${String(PORT)} --local-upstream localhost:${String(PORT)}`,
+    command: `pnpm -w build && pnpm -w db:seed:e2e && pnpm --filter @kimhuyhoang/worker exec wrangler dev --port ${String(PORT)} --local-upstream localhost:${String(PORT)} --persist-to .wrangler/e2e`,
     url: `http://localhost:${String(PORT)}`,
-    reuseExistingServer: !process.env.CI,
+    // Server đang chạy sẵn (pnpm dev) không có dữ liệu E2E, nên không dùng lại.
+    reuseExistingServer: false,
     timeout: 180_000,
   },
 })

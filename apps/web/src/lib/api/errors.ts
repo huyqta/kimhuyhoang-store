@@ -1,0 +1,27 @@
+import { ErrorResponse } from '@kimhuyhoang/shared'
+import { t } from '../../i18n/vi'
+
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message)
+    this.name = 'ApiError'
+  }
+}
+
+/** Lấy `data` của một lời gọi openapi-fetch; response lỗi thành `ApiError` để TanStack Query bắt. */
+export function unwrap<T>({ data, error, response }: { data?: T; error?: unknown; response: Response }): T {
+  if (!response.ok) {
+    const body = ErrorResponse.safeParse(error)
+    throw new ApiError(response.status, body.success ? body.data.error.message : t.errors.unexpected)
+  }
+  // 204 không có body: khi đó T là `undefined`.
+  return data as T
+}
+
+export const isUnauthenticated = (error: unknown) => error instanceof ApiError && error.status === 401
+
+/** Chữ hiển thị cho một lỗi; lỗi không phải từ API nghĩa là request không tới được máy chủ. */
+export const errorMessage = (error: unknown) => (error instanceof ApiError ? error.message : t.errors.network)
