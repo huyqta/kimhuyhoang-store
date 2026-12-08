@@ -11,6 +11,25 @@
     "not_found_handling": "404-page",
   },
   "observability": { "enabled": true },
+  // D1 tạo với --location apac, read replication tắt. Binding không được env kế thừa.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "kimhuyhoang-store",
+      "database_id": "e3597274-12b9-4710-b5f4-ff4614cabb3c",
+    },
+  ],
   // Staging là Worker riêng (kimhuyhoang-store-staging); các khoá ở trên được kế thừa.
-  "env": { "staging": {} },
+  "env": {
+    "staging": {
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "kimhuyhoang-store-staging",
+          "database_id": "7c8f4f4f-619c-4b3f-ab12-5c7f0a1a52fc",
+        },
+      ],
+      "vars": { "DB_CHECK_ENABLED": "1" },
+    },
+  },
 }

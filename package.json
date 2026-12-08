@@ -17,6 +17,9 @@
     "depcruise": "depcruise apps packages --config .dependency-cruiser.cjs",
     "knip": "knip",
     "dupes": "jscpd apps packages scripts",
+    "db:generate": "pnpm --filter @kimhuyhoang/worker db:generate",
+    "db:migrate:local": "pnpm --filter @kimhuyhoang/worker db:migrate:local",
+    "db:check": "node scripts/db-check.mjs",
     "api:generate": "tsx scripts/openapi.ts",
     "api:check": "tsx scripts/openapi.ts --check",
     "check:deps": "node scripts/check-deps.mjs",
@@ -25,7 +28,7 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "pnpm --filter @kimhuyhoang/web test:e2e",
     "verify:quick": "pnpm format:check && pnpm lint && pnpm typecheck && vitest run --changed origin/main --passWithNoTests",
-    "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm depcruise && pnpm knip && pnpm dupes && pnpm check:deps && pnpm api:check && pnpm test:coverage && pnpm build && pnpm check:size"
+    "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm depcruise && pnpm knip && pnpm dupes && pnpm check:deps && pnpm db:check && pnpm api:check && pnpm test:coverage && pnpm build && pnpm check:size"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "catalog:",

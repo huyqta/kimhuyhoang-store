@@ -1,5 +1,6 @@
 import { mkdirSync } from 'node:fs'
-import { cloudflareTest } from '@cloudflare/vitest-plugin'
+import { fileURLToPath } from 'node:url'
+import { cloudflareTest, readD1Migrations } from '@cloudflare/vitest-plugin'
 import { defineConfig } from 'vitest/config'
 
 // wrangler.jsonc trỏ assets vào bản build của web; test không cần build trước.
@@ -10,10 +11,23 @@ export default defineConfig({
     projects: [
       { test: { name: 'shared', include: ['packages/shared/src/**/*.test.ts'] } },
       {
-        plugins: [cloudflareTest({ wrangler: { configPath: './apps/worker/wrangler.jsonc' } })],
+        plugins: [
+          cloudflareTest(async () => ({
+            wrangler: { configPath: './apps/worker/wrangler.jsonc' },
+            miniflare: {
+              bindings: {
+                DB_CHECK_ENABLED: '1',
+                TEST_MIGRATIONS: await readD1Migrations(
+                  fileURLToPath(new URL('./apps/worker/migrations', import.meta.url)),
+                ),
+              },
+            },
+          })),
+        ],
         test: {
           name: 'worker',
           include: ['apps/worker/{src,test}/**/*.test.ts'],
+          setupFiles: ['./apps/worker/test/apply-migrations.ts'],
         },
       },
     ],

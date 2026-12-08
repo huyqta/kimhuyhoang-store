@@ -5,5 +5,5 @@
     "resolveJsonModule": true,
     "types": ["node"]
   },
-  "include": ["vitest.config.ts", "scripts/openapi.ts"]
+  "include": ["vitest.config.ts", "scripts/openapi.ts", "scripts/workers-globals.d.ts"]
 }

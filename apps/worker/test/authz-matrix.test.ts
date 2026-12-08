@@ -1,3 +1,4 @@
+import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
 import { app } from '../src/app'
 import { createApp } from '../src/create-app'
@@ -23,7 +24,7 @@ describe('ma trận quyền', () => {
   })
 
   it.each(appRoutes)('$method $path ($auth): không cookie', async ({ method, path, auth }) => {
-    const response = await app.request(toUrl(path), { method: method.toUpperCase() })
+    const response = await app.request(toUrl(path), { method: method.toUpperCase() }, env)
 
     if (auth === 'public') expect(response.status).not.toBe(401)
     else expect(response.status).toBe(401)

@@ -1,7 +1,8 @@
 import type { Hook } from '@hono/zod-openapi'
 import { DomainError, ErrorCode, errorBody } from '@kimhuyhoang/shared'
-import type { Context, Env } from 'hono'
+import type { Context } from 'hono'
 import { HTTPException } from 'hono/http-exception'
+import type { AppEnv } from '../env'
 import { logError } from '../lib/logger'
 
 // Record đầy đủ: thêm mã lỗi mới mà quên khai báo HTTP status thì không biên dịch được.
@@ -12,7 +13,7 @@ const STATUS = {
   [ErrorCode.InternalError]: 500,
 } as const satisfies Record<ErrorCode, number>
 
-export const validationHook: Hook<unknown, Env, string, unknown> = (result, c) => {
+export const validationHook: Hook<unknown, AppEnv, string, unknown> = (result, c) => {
   if (result.success) return
   const body = errorBody(ErrorCode.ValidationError, 'Dữ liệu không hợp lệ', result.error.issues)
   return c.json(body, STATUS[ErrorCode.ValidationError])
