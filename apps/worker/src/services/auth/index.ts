@@ -1,3 +1,4 @@
+export { changePassword } from './change-password'
 export { cleanupExpiredAuth } from './cleanup'
 export { login, toCurrentUser } from './login'
 export {

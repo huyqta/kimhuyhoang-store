@@ -22,7 +22,7 @@ export const toCurrentUser = ({
 const wrongCredentials = () => new DomainError(ErrorCode.Unauthenticated, 'Sai tên đăng nhập hoặc mật khẩu')
 
 // Đếm trước khi kiểm mật khẩu, trong một câu lệnh (R4): gửi đồng thời không lọt quá giới hạn.
-async function countAttempt({ db, now }: ServiceDeps, username: string, ip: string): Promise<void> {
+export async function countAttempt({ db, now }: ServiceDeps, username: string, ip: string): Promise<void> {
   const time = now()
   const expired = sql`${loginAttempts.windowStartedAt} <= ${time - LOGIN_WINDOW_MS}`
   const { attempts } = await db
@@ -38,7 +38,7 @@ async function countAttempt({ db, now }: ServiceDeps, username: string, ip: stri
     .returning({ attempts: loginAttempts.attempts })
     .get()
   if (attempts > MAX_FAILED_ATTEMPTS) {
-    throw new DomainError(ErrorCode.RateLimited, 'Đăng nhập sai quá nhiều lần, hãy thử lại sau 15 phút')
+    throw new DomainError(ErrorCode.RateLimited, 'Nhập sai mật khẩu quá nhiều lần, hãy thử lại sau 15 phút')
   }
 }
 

@@ -25,6 +25,8 @@ const NAV_ITEMS = [
   { href: '/settings', label: t.nav.settings, icon: Settings, adminOnly: true },
 ]
 
+export const ACCOUNT_PATH = '/account'
+
 export const navFor = (role: CurrentUser['role']) =>
   NAV_ITEMS.filter((item) => role === 'ADMIN' || !item.adminOnly)
 
@@ -36,7 +38,9 @@ export const isWithin = (path: string, href: string) =>
   path === href || (href !== '/' && path.startsWith(`${href}/`))
 
 /** Trang cần đăng nhập và có khung ứng dụng; còn lại (đăng nhập, 404) hiển thị trần. */
-export const isAppPath = (path: string) => NAV_ITEMS.some((item) => isWithin(path, item.href))
+export const isAppPath = (path: string) =>
+  // Trang tài khoản mở từ tên người dùng ở góc trên, không nằm trong menu.
+  path === ACCOUNT_PATH || NAV_ITEMS.some((item) => isWithin(path, item.href))
 
 export const canOpen = (role: CurrentUser['role'], path: string) =>
   role === 'ADMIN' || !NAV_ITEMS.some((item) => item.adminOnly && isWithin(path, item.href))

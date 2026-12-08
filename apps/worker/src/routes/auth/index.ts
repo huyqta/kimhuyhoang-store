@@ -1,7 +1,13 @@
-import { CurrentUser, LoginInput, SelectStoreInput, StoreChoices } from '@kimhuyhoang/shared'
+import {
+  ChangePasswordInput,
+  CurrentUser,
+  LoginInput,
+  SelectStoreInput,
+  StoreChoices,
+} from '@kimhuyhoang/shared'
 import type { App } from '../../create-app'
 import { clearSessionCookie, writeSessionCookie } from '../../middleware/session-cookie'
-import { login, logout, toCurrentUser } from '../../services/auth'
+import { changePassword, login, logout, toCurrentUser } from '../../services/auth'
 import { listStoreChoices, selectStore } from '../../services/stores'
 import { defineRoute } from '../define-route'
 
@@ -50,7 +56,24 @@ const selectStoreRoute = defineRoute({
   responses: { 204: { description: 'Đã chọn' }, 404: { description: 'Không tìm thấy' } },
 })
 
+const changePasswordRoute = defineRoute({
+  method: 'post',
+  path: '/auth/change-password',
+  auth: 'user',
+  request: { body: { content: { 'application/json': { schema: ChangePasswordInput } } } },
+  responses: {
+    204: { description: 'Đã đổi, mọi phiên bị đăng xuất' },
+    409: { description: 'Mật khẩu hiện tại không đúng' },
+    429: { description: 'Nhập sai mật khẩu quá nhiều lần' },
+  },
+})
+
 export function registerAuthRoutes(app: App): void {
+  app.openapi(changePasswordRoute, async (c) => {
+    await changePassword(c.var.deps, c.var.actor, c.req.valid('json'))
+    clearSessionCookie(c)
+    return c.body(null, 204)
+  })
   app.openapi(storeChoicesRoute, async (c) => c.json(await listStoreChoices(c.var.deps, c.var.actor), 200))
   app.openapi(selectStoreRoute, async (c) => {
     await selectStore(c.var.deps, c.var.actor, c.req.valid('json').storeId)

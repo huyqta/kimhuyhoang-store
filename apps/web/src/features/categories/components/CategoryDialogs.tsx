@@ -1,32 +1,12 @@
 'use client'
 
 import type { CategoryInput, CategoryRow } from '@kimhuyhoang/shared'
-import { useState, type ReactElement, type ReactNode } from 'react'
-import { Button } from '../../../components/ui/button'
-import { ErrorAlert } from '../../../components/ui/error-alert'
-import { Sheet } from '../../../components/ui/sheet'
+import type { ReactElement } from 'react'
+import { Confirm } from '../../../components/ui/confirm'
+import { FormDialog } from '../../../components/ui/form-dialog'
 import { t } from '../../../i18n/vi'
-import { errorMessage } from '../../../lib/api/errors'
 import { useDeleteCategory } from '../queries'
 import { CategoryForm } from './CategoryForm'
-
-interface DialogProps {
-  title: string
-  trigger: ReactElement
-  children: (close: () => void) => ReactNode
-}
-
-/** Nội dung được dựng lại mỗi lần mở, nên form và lỗi cũ không còn. */
-function Dialog({ title, trigger, children }: Readonly<DialogProps>) {
-  const [open, setOpen] = useState(false)
-  return (
-    <Sheet title={title} trigger={trigger} placement="center" open={open} onOpenChange={setOpen}>
-      {children(() => {
-        setOpen(false)
-      })}
-    </Sheet>
-  )
-}
 
 interface CategoryFormDialogProps {
   id?: string
@@ -37,32 +17,21 @@ interface CategoryFormDialogProps {
 
 export function CategoryFormDialog({ trigger, ...form }: Readonly<CategoryFormDialogProps>) {
   return (
-    <Dialog title={form.id ? t.categories.editTitle : t.categories.addTitle} trigger={trigger}>
+    <FormDialog title={form.id ? t.categories.editTitle : t.categories.addTitle} trigger={trigger}>
       {(close) => <CategoryForm {...form} onDone={close} />}
-    </Dialog>
+    </FormDialog>
   )
 }
 
 function DeleteConfirm({ row, onDone }: Readonly<{ row: CategoryRow; onDone: () => void }>) {
   const remove = useDeleteCategory(row.id)
   return (
-    <>
-      <p>{t.categories.removeConfirm(row.name)}</p>
-      {remove.isError && <ErrorAlert message={errorMessage(remove.error)} />}
-      <div className="flex justify-end gap-2">
-        <Button variant="outline" onClick={onDone}>
-          {t.common.cancel}
-        </Button>
-        <Button
-          disabled={remove.isPending}
-          onClick={() => {
-            remove.mutate(undefined, { onSuccess: onDone })
-          }}
-        >
-          {t.common.delete}
-        </Button>
-      </div>
-    </>
+    <Confirm
+      question={t.categories.removeConfirm(row.name)}
+      confirmLabel={t.common.delete}
+      action={remove}
+      onDone={onDone}
+    />
   )
 }
 
@@ -71,8 +40,8 @@ export function DeleteCategoryDialog({
   trigger,
 }: Readonly<{ row: CategoryRow; trigger: ReactElement }>) {
   return (
-    <Dialog title={t.categories.removeTitle} trigger={trigger}>
+    <FormDialog title={t.categories.removeTitle} trigger={trigger}>
       {(close) => <DeleteConfirm row={row} onDone={close} />}
-    </Dialog>
+    </FormDialog>
   )
 }

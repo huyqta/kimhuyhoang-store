@@ -15,6 +15,8 @@ Phiên bản 1 có 10 màn hình; màn hình Bán hàng là nơi dùng nhiều n
 | Tồn kho & báo cáo | Tồn hiện tại theo kho, XNT theo kỳ, báo cáo bán hàng, công nợ; xuất Excel | Admin |
 | Cài đặt | Tài khoản, API token, cấu hình tồn âm theo kho, hạn mức nợ mặc định | Admin |
 
+Ngoài 10 màn hình trên có trang **Tài khoản của tôi** (đổi mật khẩu), mọi vai trò mở được bằng cách bấm vào tên ở góc trên.
+
 ## Luồng bán hàng
 
 1. Nhân viên mở màn hình Bán hàng; con trỏ nằm sẵn ở ô tìm.

@@ -1,28 +1,24 @@
-import type { Category, CategoryInput, CategoryList } from '@kimhuyhoang/shared'
+import type { CategoryInput } from '@kimhuyhoang/shared'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../lib/api/client'
 import { unwrap } from '../../lib/api/errors'
+import { fetchAllPages } from '../../lib/api/pages'
 
 const categoriesKey = ['categories'] as const
 
-/** Cây cần đủ mọi nhóm nên đi hết các trang. */
-async function fetchAllCategories(): Promise<Category[]> {
-  const items: Category[] = []
-  let cursor: string | null = null
-  do {
-    const page: CategoryList = unwrap(
-      await api.GET('/api/v1/categories', {
-        params: { query: { limit: 200, ...(cursor && { cursor }) } },
-      }),
-    )
-    items.push(...page.items)
-    cursor = page.nextCursor
-  } while (cursor)
-  return items
-}
-
 export function useCategories() {
-  return useQuery({ queryKey: categoriesKey, queryFn: fetchAllCategories })
+  return useQuery({
+    queryKey: categoriesKey,
+    // Cây cần đủ mọi nhóm.
+    queryFn: () =>
+      fetchAllPages(async (cursor) =>
+        unwrap(
+          await api.GET('/api/v1/categories', {
+            params: { query: { limit: 200, ...(cursor && { cursor }) } },
+          }),
+        ),
+      ),
+  })
 }
 
 /** Cả khi lỗi cũng tải lại: lỗi thường do danh sách đang xem đã cũ. */

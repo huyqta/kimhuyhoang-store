@@ -1,3 +1,5 @@
+import { USERNAME_PATTERN } from '@kimhuyhoang/shared'
+
 // Dữ liệu đầu tiên của một D1 mới. Chạy bằng `pnpm db:seed` (scripts/seed.ts), không phải
 // migration: mật khẩu do người chạy đặt, không nằm trong repo.
 
@@ -5,8 +7,6 @@
 const ADMIN_ID = '00000000-0000-7000-8000-000000000001'
 const STORE_ID = '00000000-0000-7000-8000-000000000002'
 const WAREHOUSE_ID = '00000000-0000-7000-8000-000000000003'
-
-const USERNAME = /^[a-z0-9._-]{3,32}$/
 
 // `wrangler d1 execute --file` không nhận tham số bind, nên phải tự đặt chuỗi vào dấu nháy.
 const quote = (value: string) => `'${value.replaceAll("'", "''")}'`
@@ -18,7 +18,7 @@ interface SeedInput {
 
 /** Mỗi câu chỉ ghi khi bảng còn trống, nên không đè lên dữ liệu đã có. */
 export function buildSeedSql({ username, passwordHash }: SeedInput): string[] {
-  if (!USERNAME.test(username)) {
+  if (!USERNAME_PATTERN.test(username)) {
     throw new Error('username chỉ gồm 3–32 ký tự a-z, 0-9, ".", "_", "-"')
   }
   return [
