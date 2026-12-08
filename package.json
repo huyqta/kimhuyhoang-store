@@ -4,7 +4,7 @@
   "type": "module",
   "packageManager": "pnpm@9.15.5",
   "engines": {
-    "node": ">=24"
+    "node": ">=26"
   },
   "scripts": {
     "prepare": "git config core.hooksPath .githooks",

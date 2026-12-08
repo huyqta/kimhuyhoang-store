@@ -33,7 +33,7 @@ gh auth login
 
 **Antigravity:** trong Settings, đặt chế độ chạy lệnh terminal ở mức cần duyệt.
 
-Yêu cầu: Node.js 24 (xem `.nvmrc`), pnpm 9, Git, GitHub CLI.
+Yêu cầu: Node.js 26 (xem `.nvmrc`), pnpm 9, Git, GitHub CLI.
 
 ## Cài đặt và chạy
 
