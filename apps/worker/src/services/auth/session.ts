@@ -5,6 +5,7 @@ import { sessions, users } from '../../db/schema/users'
 import { hashSessionToken } from '../../lib/session-token'
 import { buildAuditLog } from '../audit'
 import type { Actor, ServiceDeps } from '../deps'
+import { workingStoreId } from '../stores'
 
 const DAY_MS = 86_400_000
 export const SESSION_TTL_MS = 7 * DAY_MS
@@ -27,7 +28,7 @@ export async function resolveSession(
       username: users.username,
       fullName: users.fullName,
       role: users.role,
-      currentStoreId: sessions.currentStoreId,
+      currentStoreId: workingStoreId,
       expiresAt: sessions.expiresAt,
     })
     .from(sessions)

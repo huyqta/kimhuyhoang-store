@@ -1,7 +1,8 @@
-import { CurrentUser, LoginInput } from '@kimhuyhoang/shared'
+import { CurrentUser, LoginInput, SelectStoreInput, StoreChoices } from '@kimhuyhoang/shared'
 import type { App } from '../../create-app'
 import { clearSessionCookie, writeSessionCookie } from '../../middleware/session-cookie'
 import { login, logout, toCurrentUser } from '../../services/auth'
+import { listStoreChoices, selectStore } from '../../services/stores'
 import { defineRoute } from '../define-route'
 
 const currentUser = { content: { 'application/json': { schema: CurrentUser } }, description: 'Người dùng' }
@@ -32,7 +33,29 @@ const meRoute = defineRoute({
   responses: { 200: currentUser },
 })
 
+const storeChoicesRoute = defineRoute({
+  method: 'get',
+  path: '/auth/stores',
+  auth: 'user',
+  responses: {
+    200: { content: { 'application/json': { schema: StoreChoices } }, description: 'Cửa hàng được dùng' },
+  },
+})
+
+const selectStoreRoute = defineRoute({
+  method: 'post',
+  path: '/auth/current-store',
+  auth: 'user',
+  request: { body: { content: { 'application/json': { schema: SelectStoreInput } } } },
+  responses: { 204: { description: 'Đã chọn' }, 404: { description: 'Không tìm thấy' } },
+})
+
 export function registerAuthRoutes(app: App): void {
+  app.openapi(storeChoicesRoute, async (c) => c.json(await listStoreChoices(c.var.deps, c.var.actor), 200))
+  app.openapi(selectStoreRoute, async (c) => {
+    await selectStore(c.var.deps, c.var.actor, c.req.valid('json').storeId)
+    return c.body(null, 204)
+  })
   app.openapi(loginRoute, async (c) => {
     const { token, user } = await login(c.var.deps, c.req.valid('json'), {
       ip: c.req.header('cf-connecting-ip') ?? 'unknown',
