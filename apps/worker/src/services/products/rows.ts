@@ -13,6 +13,7 @@ const userColumns = {
   unit: products.unit,
   salePrice: products.salePrice,
   minStock: products.minStock,
+  imageKey: sql<string>`coalesce(${products.imageKey}, '')`,
   note: products.note,
   isActive: products.isActive,
 }

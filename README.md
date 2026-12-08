@@ -75,10 +75,21 @@ git push origin v0.1.0
 
 Migration chạy trước khi code mới được deploy và không tự hoàn tác, nên migration phải tương thích với code đang chạy.
 
+### Bucket R2 (một lần, trước khi merge code dùng tới)
+
+Merge vào `main` là deploy staging ngay. Tạo bucket trước: vị trí của bucket không đổi được sau khi tạo.
+
+Bật R2 trong dashboard Cloudflare rồi tạo hai bucket, không bật truy cập công khai:
+
+```bash
+pnpm --filter @kimhuyhoang/worker exec wrangler r2 bucket create kimhuyhoang-store --location apac
+pnpm --filter @kimhuyhoang/worker exec wrangler r2 bucket create kimhuyhoang-store-staging --location apac
+```
+
 ### Cài đặt GitHub (một lần)
 
 - Hai environment: `staging` (chỉ nhánh `main`) và `production` (chỉ tag `v*`, chủ dự án duyệt).
-- Mỗi environment có secret `CLOUDFLARE_ACCOUNT_ID` và `CLOUDFLARE_API_TOKEN`. Quyền của token: Account → Workers Scripts: Edit, D1: Edit; Zone `kimhuyhoang.com` → Workers Routes: Edit.
+- Mỗi environment có secret `CLOUDFLARE_ACCOUNT_ID` và `CLOUDFLARE_API_TOKEN`. Quyền của token: Account → Workers Scripts: Edit, D1: Edit, Workers R2 Storage: Edit; Zone `kimhuyhoang.com` → Workers Routes: Edit.
 - Branch protection cho `main`: bắt buộc PR, cần 1 review của chủ dự án, cấm force push, bắt buộc các check `verify`, `e2e`, `codeql`, `gitleaks`, `audit`.
 
 ## Kiểm tra

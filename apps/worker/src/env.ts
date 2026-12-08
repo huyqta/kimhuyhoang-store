@@ -3,6 +3,7 @@ import type { Actor, ServiceDeps } from './services/deps'
 /** Binding và biến khai báo trong wrangler.jsonc. */
 export interface Bindings {
   DB: D1Database
+  BUCKET: R2Bucket
   /** "1" mở endpoint thử D1 (local, staging); production không đặt. */
   DB_CHECK_ENABLED?: string
 }

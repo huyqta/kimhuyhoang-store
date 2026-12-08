@@ -8,6 +8,7 @@
 - Chỉ Admin thêm, sửa, ngừng, xoá hàng; User chỉ xem. Xoá hẳn chỉ được khi hàng chưa có giao dịch.
 - Mã hàng gõ tay dùng `A-Z 0-9 . _ -`, tối đa 32 ký tự, sửa được; để trống khi thêm thì tự sinh `SP000001`, `SP000002`… Mã `SP` kèm từ 10 chữ số trở lên không dùng được.
 - Giá vốn chỉ nhập khi thêm hàng; sau đó chỉ phiếu nhập làm thay đổi (R6).
+- Mỗi hàng tối đa một ảnh, Admin chọn hoặc gỡ khi sửa hàng; trình duyệt thu nhỏ còn cạnh dài tối đa 800 px trước khi gửi. Người đã đăng nhập mới xem được ảnh.
 - Tìm theo mã, tên, mã vạch bằng FTS5 trên cột tên đã bỏ dấu (gõ "ca phe" ra "cà phê"), khớp từ đầu mỗi từ; lọc theo nhóm (gồm cả nhóm con), trạng thái, sắp hết hàng.
 - Hàng sắp hết khi tồn thấp hơn tồn tối thiểu: User tính tổng tồn các kho của cửa hàng đang làm việc, Admin tính mọi kho.
 - Nhập danh mục hàng loạt từ file Excel theo mẫu.

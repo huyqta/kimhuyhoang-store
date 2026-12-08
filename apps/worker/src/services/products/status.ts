@@ -4,6 +4,7 @@ import { FOREIGN_KEY_FAILED, runBatch } from '../../db/batch'
 import { products, storePrices } from '../../db/schema/catalog'
 import { buildAuditLog } from '../audit'
 import type { Actor, ServiceDeps } from '../deps'
+import { discardImage } from './image'
 import { productExists, productNotFound } from './rows'
 
 /** Chỉ xoá được hàng chưa có giao dịch; còn lại phải ngừng kinh doanh (R10). */
@@ -15,7 +16,7 @@ export async function deleteProduct(deps: ServiceDeps, actor: Actor, id: string)
       buildAuditLog(deps, actor, entry, productExists(id)),
       // Giá riêng chỉ là cấu hình, không phải giao dịch.
       deps.db.delete(storePrices).where(eq(storePrices.productId, id)),
-      deps.db.delete(products).where(eq(products.id, id)).returning({ id: products.id }),
+      deps.db.delete(products).where(eq(products.id, id)).returning({ imageKey: products.imageKey }),
     ],
     {
       // Tồn và dòng chứng từ trỏ tới hàng bằng khoá ngoại.
@@ -26,7 +27,9 @@ export async function deleteProduct(deps: ServiceDeps, actor: Actor, id: string)
         ),
     },
   )
-  if (deleted.length === 0) throw productNotFound()
+  const [product] = deleted
+  if (!product) throw productNotFound()
+  await discardImage(deps, product.imageKey)
 }
 
 async function setActive(deps: ServiceDeps, actor: Actor, id: string, isActive: boolean) {

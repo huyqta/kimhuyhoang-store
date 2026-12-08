@@ -45,6 +45,12 @@ export {
   UpdateProductInput,
 } from './schemas/products'
 export {
+  ImageFile,
+  PRODUCT_IMAGE_MAX_BYTES,
+  PRODUCT_IMAGE_TYPES,
+  type ProductImageType,
+} from './schemas/product-images'
+export {
   CreateStoreInput,
   SelectStoreInput,
   Store,

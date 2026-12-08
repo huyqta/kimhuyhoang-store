@@ -29,7 +29,7 @@ Nguyên tắc: **giao diện chỉ để dễ dùng, bảo mật nằm ở API.*
 ## Header và CSRF
 
 - Response có `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY`, Content-Security-Policy chặt cho trang web (cấu hình ở issue #5).
-- Cookie `SameSite=Lax` + API chỉ nhận `Content-Type: application/json` cho thao tác ghi + kiểm tra header `Origin` bằng tên miền của app → chống CSRF.
+- Cookie `SameSite=Lax` + API chỉ nhận `Content-Type: application/json` cho thao tác ghi + kiểm tra header `Origin` bằng tên miền của app → chống CSRF. Ngoại lệ duy nhất: route tải ảnh hàng hoá (`PUT /products/{id}/image`) nhận thẳng `image/jpeg|png|webp`; `PUT` và loại nội dung này vẫn buộc trình duyệt preflight khi gọi khác nguồn.
 - Không bật CORS cho web (cùng origin). API token dùng cho tích hợp không dựa vào cookie.
 
 ## Bí mật

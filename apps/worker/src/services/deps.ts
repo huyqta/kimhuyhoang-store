@@ -4,6 +4,8 @@ import { newUuid } from '../lib/uuid'
 
 export interface ServiceDeps {
   db: Database
+  /** Ảnh hàng hoá. */
+  bucket: R2Bucket
   /** Unix ms. */
   now: () => number
   newId: () => string
@@ -20,8 +22,9 @@ export interface Actor {
   currentStoreId: string | null
 }
 
-export const createServiceDeps = (d1: D1Database): ServiceDeps => ({
+export const createServiceDeps = (d1: D1Database, bucket: R2Bucket): ServiceDeps => ({
   db: createDb(d1),
+  bucket,
   now: Date.now,
   newId: () => newUuid(),
 })

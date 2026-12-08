@@ -15,6 +15,8 @@ import { ToggleActiveButton } from '../../../components/ui/toggle-active-button'
 import { t } from '../../../i18n/vi'
 import { useDeleteProduct, useToggleProductActive } from '../queries'
 import { EditProductForm } from './ProductForms'
+import { ProductImage } from './ProductImage'
+import { ProductImageField } from './ProductImageField'
 
 function DeleteConfirm({ product, onDone }: Readonly<{ product: Product; onDone: () => void }>) {
   const remove = useDeleteProduct(product.id)
@@ -39,7 +41,12 @@ function RowActions({
         title={t.products.editTitle}
         trigger={<IconButton icon={Pencil} aria-label={t.products.edit(name)} />}
       >
-        {(close) => <EditProductForm product={product} categories={categories} onDone={close} />}
+        {(close) => (
+          <>
+            <ProductImageField product={product} />
+            <EditProductForm product={product} categories={categories} onDone={close} />
+          </>
+        )}
       </FormDialog>
       <ToggleActiveButton
         target={product}
@@ -77,6 +84,7 @@ export function ProductRow({
 
   return (
     <li className="flex min-h-16 items-center gap-2 py-2">
+      <ProductImage product={product} />
       <div className="min-w-0 flex-1 break-words">
         <p className="font-medium">
           {product.name}

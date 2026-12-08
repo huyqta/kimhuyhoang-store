@@ -69,6 +69,8 @@ export const ProductForUser = z
     minStock: z.number().int(),
     note: z.string(),
     isActive: z.boolean(),
+    /** Ảnh ở `/api/v1/product-images/{imageKey}`; chuỗi rỗng: chưa có ảnh. */
+    imageKey: z.string(),
   })
   .meta({ id: 'ProductForUser' })
 
