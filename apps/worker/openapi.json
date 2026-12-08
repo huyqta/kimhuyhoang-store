@@ -5,7 +5,27 @@
     "version": "0.0.0"
   },
   "components": {
-    "schemas": {},
+    "schemas": {
+      "DbCheck": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "checkedAt": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "count",
+          "checkedAt"
+        ]
+      }
+    },
     "parameters": {}
   },
   "paths": {
@@ -50,6 +70,42 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/v1/system/db-check": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Trạng thái bản ghi thử",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DbCheck"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Endpoint thử D1 không bật ở môi trường này"
+          }
+        }
+      },
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Trạng thái bản ghi thử",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DbCheck"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Endpoint thử D1 không bật ở môi trường này"
           }
         }
       }
