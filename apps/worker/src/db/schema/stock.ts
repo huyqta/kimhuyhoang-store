@@ -1,4 +1,4 @@
-import { integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core'
+import { index, integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core'
 import { products } from './catalog'
 import { isInteger } from './checks'
 import { warehouses } from './stores'
@@ -19,6 +19,8 @@ export const stock = sqliteTable(
   },
   (table) => [
     primaryKey({ columns: [table.productId, table.warehouseId] }),
+    // Khoá chính bắt đầu bằng hàng; xem tồn theo kho cần chỉ mục riêng.
+    index('stock_by_warehouse').on(table.warehouseId),
     isInteger('stock_quantity_integer', table.quantity),
   ],
 )

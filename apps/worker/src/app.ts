@@ -3,8 +3,10 @@ import { attachDeps } from './middleware/db'
 import { registerAuthRoutes } from './routes/auth'
 import { registerCategoryRoutes } from './routes/categories'
 import { registerDocsRoutes } from './routes/docs'
+import { registerStoreRoutes } from './routes/stores'
 import { registerSystemRoutes } from './routes/system'
 import { registerUserRoutes } from './routes/users'
+import { registerWarehouseRoutes } from './routes/warehouses'
 
 export const app = createApp()
 
@@ -16,3 +18,5 @@ registerDocsRoutes(app)
 registerAuthRoutes(app)
 registerUserRoutes(app)
 registerCategoryRoutes(app)
+registerStoreRoutes(app)
+registerWarehouseRoutes(app)

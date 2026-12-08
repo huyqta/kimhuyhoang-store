@@ -20,6 +20,8 @@ const statements = [
   ...buildSeedSql({ username: admin.username, passwordHash }),
   `INSERT INTO stores (id, code, name)
    VALUES ('e2e-store-2', '${STORES.second.code}', '${STORES.second.name}')`,
+  `INSERT INTO warehouses (id, store_id, name, is_default_for_store)
+   VALUES ('e2e-warehouse-2', 'e2e-store-2', 'Kho cửa hàng 2', 1)`,
   ...Object.values(employees).flatMap(({ username, fullName, stores }) => [
     `INSERT INTO users (id, username, password_hash, full_name, role)
      VALUES ('e2e-${username}', '${username}', '${passwordHash}', '${fullName}', 'USER')`,

@@ -12,7 +12,9 @@
 
 - Cửa hàng: thêm, sửa, ngừng hoạt động (tên, địa chỉ, số điện thoại, thông tin in trên hoá đơn).
 - Kho: thêm, sửa, ngừng sử dụng; mỗi kho thuộc một cửa hàng, hoặc là kho tổng (`store_id = NULL`).
-- Mỗi cửa hàng có đúng một kho bán hàng mặc định; hoá đơn của cửa hàng trừ tồn ở kho này.
+- Mỗi cửa hàng có đúng một kho bán hàng mặc định; hoá đơn của cửa hàng trừ tồn ở kho này. Tạo cửa hàng là tạo luôn kho này; đổi được sang kho khác đang dùng của cùng cửa hàng.
+- Chỉ Admin quản lý cửa hàng và kho; không xoá, chỉ ngừng và mở lại. Mã cửa hàng 2–10 ký tự `A-Z 0-9`, không trùng, không đổi sau khi tạo (đi vào số chứng từ – R8). Kho không chuyển sang cửa hàng khác hay thành kho tổng.
+- Không ngừng được kho mặc định hoặc kho còn tồn khác 0; không ngừng được cửa hàng có kho còn tồn. Ngừng cửa hàng giữ nguyên trạng thái các kho của nó.
 - Gán User vào một hoặc nhiều cửa hàng; User chỉ thấy dữ liệu của cửa hàng được gán, Admin thấy tất cả.
 - Tài khoản: Admin tạo, sửa (họ tên, vai trò, cửa hàng), khoá, mở khoá, đặt lại mật khẩu; không xoá. Tên đăng nhập 3–32 ký tự `a-z 0-9 . _ -`, không đổi sau khi tạo. Admin không tự khoá, tự đổi vai trò, tự đặt lại mật khẩu của mình nên hệ thống luôn còn một Admin.
 - Mật khẩu mới tối thiểu 8 ký tự. Ai đã vào được ứng dụng đều tự đổi được mật khẩu của mình (cần mật khẩu hiện tại; sai quá 5 lần trong 15 phút thì chặn tạm). Đổi hoặc đặt lại mật khẩu thì mọi phiên của tài khoản bị đăng xuất.
