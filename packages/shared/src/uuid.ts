@@ -1,5 +1,8 @@
 // UUID v7 (RFC 9562, ADR 0006): 48 bit Unix ms rồi tới phần ngẫu nhiên, nên sắp được theo
 // thời gian tạo. `crypto.randomUUID()` chỉ sinh v4.
+// Web Crypto có ở cả Workers lẫn trình duyệt; gói này không nạp kiểu của DOM nên khai báo phần cần dùng.
+declare const crypto: { getRandomValues: (bytes: Uint8Array) => Uint8Array }
+
 export function newUuid(now: number = Date.now()): string {
   const bytes = crypto.getRandomValues(new Uint8Array(16))
   // 6 byte đầu: thời gian, byte cao trước. `now` quá 32 bit nên không dùng phép dịch bit.

@@ -21,6 +21,7 @@
     "react-dom": "catalog:",
     "react-hook-form": "catalog:",
     "tailwind-merge": "catalog:",
+    "xlsx": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {

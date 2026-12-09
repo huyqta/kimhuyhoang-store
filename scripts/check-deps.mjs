@@ -36,6 +36,9 @@ const catalog = new Map(
   [...read('pnpm-workspace.yaml').matchAll(/^ {2}'?([@\w./-]+)'?: (\S+)$/gm)].map((m) => [m[1], m[2]]),
 )
 const EXACT_VERSION = /^\d+\.\d+\.\d+(-[\w.]+)?$/
+// Ngoại lệ duy nhất: SheetJS cài từ CDN chính thức; URL phải mang số phiên bản.
+const SHEETJS_URL = /^https:\/\/cdn\.sheetjs\.com\/xlsx-(\d+\.\d+\.\d+)\/xlsx-\1\.tgz$/
+const isPinned = (name, version) => (name === 'xlsx' ? SHEETJS_URL : EXACT_VERSION).test(version)
 
 const workspaces = ['.']
 for (const group of ['apps', 'packages']) {
@@ -48,7 +51,7 @@ for (const group of ['apps', 'packages']) {
 
 const errors = []
 for (const [name, version] of catalog) {
-  if (!EXACT_VERSION.test(version)) errors.push(`catalog: ${name} phải ghim phiên bản chính xác (${version})`)
+  if (!isPinned(name, version)) errors.push(`catalog: ${name} phải ghim phiên bản chính xác (${version})`)
 }
 for (const workspace of workspaces) {
   const pkg = JSON.parse(read(`${workspace}/package.json`))

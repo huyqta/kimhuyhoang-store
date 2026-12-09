@@ -1,5 +1,5 @@
+import { newUuid } from '@kimhuyhoang/shared'
 import { env } from 'cloudflare:workers'
-import { newUuid } from '../../src/lib/uuid'
 
 /** Nạp tồn thử, trả về mã hàng mới để các test không đụng nhau. */
 export async function seedStock(quantityMilli: number): Promise<string> {

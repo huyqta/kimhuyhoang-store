@@ -1,7 +1,7 @@
+import { newUuid } from '@kimhuyhoang/shared'
 import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
 import { createProduct, createStore, createWarehouse } from '../factories/catalog'
-import { newUuid } from '../../src/lib/uuid'
 
 const run = (query: string, ...values: unknown[]) =>
   env.DB.prepare(query)

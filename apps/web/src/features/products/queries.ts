@@ -48,7 +48,7 @@ export function useProducts({ q, categoryId, status, lowStock }: ProductFilters)
 }
 
 /** Cả khi lỗi cũng tải lại: lỗi thường do danh sách đang xem đã cũ. */
-function useRefreshProducts() {
+export function useRefreshProducts() {
   const client = useQueryClient()
   return () => client.invalidateQueries({ queryKey: productsKey })
 }

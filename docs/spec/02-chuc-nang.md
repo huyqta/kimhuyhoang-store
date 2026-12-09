@@ -12,6 +12,10 @@
 - Tìm theo mã, tên, mã vạch bằng FTS5 trên cột tên đã bỏ dấu (gõ "ca phe" ra "cà phê"), khớp từ đầu mỗi từ; lọc theo nhóm (gồm cả nhóm con), trạng thái, sắp hết hàng.
 - Hàng sắp hết khi tồn thấp hơn tồn tối thiểu: User tính tổng tồn các kho của cửa hàng đang làm việc, Admin tính mọi kho.
 - Nhập danh mục hàng loạt từ file Excel theo mẫu.
+  - Chỉ Admin. Chỉ thêm hàng mới: dòng trùng mã hàng hoặc mã vạch đã có bị bỏ qua, không cập nhật hàng cũ. Để trống mã thì tự sinh.
+  - Cột bắt buộc: tên, đơn vị tính. Nhóm hàng ghi theo đường dẫn `Cha > Con` và phải có sẵn (không tự tạo).
+  - Lỗi báo theo số dòng trước khi ghi; các dòng hợp lệ vẫn nhập được. Tối đa 5.000 dòng mỗi file.
+  - Gửi theo lô 200 dòng, mỗi lô một batch. Mất mạng giữa chừng thì các lô đã ghi được giữ, gửi lại không tạo hàng trùng.
 
 ## F2. Quản lý cửa hàng và kho
 

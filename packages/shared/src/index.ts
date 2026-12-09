@@ -46,6 +46,25 @@ export {
 } from './schemas/products'
 export { StorePrices, UpdateStorePricesInput } from './schemas/store-prices'
 export {
+  PRODUCT_IMPORT_CHUNK_SIZE,
+  PRODUCT_IMPORT_MAX_ROWS,
+  ProductImportInput,
+  ProductImportResult,
+  ProductImportRow,
+} from './schemas/product-import'
+export {
+  IMPORT_COLUMNS,
+  type ImportCell,
+  type ImportColumn,
+  type ImportProblem,
+  type ImportRows,
+  readImportRows,
+  REQUIRED_IMPORT_COLUMNS,
+  toImportSheet,
+  typedCodesFirst,
+  unknownHeadings,
+} from './product-import'
+export {
   ImageFile,
   PRODUCT_IMAGE_MAX_BYTES,
   PRODUCT_IMAGE_TYPES,
@@ -70,3 +89,4 @@ export {
 } from './schemas/warehouses'
 export { DbCheck, Health, SpikeSale, SpikeSaleInput } from './schemas/system'
 export { normalizeVietnamese } from './text'
+export { newUuid } from './uuid'
