@@ -1522,15 +1522,6 @@
                     "CANCELLED"
                   ]
                 },
-                "reason": {
-                  "type": "string",
-                  "enum": [
-                    "DISPOSAL",
-                    "INTERNAL_USE",
-                    "RETURN_TO_SUPPLIER",
-                    "STOCKTAKE_SHORTAGE"
-                  ]
-                },
                 "warehouseId": {
                   "type": "string"
                 },
@@ -1539,16 +1530,25 @@
                 },
                 "itemCount": {
                   "type": "integer"
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "DISPOSAL",
+                    "INTERNAL_USE",
+                    "RETURN_TO_SUPPLIER",
+                    "STOCKTAKE_SHORTAGE"
+                  ]
                 }
               },
               "required": [
                 "id",
                 "docNo",
                 "status",
-                "reason",
                 "warehouseId",
                 "createdAt",
-                "itemCount"
+                "itemCount",
+                "reason"
               ]
             }
           },
@@ -1578,15 +1578,6 @@
             "enum": [
               "DONE",
               "CANCELLED"
-            ]
-          },
-          "reason": {
-            "type": "string",
-            "enum": [
-              "DISPOSAL",
-              "INTERNAL_USE",
-              "RETURN_TO_SUPPLIER",
-              "STOCKTAKE_SHORTAGE"
             ]
           },
           "warehouseId": {
@@ -1630,18 +1621,27 @@
                 "quantity"
               ]
             }
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "DISPOSAL",
+              "INTERNAL_USE",
+              "RETURN_TO_SUPPLIER",
+              "STOCKTAKE_SHORTAGE"
+            ]
           }
         },
         "required": [
           "id",
           "docNo",
           "status",
-          "reason",
           "warehouseId",
           "note",
           "createdBy",
           "createdAt",
-          "items"
+          "items",
+          "reason"
         ]
       },
       "CreateExportDocInput": {
@@ -1699,6 +1699,192 @@
           "id",
           "warehouseId",
           "reason",
+          "note",
+          "items"
+        ]
+      },
+      "TransferDocList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "docNo": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "DONE",
+                    "CANCELLED"
+                  ]
+                },
+                "warehouseId": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "integer"
+                },
+                "itemCount": {
+                  "type": "integer"
+                },
+                "toWarehouseId": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "docNo",
+                "status",
+                "warehouseId",
+                "createdAt",
+                "itemCount",
+                "toWarehouseId"
+              ]
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "TransferDoc": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "docNo": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DONE",
+              "CANCELLED"
+            ]
+          },
+          "warehouseId": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "integer"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "productId": {
+                  "type": "string"
+                },
+                "productCode": {
+                  "type": "string"
+                },
+                "productName": {
+                  "type": "string"
+                },
+                "unit": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "productId",
+                "productCode",
+                "productName",
+                "unit",
+                "quantity"
+              ]
+            }
+          },
+          "toWarehouseId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "docNo",
+          "status",
+          "warehouseId",
+          "note",
+          "createdBy",
+          "createdAt",
+          "items",
+          "toWarehouseId"
+        ]
+      },
+      "CreateTransferDocInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "warehouseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "toWarehouseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "productId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000000000
+                }
+              },
+              "required": [
+                "productId",
+                "quantity"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 50
+          }
+        },
+        "required": [
+          "id",
+          "warehouseId",
+          "toWarehouseId",
           "note",
           "items"
         ]
@@ -6155,6 +6341,272 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ExportDoc"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy phiếu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi hệ thống",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/transfer-docs": {
+      "get": {
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Phiếu chuyển kho",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransferDocList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi hệ thống",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTransferDocInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Phiếu đã được lưu từ lần gửi trước",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransferDoc"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Phiếu chuyển kho",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransferDoc"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy hàng",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Không đủ tồn kho (R3) hoặc kho không dùng được",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi hệ thống",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/transfer-docs/{id}": {
+      "get": {
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Phiếu chuyển kho",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransferDoc"
                 }
               }
             }

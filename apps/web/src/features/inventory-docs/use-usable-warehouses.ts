@@ -9,13 +9,14 @@ export function useDocEditorData(doc: UseQueryResult, id: string | null) {
   const choices = useStoreChoices()
   const warehouses = useWarehouses()
   const storeId = choices.data?.currentStoreId ?? null
+  const active = (warehouses.data ?? []).filter((w) => w.isActive)
   return {
     error: doc.error ?? choices.error ?? warehouses.error,
     ready: choices.data !== undefined && warehouses.data !== undefined && (id === null || !!doc.data),
     storeId,
-    usable: (warehouses.data ?? []).filter(
-      (w) => w.isActive && (w.storeId === null || w.storeId === storeId),
-    ),
+    /** Mọi kho đang hoạt động, kể cả của cửa hàng khác: kho nhận của phiếu chuyển (R7). */
+    active,
+    usable: active.filter((w) => w.storeId === null || w.storeId === storeId),
     retry: () => {
       void doc.refetch()
       void choices.refetch()

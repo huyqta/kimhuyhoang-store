@@ -9,3 +9,28 @@ export const DocLineView = z.object({
   /** R9: số lượng × 1000. */
   quantity: z.number().int(),
 })
+
+/** Phiếu xuất và phiếu chuyển hoàn thành ngay khi lưu nên chỉ có hai trạng thái. */
+const SettledDocStatus = z.enum(['DONE', 'CANCELLED'])
+
+/** Trường chung của phiếu xuất / chuyển khi đọc đủ chi tiết. */
+export const settledDocFields = {
+  id: z.string(),
+  docNo: z.string(),
+  status: SettledDocStatus,
+  warehouseId: z.string(),
+  note: z.string(),
+  createdBy: z.string(),
+  createdAt: z.number().int(),
+  items: z.array(DocLineView),
+}
+
+/** Trường chung của một dòng trong danh sách phiếu xuất / chuyển. */
+export const settledSummaryFields = {
+  id: z.string(),
+  docNo: z.string(),
+  status: SettledDocStatus,
+  warehouseId: z.string(),
+  createdAt: z.number().int(),
+  itemCount: z.number().int(),
+}

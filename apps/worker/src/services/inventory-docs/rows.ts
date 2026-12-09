@@ -35,6 +35,19 @@ export async function assertWarehouseEligible(db: Database, storeId: string, war
   }
 }
 
+/**
+ * R7: kho đích của phiếu chuyển chỉ cần đang hoạt động; có thể thuộc cửa hàng khác hoặc là kho tổng.
+ * Đọc trước chỉ để báo lỗi thân thiện; khoá ngoại của batch vẫn chặn kho không tồn tại.
+ */
+export async function assertWarehouseActive(db: Database, warehouseId: string) {
+  const row = await db
+    .select({ id: warehouses.id })
+    .from(warehouses)
+    .where(and(eq(warehouses.id, warehouseId), eq(warehouses.isActive, true)))
+    .get()
+  if (!row) throw new DomainError(ErrorCode.WarehouseNotEligible, 'Kho đích không dùng được')
+}
+
 /** Phiếu nhập của cửa hàng; `undefined` khi không có hoặc thuộc cửa hàng khác. */
 export async function readImportDoc(
   db: Database,
@@ -65,7 +78,7 @@ export async function readImportDoc(
 }
 
 /** Dòng hàng của một phiếu kho, theo thứ tự người dùng nhập. */
-export async function readDocItems(db: Database, docId: string) {
+async function readDocItems(db: Database, docId: string) {
   return (
     db
       .select({
@@ -83,3 +96,26 @@ export async function readDocItems(db: Database, docId: string) {
       .orderBy(sql`inventory_doc_items.rowid`)
   )
 }
+
+/** Phiếu xuất / chuyển (không có nháp) của cửa hàng cùng dòng hàng; `undefined` nếu không thấy (R12). */
+export async function readSettledDoc(db: Database, storeId: string, id: string, type: 'EXPORT' | 'TRANSFER') {
+  const doc = await db
+    .select()
+    .from(inventoryDocs)
+    .where(and(eq(inventoryDocs.id, id), eq(inventoryDocs.storeId, storeId), eq(inventoryDocs.type, type)))
+    .get()
+  if (!doc || doc.status === 'DRAFT') return undefined
+  const items = (await readDocItems(db, id)).map(
+    ({ productId, productCode, productName, unit, quantity }) => ({
+      productId,
+      productCode,
+      productName,
+      unit,
+      quantity,
+    }),
+  )
+  return { doc: { ...doc, status: doc.status, note: doc.note ?? '' }, items }
+}
+
+/** Phiếu xuất / chuyển chỉ có hai trạng thái hiển thị. */
+export const settledStatus = (status: string) => (status === 'CANCELLED' ? 'CANCELLED' : 'DONE')

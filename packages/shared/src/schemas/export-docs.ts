@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { DocLineView } from './doc-lines'
+import { settledDocFields, settledSummaryFields } from './doc-lines'
 import { Id } from './id'
 import { PageQuery, pageOf } from './pagination'
 import { Amount } from './products'
@@ -46,19 +46,7 @@ export const CreateExportDocInput = z
 
 export type CreateExportDocInput = z.infer<typeof CreateExportDocInput>
 
-export const ExportDoc = z
-  .object({
-    id: z.string(),
-    docNo: z.string(),
-    status: z.enum(['DONE', 'CANCELLED']),
-    reason: ExportReason,
-    warehouseId: z.string(),
-    note: z.string(),
-    createdBy: z.string(),
-    createdAt: z.number().int(),
-    items: z.array(DocLineView),
-  })
-  .meta({ id: 'ExportDoc' })
+export const ExportDoc = z.object({ ...settledDocFields, reason: ExportReason }).meta({ id: 'ExportDoc' })
 
 export type ExportDoc = z.infer<typeof ExportDoc>
 
@@ -66,15 +54,7 @@ export const ExportDocQuery = PageQuery
 
 export type ExportDocQuery = z.infer<typeof ExportDocQuery>
 
-const ExportDocSummary = z.object({
-  id: z.string(),
-  docNo: z.string(),
-  status: z.enum(['DONE', 'CANCELLED']),
-  reason: ExportReason,
-  warehouseId: z.string(),
-  createdAt: z.number().int(),
-  itemCount: z.number().int(),
-})
+const ExportDocSummary = z.object({ ...settledSummaryFields, reason: ExportReason })
 
 export const ExportDocList = pageOf(ExportDocSummary).meta({ id: 'ExportDocList' })
 

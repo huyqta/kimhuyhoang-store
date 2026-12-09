@@ -4277,6 +4277,248 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/transfer-docs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    limit?: number;
+                    cursor?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Phiếu chuyển kho */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TransferDocList"];
+                    };
+                };
+                /** @description Dữ liệu không hợp lệ */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Chưa đăng nhập */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Không có quyền */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Lỗi hệ thống */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateTransferDocInput"];
+                };
+            };
+            responses: {
+                /** @description Phiếu đã được lưu từ lần gửi trước */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TransferDoc"];
+                    };
+                };
+                /** @description Phiếu chuyển kho */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TransferDoc"];
+                    };
+                };
+                /** @description Dữ liệu không hợp lệ */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Chưa đăng nhập */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Không có quyền */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Không tìm thấy hàng */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Không đủ tồn kho (R3) hoặc kho không dùng được */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Lỗi hệ thống */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transfer-docs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Phiếu chuyển kho */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TransferDoc"];
+                    };
+                };
+                /** @description Dữ liệu không hợp lệ */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Chưa đăng nhập */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Không có quyền */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Không tìm thấy phiếu */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Lỗi hệ thống */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -4601,11 +4843,11 @@ export interface components {
                 docNo: string;
                 /** @enum {string} */
                 status: "DONE" | "CANCELLED";
-                /** @enum {string} */
-                reason: "DISPOSAL" | "INTERNAL_USE" | "RETURN_TO_SUPPLIER" | "STOCKTAKE_SHORTAGE";
                 warehouseId: string;
                 createdAt: number;
                 itemCount: number;
+                /** @enum {string} */
+                reason: "DISPOSAL" | "INTERNAL_USE" | "RETURN_TO_SUPPLIER" | "STOCKTAKE_SHORTAGE";
             }[];
             nextCursor: string | null;
         };
@@ -4614,8 +4856,6 @@ export interface components {
             docNo: string;
             /** @enum {string} */
             status: "DONE" | "CANCELLED";
-            /** @enum {string} */
-            reason: "DISPOSAL" | "INTERNAL_USE" | "RETURN_TO_SUPPLIER" | "STOCKTAKE_SHORTAGE";
             warehouseId: string;
             note: string;
             createdBy: string;
@@ -4627,12 +4867,55 @@ export interface components {
                 unit: string;
                 quantity: number;
             }[];
+            /** @enum {string} */
+            reason: "DISPOSAL" | "INTERNAL_USE" | "RETURN_TO_SUPPLIER" | "STOCKTAKE_SHORTAGE";
         };
         CreateExportDocInput: {
             id: string;
             warehouseId: string;
             /** @enum {string} */
             reason: "DISPOSAL" | "INTERNAL_USE" | "RETURN_TO_SUPPLIER" | "STOCKTAKE_SHORTAGE";
+            note: string;
+            items: {
+                productId: string;
+                quantity: number;
+            }[];
+        };
+        TransferDocList: {
+            items: {
+                id: string;
+                docNo: string;
+                /** @enum {string} */
+                status: "DONE" | "CANCELLED";
+                warehouseId: string;
+                createdAt: number;
+                itemCount: number;
+                toWarehouseId: string;
+            }[];
+            nextCursor: string | null;
+        };
+        TransferDoc: {
+            id: string;
+            docNo: string;
+            /** @enum {string} */
+            status: "DONE" | "CANCELLED";
+            warehouseId: string;
+            note: string;
+            createdBy: string;
+            createdAt: number;
+            items: {
+                productId: string;
+                productCode: string;
+                productName: string;
+                unit: string;
+                quantity: number;
+            }[];
+            toWarehouseId: string;
+        };
+        CreateTransferDocInput: {
+            id: string;
+            warehouseId: string;
+            toWarehouseId: string;
             note: string;
             items: {
                 productId: string;
