@@ -3,6 +3,7 @@ import { getTableConfig } from 'drizzle-orm/sqlite-core'
 import { describe, expect, it } from 'vitest'
 import { categories, products, storePrices } from '../../src/db/schema/catalog'
 import { auditLogs, docCounters } from '../../src/db/schema/documents'
+import { inventoryDocItems, inventoryDocs, stockMovements } from '../../src/db/schema/inventory'
 import { stock } from '../../src/db/schema/stock'
 import { stores, warehouses } from '../../src/db/schema/stores'
 import { sessions, userStores, users } from '../../src/db/schema/users'
@@ -19,6 +20,9 @@ const TABLES = [
   stock,
   docCounters,
   auditLogs,
+  inventoryDocs,
+  inventoryDocItems,
+  stockMovements,
 ].map((table) => getTableConfig(table))
 
 const names = async (query: string, ...values: string[]) => {
