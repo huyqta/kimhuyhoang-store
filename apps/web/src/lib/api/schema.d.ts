@@ -4519,6 +4519,85 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/inventory-docs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    limit?: number;
+                    cursor?: string;
+                    from?: string;
+                    to?: string;
+                    warehouseId?: string;
+                    type?: "IMPORT" | "EXPORT" | "TRANSFER";
+                    status?: "DRAFT" | "DONE" | "CANCELLED";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Lịch sử phiếu kho */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StockDocList"];
+                    };
+                };
+                /** @description Dữ liệu không hợp lệ */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Chưa đăng nhập */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Không có quyền */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Lỗi hệ thống */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/inventory-docs/{id}/cancel": {
         parameters: {
             query?: never;
@@ -4608,6 +4687,93 @@ export interface paths {
                 };
             };
         };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock-card": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    limit?: number;
+                    cursor?: string;
+                    productId: string;
+                    warehouseId: string;
+                    from?: string;
+                    to?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Thẻ kho */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StockCard"];
+                    };
+                };
+                /** @description Dữ liệu không hợp lệ */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Chưa đăng nhập */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Không có quyền */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Không tìm thấy kho */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Lỗi hệ thống */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5017,6 +5183,22 @@ export interface components {
                 quantity: number;
             }[];
         };
+        StockDocList: {
+            items: {
+                id: string;
+                docNo: string;
+                /** @enum {string} */
+                type: "IMPORT" | "EXPORT" | "TRANSFER";
+                /** @enum {string} */
+                status: "DRAFT" | "DONE" | "CANCELLED";
+                reason: string | null;
+                warehouseId: string;
+                toWarehouseId: string | null;
+                createdAt: number;
+                itemCount: number;
+            }[];
+            nextCursor: string | null;
+        };
         CancelledDoc: {
             id: string;
             docNo: string;
@@ -5026,6 +5208,23 @@ export interface components {
         };
         CancelDocInput: {
             reason: string;
+        };
+        StockCard: {
+            items: {
+                id: string;
+                createdAt: number;
+                quantityChange: number;
+                quantityAfter: number;
+                /** @enum {string} */
+                refType: "INVOICE" | "INVENTORY_DOC";
+                refId: string;
+                docNo: string | null;
+                /** @enum {string|null} */
+                docType: "IMPORT" | "EXPORT" | "TRANSFER" | null;
+                isReversal: boolean;
+            }[];
+            nextCursor: string | null;
+            currentQuantity: number;
         };
     };
     responses: never;

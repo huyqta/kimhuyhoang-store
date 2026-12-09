@@ -1,6 +1,14 @@
 export { DomainError, ErrorCode } from './errors'
 export { ErrorResponse, errorBody } from './schemas/error'
 export { DateRangeQuery, PageQuery, pageOf } from './schemas/pagination'
+export {
+  StockCard,
+  StockCardQuery,
+  StockDocList,
+  StockDocQuery,
+  StockDocStatus,
+  StockDocType,
+} from './schemas/stock-history'
 export { formatMoney, parseMoney } from './money'
 export { formatQuantity, parseQuantity } from './quantity'
 export { formatVnDate, formatVnDateTime, vnDayRange } from './time'

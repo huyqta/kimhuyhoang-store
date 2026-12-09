@@ -7,7 +7,8 @@ import {
   type Product,
   type ProductForAdmin,
 } from '@kimhuyhoang/shared'
-import { Pencil, Trash2 } from 'lucide-react'
+import { Pencil, ScrollText, Trash2 } from 'lucide-react'
+import Link from 'next/link'
 import { Confirm } from '../../../components/ui/confirm'
 import { FormDialog } from '../../../components/ui/form-dialog'
 import { IconButton } from '../../../components/ui/icon-button'
@@ -39,6 +40,13 @@ function RowActions({
   const { name, isActive } = product
   return (
     <div className="flex shrink-0">
+      <Link
+        href={`/products/stock-card/?${new URLSearchParams({ productId: product.id, name, unit: product.unit })}`}
+        aria-label={t.stockCard.open(name)}
+        className="inline-flex size-11 items-center justify-center rounded-md hover:bg-ink/5"
+      >
+        <ScrollText aria-hidden className="size-5" />
+      </Link>
       <FormDialog
         title={t.products.editTitle}
         trigger={<IconButton icon={Pencil} aria-label={t.products.edit(name)} />}

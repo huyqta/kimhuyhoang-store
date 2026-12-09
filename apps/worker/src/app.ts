@@ -10,6 +10,7 @@ import { registerProductRoutes } from './routes/products'
 import { registerProductImageRoutes } from './routes/products/image'
 import { registerProductImportRoutes } from './routes/products/import'
 import { registerStorePriceRoutes } from './routes/products/store-prices'
+import { registerStockCardRoutes } from './routes/stock-card'
 import { registerStoreRoutes } from './routes/stores'
 import { registerSystemRoutes } from './routes/system'
 import { registerTransferDocRoutes } from './routes/transfer-docs'
@@ -36,3 +37,4 @@ registerImportDocRoutes(app)
 registerExportDocRoutes(app)
 registerTransferDocRoutes(app)
 registerInventoryDocRoutes(app)
+registerStockCardRoutes(app)
