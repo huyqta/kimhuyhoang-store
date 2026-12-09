@@ -27,6 +27,22 @@ function Lines({ title, lines }: Readonly<{ title: string; lines: Line[] }>) {
   )
 }
 
+/** Cho xem trước nhóm sắp tạo, để tên gõ sai không thành nhóm rác. */
+function NewCategories({ names }: Readonly<{ names: string[] }>) {
+  if (names.length === 0) return null
+  const title = t.productImport.newCategories(names.length)
+  return (
+    <div className="flex flex-col gap-1 text-sm">
+      <p className="font-medium">{title}</p>
+      <ul aria-label={title} className="max-h-48 overflow-y-auto border-l-4 border-ink/20 pl-3">
+        {names.map((name) => (
+          <li key={name}>{name}</li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 const invalidLines = ({ invalid }: ImportRows): Line[] =>
   invalid.map(({ line, problems }) => ({
     line,
@@ -58,14 +74,11 @@ export function ImportResult({ file, onHold, onAbandon }: Readonly<ImportResultP
   // Chọn lại file sinh id mới, nên giữ nguyên file này cho tới khi gửi xong hoặc người dùng bỏ.
   const send = () => {
     onHold(true)
-    mutate(
-      file.valid.map(({ row }) => row),
-      {
-        onSuccess: () => {
-          onHold(false)
-        },
+    mutate(file.valid, {
+      onSuccess: () => {
+        onHold(false)
       },
-    )
+    })
   }
   const invalid = invalidLines(file)
 
@@ -75,6 +88,7 @@ export function ImportResult({ file, onHold, onAbandon }: Readonly<ImportResultP
         <ErrorAlert message={t.productImport.ignoredColumns(file.ignoredColumns.join(', '))} />
       )}
       <p className="text-sm">{t.productImport.validRows(total)}</p>
+      {!data && <NewCategories names={file.newCategories} />}
       <Lines title={t.productImport.invalidRows(invalid.length)} lines={invalid} />
       {error && (
         <>

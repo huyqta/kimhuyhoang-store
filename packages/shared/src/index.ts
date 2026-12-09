@@ -53,9 +53,11 @@ export {
   ProductImportRow,
 } from './schemas/product-import'
 export {
+  assignCategories,
   IMPORT_COLUMNS,
   type ImportCell,
   type ImportColumn,
+  type ImportEntry,
   type ImportProblem,
   type ImportRows,
   readImportRows,
