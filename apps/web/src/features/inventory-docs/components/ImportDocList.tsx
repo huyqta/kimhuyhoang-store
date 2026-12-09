@@ -1,7 +1,6 @@
 'use client'
 
 import type { ImportDocQuery } from '@kimhuyhoang/shared'
-import { formatVnDateTime } from '@kimhuyhoang/shared'
 import Link from 'next/link'
 import { useState } from 'react'
 import { Button } from '../../../components/ui/button'
@@ -10,6 +9,7 @@ import { Loading } from '../../../components/ui/loading'
 import { SelectField } from '../../../components/ui/select-field'
 import { t } from '../../../i18n/vi'
 import { useImportDocs } from '../queries'
+import { DocRow } from './DocRow'
 
 type StatusFilter = NonNullable<ImportDocQuery['status']> | 'ALL'
 
@@ -26,21 +26,15 @@ function Results({ status }: Readonly<{ status: ImportDocQuery['status'] }>) {
     <>
       <ul aria-label={t.importDocs.title} className="w-full divide-y divide-ink/10 border-y border-ink/10">
         {docs.map((doc) => (
-          <li key={doc.id}>
-            <Link
-              href={`/inventory-docs/import/?id=${doc.id}`}
-              aria-label={t.importDocs.open(doc.docNo)}
-              className="flex min-h-11 flex-wrap items-baseline gap-x-4 gap-y-1 py-3 hover:bg-ink/5"
-            >
-              <span className="font-medium">{doc.docNo}</span>
-              <span className="text-sm">{t.importDocs.statuses[doc.status]}</span>
-              <span className="text-sm text-ink/70">
-                {t.importDocs.reasons[doc.reason]} · {t.importDocs.lineCount(doc.itemCount)}
-                {doc.supplierName && ` · ${doc.supplierName}`}
-              </span>
-              <span className="text-sm text-ink/70">{formatVnDateTime(doc.createdAt)}</span>
-            </Link>
-          </li>
+          <DocRow
+            key={doc.id}
+            href={`/inventory-docs/import/?id=${doc.id}`}
+            label={t.importDocs.open(doc.docNo)}
+            docNo={doc.docNo}
+            status={t.importDocs.statuses[doc.status]}
+            summary={`${t.importDocs.reasons[doc.reason]} · ${t.importDocs.lineCount(doc.itemCount)}${doc.supplierName && ` · ${doc.supplierName}`}`}
+            createdAt={doc.createdAt}
+          />
         ))}
       </ul>
       {hasNextPage && (

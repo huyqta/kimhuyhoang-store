@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { DocLineView } from './doc-lines'
 import { Id } from './id'
 import { PageQuery, pageOf } from './pagination'
 import { Amount } from './products'
@@ -71,17 +72,7 @@ export const ImportDoc = z
     note: z.string(),
     createdBy: z.string(),
     createdAt: z.number().int(),
-    items: z.array(
-      z.object({
-        productId: z.string(),
-        /** Để hiện dòng hàng mà không phải tải lại danh mục. */
-        productCode: z.string(),
-        productName: z.string(),
-        unit: z.string(),
-        quantity: z.number().int(),
-        unitPrice: z.number().int(),
-      }),
-    ),
+    items: z.array(DocLineView.extend({ unitPrice: z.number().int() })),
   })
   .meta({ id: 'ImportDoc' })
 

@@ -13,15 +13,9 @@ import { TextField } from '../../../components/ui/text-field'
 import { t } from '../../../i18n/vi'
 import { errorMessage } from '../../../lib/api/errors'
 import { useSaveImportDoc } from '../queries'
+import { type ProductLabels, useProductLabels } from '../use-product-labels'
+import { DocLineItem, DocLines, WarehouseSelect } from './DocLineParts'
 import { type PickedProduct, ProductPicker } from './ProductPicker'
-
-interface WarehouseChoice {
-  id: string
-  name: string
-}
-
-/** Chữ hiển thị của dòng hàng; không gửi lên API nên không nằm trong giá trị form. */
-type ProductLabels = Record<string, Pick<PickedProduct, 'code' | 'name' | 'unit'>>
 
 const DEFAULT_QUANTITY = 1000
 
@@ -34,7 +28,7 @@ const labelsOf = (doc?: ImportDoc): ProductLabels =>
   )
 
 interface ImportDocFormProps {
-  warehouses: WarehouseChoice[]
+  warehouses: { id: string; name: string }[]
   /** Phiếu nháp đang sửa; không có thì là phiếu mới. */
   draft?: ImportDoc
 }
@@ -43,7 +37,7 @@ interface ImportDocFormProps {
 export function ImportDocForm({ warehouses, draft }: Readonly<ImportDocFormProps>) {
   const router = useRouter()
   const [docId] = useState(() => draft?.id ?? newUuid())
-  const [labels, setLabels] = useState(() => labelsOf(draft))
+  const { remember, labelOf } = useProductLabels(labelsOf(draft))
   const save = useSaveImportDoc(docId, draft !== undefined)
   const form = useForm<ImportDocContent>({
     resolver: zodResolver(ImportDocContent),
@@ -60,10 +54,10 @@ export function ImportDocForm({ warehouses, draft }: Readonly<ImportDocFormProps
   const { register, control, formState, setValue, handleSubmit } = form
   const lines = useFieldArray({ control, name: 'items' })
 
-  const addProduct = ({ id, ...label }: PickedProduct) => {
-    if (lines.fields.some((line) => line.productId === id)) return
-    setLabels((current) => ({ ...current, [id]: label }))
-    lines.append({ productId: id, quantity: DEFAULT_QUANTITY, unitPrice: 0 })
+  const addProduct = (product: PickedProduct) => {
+    if (lines.fields.some((line) => line.productId === product.id)) return
+    remember(product)
+    lines.append({ productId: product.id, quantity: DEFAULT_QUANTITY, unitPrice: 0 })
   }
 
   const submit = (status: 'DRAFT' | 'DONE') => {
@@ -86,13 +80,7 @@ export function ImportDocForm({ warehouses, draft }: Readonly<ImportDocFormProps
         event.preventDefault()
       }}
     >
-      <SelectField label={t.importDocs.warehouse} {...register('warehouseId')}>
-        {warehouses.map((warehouse) => (
-          <option key={warehouse.id} value={warehouse.id}>
-            {warehouse.name}
-          </option>
-        ))}
-      </SelectField>
+      <WarehouseSelect label={t.importDocs.warehouse} warehouses={warehouses} {...register('warehouseId')} />
       <SelectField label={t.importDocs.reason} {...register('reason')}>
         {IMPORT_REASONS.map((value) => (
           <option key={value} value={value}>
@@ -113,60 +101,48 @@ export function ImportDocForm({ warehouses, draft }: Readonly<ImportDocFormProps
         {...register('note')}
       />
       <ProductPicker onPick={addProduct} />
-      <section aria-label={t.importDocs.lines} className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">{t.importDocs.lines}</h2>
-        {lines.fields.length === 0 && <p className="text-ink/70">{t.importDocs.noLines}</p>}
-        <ul className="flex flex-col gap-4">
-          {lines.fields.map((line, index) => {
-            const label = labels[line.productId] ?? { code: '', name: line.productId, unit: '' }
-            const lineErrors = errors.items?.[index]
-            return (
-              <li
-                key={line.id}
-                aria-label={label.name}
-                className="flex flex-col gap-2 border-l-4 border-ink/20 pl-3"
-              >
-                <p className="font-medium">
-                  {label.name} <span className="text-sm font-normal text-ink/70">{label.code}</span>
-                </p>
-                <Controller
-                  control={control}
-                  name={`items.${String(index)}.quantity` as `items.${number}.quantity`}
-                  render={({ field }) => (
-                    <QuantityInput
-                      label={`${t.importDocs.quantity} (${label.unit})`}
-                      error={lineErrors?.quantity && t.importDocs.quantityInvalid}
-                      {...field}
-                    />
-                  )}
-                />
-                <Controller
-                  control={control}
-                  name={`items.${String(index)}.unitPrice` as `items.${number}.unitPrice`}
-                  render={({ field }) => (
-                    <MoneyInput
-                      label={t.importDocs.unitPrice}
-                      error={lineErrors?.unitPrice && t.importDocs.priceInvalid}
-                      {...field}
-                    />
-                  )}
-                />
-                <Button
-                  variant="ghost"
-                  className="self-start"
-                  aria-label={t.importDocs.removeLine(label.name)}
-                  onClick={() => {
-                    lines.remove(index)
-                  }}
-                >
-                  {t.common.delete}
-                </Button>
-              </li>
-            )
-          })}
-        </ul>
-        {(errors.items?.message ?? errors.items?.root) && <ErrorAlert message={t.importDocs.linesInvalid} />}
-      </section>
+      <DocLines
+        isEmpty={lines.fields.length === 0}
+        hasError={Boolean(errors.items?.message ?? errors.items?.root)}
+      >
+        {lines.fields.map((line, index) => {
+          const label = labelOf(line.productId)
+          const lineErrors = errors.items?.[index]
+          return (
+            <DocLineItem
+              key={line.id}
+              name={label.name}
+              code={label.code}
+              onRemove={() => {
+                lines.remove(index)
+              }}
+            >
+              <Controller
+                control={control}
+                name={`items.${String(index)}.quantity` as `items.${number}.quantity`}
+                render={({ field }) => (
+                  <QuantityInput
+                    label={`${t.importDocs.quantity} (${label.unit})`}
+                    error={lineErrors?.quantity && t.importDocs.quantityInvalid}
+                    {...field}
+                  />
+                )}
+              />
+              <Controller
+                control={control}
+                name={`items.${String(index)}.unitPrice` as `items.${number}.unitPrice`}
+                render={({ field }) => (
+                  <MoneyInput
+                    label={t.importDocs.unitPrice}
+                    error={lineErrors?.unitPrice && t.importDocs.priceInvalid}
+                    {...field}
+                  />
+                )}
+              />
+            </DocLineItem>
+          )
+        })}
+      </DocLines>
       {errors.warehouseId && <ErrorAlert message={t.importDocs.warehouseInvalid} />}
       {save.error && <ErrorAlert message={errorMessage(save.error)} />}
       <p className="text-sm text-ink/70">{t.importDocs.completeNote}</p>

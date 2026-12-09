@@ -49,20 +49,7 @@ export async function readImportDoc(
     )
     .get()
   if (!doc) return undefined
-  const items = await db
-    .select({
-      productId: inventoryDocItems.productId,
-      productCode: products.code,
-      productName: products.name,
-      unit: products.unit,
-      quantity: inventoryDocItems.quantity,
-      unitPrice: inventoryDocItems.unitPrice,
-    })
-    .from(inventoryDocItems)
-    .innerJoin(products, eq(products.id, inventoryDocItems.productId))
-    .where(eq(inventoryDocItems.docId, id))
-    // rowid = thứ tự chèn của batch, tức thứ tự dòng người dùng nhập; id không đảm bảo thứ tự.
-    .orderBy(sql`inventory_doc_items.rowid`)
+  const items = await readDocItems(db, id)
   return {
     id: doc.id,
     docNo: doc.docNo,
@@ -75,4 +62,24 @@ export async function readImportDoc(
     createdAt: doc.createdAt,
     items,
   }
+}
+
+/** Dòng hàng của một phiếu kho, theo thứ tự người dùng nhập. */
+export async function readDocItems(db: Database, docId: string) {
+  return (
+    db
+      .select({
+        productId: inventoryDocItems.productId,
+        productCode: products.code,
+        productName: products.name,
+        unit: products.unit,
+        quantity: inventoryDocItems.quantity,
+        unitPrice: inventoryDocItems.unitPrice,
+      })
+      .from(inventoryDocItems)
+      .innerJoin(products, eq(products.id, inventoryDocItems.productId))
+      .where(eq(inventoryDocItems.docId, docId))
+      // rowid = thứ tự chèn của batch, tức thứ tự dòng người dùng nhập; id không đảm bảo thứ tự.
+      .orderBy(sql`inventory_doc_items.rowid`)
+  )
 }
