@@ -240,6 +240,12 @@ export const t = {
     pickStore: 'Hãy chọn cửa hàng trước khi lập phiếu xuất.',
     lineCount: (count: number) => `${String(count)} dòng`,
   },
+  cancelDoc: {
+    title: 'Huỷ phiếu',
+    warning: 'Huỷ phiếu sẽ hoàn lại tồn kho bằng bút toán đảo và không thể khôi phục.',
+    reason: 'Lý do huỷ',
+    confirm: 'Huỷ phiếu',
+  },
   transferDocs: {
     title: 'Phiếu chuyển kho',
     add: 'Tạo phiếu chuyển kho',

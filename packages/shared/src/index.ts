@@ -110,6 +110,7 @@ export {
   ExportDocQuery,
   ExportReason,
 } from './schemas/export-docs'
+export { CANCEL_REASON_MAX_LENGTH, CancelDocInput, CancelledDoc } from './schemas/cancel-doc'
 export {
   CreateTransferDocInput,
   TRANSFER_MAX_ITEMS,

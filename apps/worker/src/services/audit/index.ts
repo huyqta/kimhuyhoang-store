@@ -6,6 +6,7 @@ interface AuditEntry {
   action: string
   entity: string
   entityId: string
+  reason?: string
   payload?: Record<string, unknown>
 }
 
@@ -13,13 +14,13 @@ interface AuditEntry {
 export function buildAuditLog(
   { db, now, newId }: ServiceDeps,
   actor: Actor,
-  { action, entity, entityId, payload }: AuditEntry,
+  { action, entity, entityId, reason, payload }: AuditEntry,
   when: SQL = sql`true`,
 ) {
   const json = payload ? JSON.stringify(payload) : null
   // `insert().select(sql)` ghi theo thứ tự cột khai báo trong schema.
   return db.insert(auditLogs).select(
-    sql`SELECT ${newId()}, ${actor.userId}, ${action}, ${entity}, ${entityId}, NULL, ${json}, ${now()}
+    sql`SELECT ${newId()}, ${actor.userId}, ${action}, ${entity}, ${entityId}, ${reason ?? null}, ${json}, ${now()}
       WHERE ${when}`,
   )
 }
