@@ -1,5 +1,7 @@
 import { exports } from 'cloudflare:workers'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { createStore } from './factories/catalog'
+import { createTestDocsTable, saveTestDoc } from './factories/documents'
 import { invoiceExists, movementsOf, seedStock, stockOf } from './factories/spike-stock'
 
 const sell = (id: string, productId: string) =>
@@ -8,6 +10,8 @@ const sell = (id: string, productId: string) =>
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ id, lines: [{ productId, quantityMilli: 1000 }] }),
   })
+
+beforeAll(createTestDocsTable)
 
 describe('đồng thời', () => {
   it('R4: hai request cùng mua món còn 1 cái thì chỉ một request thành công', async () => {
@@ -25,5 +29,15 @@ describe('đồng thời', () => {
     expect(await movementsOf(last)).toEqual([
       { invoice_id: winner, quantity_change: -1000, quantity_after: 0 },
     ])
+  })
+
+  it('R8: nhiều chứng từ lưu đồng thời nhận số liên tiếp, không trùng', async () => {
+    const storeId = await createStore({ code: 'CH09' })
+
+    const numbers = await Promise.all(Array.from({ length: 20 }, () => saveTestDoc(storeId, 'HD')))
+
+    expect(numbers.sort()).toEqual(
+      Array.from({ length: 20 }, (_, i) => `HD-CH09-${String(i + 1).padStart(6, '0')}`),
+    )
   })
 })

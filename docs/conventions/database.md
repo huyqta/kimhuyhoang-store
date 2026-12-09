@@ -18,12 +18,13 @@
 
 ```ts
 // services/sales/create-invoice.ts (minh hoạ cấu trúc)
+const { increment, docNo } = buildDocNumber(db, storeId, 'HD') // services/doc-numbers
 const statements = [
-  db.insert(invoices).values(invoiceRow),
+  increment,                                       // R8: phải đứng TRƯỚC câu insert dùng docNo
+  db.insert(invoices).values({ ...invoiceRow, invoiceNo: docNo }),
   db.insert(invoiceItems).values(itemRows),
   ...stockService.buildMovements(db, movements),   // upsert stock + insert stock_movements
   ...debtService.buildDebit(db, debitInput),       // ledger + debt_balance
-  ...docNumberService.buildNext(db, storeId, 'HD'),
 ]
 await runBatch(db, statements) // map lỗi: INSUFFICIENT_STOCK, UNIQUE(id) → R13
 ```
