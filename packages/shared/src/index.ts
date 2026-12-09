@@ -101,6 +101,18 @@ export {
   ImportReason,
   UpdateImportDocInput,
 } from './schemas/import-docs'
+export {
+  OPENING_STOCK_COLUMNS,
+  OPENING_STOCK_MAX_ROWS,
+  type OpeningStockBatch,
+  type OpeningStockColumn,
+  type OpeningStockLookups,
+  type OpeningStockProblem,
+  type OpeningStockRows,
+  readOpeningStock,
+  readOpeningStockSheet,
+  unknownOpeningStockHeadings,
+} from './opening-stock-import'
 export { DbCheck, Health, SpikeSale, SpikeSaleInput } from './schemas/system'
 export { normalizeVietnamese } from './text'
 export { newUuid } from './uuid'

@@ -63,6 +63,9 @@ export function ImportDocList() {
       >
         {t.importDocs.add}
       </Link>
+      <Link href="/inventory-docs/opening-stock/" className="inline-flex min-h-11 items-center underline">
+        {t.importDocs.openingStock}
+      </Link>
       <SelectField
         label={t.importDocs.statusFilter}
         value={filter}

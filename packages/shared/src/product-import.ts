@@ -4,7 +4,17 @@ import { parseMoney } from './money'
 import { parseQuantity } from './quantity'
 import { CategoryInput } from './schemas/categories'
 import { ProductImportRow } from './schemas/product-import'
+import {
+  type ImportCell,
+  readColumns,
+  type SheetRow,
+  toText,
+  unknownColumnHeadings,
+  amountText,
+} from './sheet-table'
 import { newUuid } from './uuid'
+
+export type { ImportCell }
 
 export const IMPORT_COLUMNS = [
   'code',
@@ -22,13 +32,7 @@ export type ImportColumn = (typeof IMPORT_COLUMNS)[number]
 
 export const REQUIRED_IMPORT_COLUMNS: readonly ImportColumn[] = ['name', 'unit']
 
-export type ImportCell = string | number | boolean | undefined
-
-export interface ImportSheetRow {
-  /** Số dòng trong file, tính cả dòng tiêu đề. */
-  line: number
-  cells: Partial<Record<ImportColumn, ImportCell>>
-}
+export type ImportSheetRow = SheetRow<ImportColumn>
 
 export interface ImportProblem {
   column: ImportColumn
@@ -49,15 +53,9 @@ export interface ImportRows {
   newCategories: string[]
 }
 
-const toText = (cell: ImportCell) => String(cell ?? '').trim()
-
-const toHeading = (cell: ImportCell) => toText(cell).replace(/\*$/, '').trim().normalize('NFC').toLowerCase()
-
 /** Tiêu đề không khớp cột nào: dữ liệu dưới đó bị bỏ qua nên phải báo cho người dùng. */
-export function unknownHeadings(table: ImportCell[][], labels: Record<ImportColumn, string>): string[] {
-  const known = new Set(IMPORT_COLUMNS.map((column) => toHeading(labels[column])))
-  return (table[0] ?? []).filter((cell) => toHeading(cell) !== '' && !known.has(toHeading(cell))).map(toText)
-}
+export const unknownHeadings = (table: ImportCell[][], labels: Record<ImportColumn, string>): string[] =>
+  unknownColumnHeadings(table, labels, IMPORT_COLUMNS)
 
 /**
  * R4: mã tự sinh đếm từ mã lớn nhất đã lưu, nên mọi mã gõ tay phải được ghi trước lô đầu tiên
@@ -69,26 +67,14 @@ export const typedCodesFirst = <T extends { code: string }>(rows: T[]): T[] => [
 ]
 
 /** Ghép cột theo tiêu đề ở dòng đầu; `null` khi thiếu cột bắt buộc, tức không phải file mẫu. */
-export function toImportSheet(
+export const toImportSheet = (
   table: ImportCell[][],
   labels: Record<ImportColumn, string>,
-): ImportSheetRow[] | null {
-  const [headings = [], ...body] = table
-  const found = headings.map(toHeading)
-  const columns = IMPORT_COLUMNS.map((column) => ({ column, at: found.indexOf(toHeading(labels[column])) }))
-  const present = columns.filter(({ at }) => at >= 0)
-  if (!REQUIRED_IMPORT_COLUMNS.every((name) => present.some(({ column }) => column === name))) return null
+): ImportSheetRow[] | null => readColumns(table, labels, IMPORT_COLUMNS, REQUIRED_IMPORT_COLUMNS)
 
-  return body.flatMap((cells, index) => {
-    if (present.every(({ at }) => toText(cells[at]) === '')) return []
-    const entries = present.map(({ column, at }) => [column, cells[at]] as const)
-    return [{ line: index + 2, cells: Object.fromEntries(entries) }]
-  })
-}
-
-/** R9: ô số đổi sang chữ rồi đọc như người gõ, không làm phép tính nào trên số thực. */
+/** Ô trống là 0: các cột tiền và số lượng của file hàng đều không bắt buộc. */
 function toAmount(cell: ImportCell, parse: (text: string) => number | null): number | null {
-  const text = typeof cell === 'number' ? String(cell).replace('.', ',') : toText(cell)
+  const text = amountText(cell)
   return text === '' ? 0 : parse(text)
 }
 
