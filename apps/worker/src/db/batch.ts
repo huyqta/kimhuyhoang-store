@@ -1,5 +1,7 @@
 import { DomainError, ErrorCode } from '@kimhuyhoang/shared'
+import { getTableName } from 'drizzle-orm'
 import type { BatchItem, BatchResponse } from 'drizzle-orm/batch'
+import type { SQLiteTable } from 'drizzle-orm/sqlite-core'
 import type { Database } from './client'
 
 export type Statements = [BatchItem<'sqlite'>, ...BatchItem<'sqlite'>[]]
@@ -31,5 +33,37 @@ export async function runBatch<T extends Statements>(
     const constraint = Object.entries(constraints).find(([marker]) => text.includes(marker))
     if (constraint) throw constraint[1]()
     throw error
+  }
+}
+
+export type BatchOnceResult<T extends Statements, E> =
+  { replayed: false; results: BatchResponse<T> } | { replayed: true; existing: E }
+
+/**
+ * R13: chạy batch của một chứng từ do trình duyệt sinh ID. Gửi lại cùng ID thì câu insert chứng từ
+ * trùng khoá chính, cả batch được hoàn tác (không đổi tồn, công nợ, số chứng từ) và `load` đọc
+ * chứng từ đã lưu để trả lại. `load` phải lọc theo cửa hàng của người gọi (R12); không thấy gì
+ * (ID thuộc chứng từ khác) thì ném lại lỗi gốc, không lộ chứng từ đó.
+ */
+export async function runBatchOnce<T extends Statements, E>(
+  db: Database,
+  statements: T,
+  options: {
+    /** Bảng chứng từ có khoá chính `id`. */
+    idTable: SQLiteTable
+    load: () => Promise<E | undefined>
+    constraints?: ConstraintErrors
+  },
+): Promise<BatchOnceResult<T, E>> {
+  try {
+    return { replayed: false, results: await runBatch(db, statements, options.constraints) }
+  } catch (error) {
+    // Dựa vào định dạng thông báo của SQLite/D1: nâng D1 mà test R13 vỡ thì xem lại dòng này.
+    if (!errorText(error).includes(`UNIQUE constraint failed: ${getTableName(options.idTable)}.id`)) {
+      throw error
+    }
+    const existing = await options.load()
+    if (existing === undefined) throw error
+    return { replayed: true, existing }
   }
 }
