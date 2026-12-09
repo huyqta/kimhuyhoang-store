@@ -120,7 +120,12 @@ export function EditProductForm({
   })
 
   return (
-    <FormShell form={form} save={useUpdateProduct(product.id)} onDone={onDone}>
+    <FormShell
+      form={form}
+      save={useUpdateProduct(product.id)}
+      submitLabel={t.products.saveInfo}
+      onDone={onDone}
+    >
       <ProfileFields categories={categories} />
       <p className="text-sm text-ink/70">{t.products.costPriceFixed(formatMoney(product.costPrice))}</p>
     </FormShell>

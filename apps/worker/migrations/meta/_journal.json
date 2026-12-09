@@ -78,6 +78,13 @@
       "when": 1796753925704,
       "tag": "0010_add_product_note_and_name_index",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1796781057857,
+      "tag": "0011_add_store_prices_product_index",
+      "breakpoints": true
     }
   ]
 }

@@ -7,7 +7,8 @@ export const PRODUCT_NAME_MAX_LENGTH = 200
 
 // Chặn số vô lý để phép nhân tiền × số lượng về sau còn nằm trong số nguyên chính xác.
 const MAX_AMOUNT = 1_000_000_000
-const Amount = z.number().int().min(0).max(MAX_AMOUNT)
+/** R9: VNĐ, hoặc số lượng × 1000. */
+export const Amount = z.number().int().min(0).max(MAX_AMOUNT)
 
 const ProductCode = z
   .string()
@@ -65,7 +66,10 @@ export const ProductForUser = z
     name: z.string(),
     categoryId: z.string().nullable(),
     unit: z.string(),
+    /** Giá bán chung. */
     salePrice: z.number().int(),
+    /** Giá bán ở cửa hàng đang làm việc; bằng giá chung khi không đặt riêng hoặc chưa chọn cửa hàng. */
+    storeSalePrice: z.number().int(),
     minStock: z.number().int(),
     note: z.string(),
     isActive: z.boolean(),

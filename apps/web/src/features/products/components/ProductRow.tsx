@@ -11,12 +11,14 @@ import { Pencil, Trash2 } from 'lucide-react'
 import { Confirm } from '../../../components/ui/confirm'
 import { FormDialog } from '../../../components/ui/form-dialog'
 import { IconButton } from '../../../components/ui/icon-button'
+import { Tabs } from '../../../components/ui/tabs'
 import { ToggleActiveButton } from '../../../components/ui/toggle-active-button'
 import { t } from '../../../i18n/vi'
 import { useDeleteProduct, useToggleProductActive } from '../queries'
 import { EditProductForm } from './ProductForms'
 import { ProductImage } from './ProductImage'
 import { ProductImageField } from './ProductImageField'
+import { StorePricesForm } from './StorePricesForm'
 
 function DeleteConfirm({ product, onDone }: Readonly<{ product: Product; onDone: () => void }>) {
   const remove = useDeleteProduct(product.id)
@@ -42,10 +44,24 @@ function RowActions({
         trigger={<IconButton icon={Pencil} aria-label={t.products.edit(name)} />}
       >
         {(close) => (
-          <>
-            <ProductImageField product={product} />
-            <EditProductForm product={product} categories={categories} onDone={close} />
-          </>
+          <Tabs
+            label={t.products.editTabs}
+            tabs={[
+              {
+                title: t.products.infoTab,
+                content: (
+                  <>
+                    <ProductImageField product={product} />
+                    <EditProductForm product={product} categories={categories} onDone={close} />
+                  </>
+                ),
+              },
+              {
+                title: t.products.storePricesTab,
+                content: <StorePricesForm product={product} onDone={close} />,
+              },
+            ]}
+          />
         )}
       </FormDialog>
       <ToggleActiveButton
@@ -78,7 +94,10 @@ export function ProductRow({
     product.minStock > 0 && t.products.minStockOf(formatQuantity(product.minStock), product.unit),
   ].filter(Boolean)
   const prices = [
-    t.products.salePriceOf(formatMoney(product.salePrice), product.unit),
+    t.products.salePriceOf(formatMoney(product.storeSalePrice), product.unit),
+    forAdmin &&
+      product.storeSalePrice !== product.salePrice &&
+      t.products.basePriceOf(formatMoney(product.salePrice)),
     forAdmin && t.products.costPriceOf(formatMoney(forAdmin.costPrice)),
   ].filter(Boolean)
 

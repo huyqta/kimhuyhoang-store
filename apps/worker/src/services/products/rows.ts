@@ -1,5 +1,6 @@
 import { DomainError, ErrorCode } from '@kimhuyhoang/shared'
 import { sql } from 'drizzle-orm'
+import { effectiveSalePrice } from '../../db/queries/effective-price'
 import { products } from '../../db/schema/catalog'
 import type { Actor } from '../deps'
 
@@ -18,9 +19,15 @@ const userColumns = {
   isActive: products.isActive,
 }
 
-export const adminColumns = { ...userColumns, costPrice: products.costPrice }
+// R12: giá riêng chỉ của cửa hàng đang làm việc, lấy từ phiên.
+const forStore = ({ currentStoreId }: Actor) => ({
+  ...userColumns,
+  storeSalePrice: effectiveSalePrice(currentStoreId),
+})
 
-export const columnsFor = ({ role }: Actor) => (role === 'ADMIN' ? adminColumns : userColumns)
+export const adminColumns = (actor: Actor) => ({ ...forStore(actor), costPrice: products.costPrice })
+
+export const columnsFor = (actor: Actor) => (actor.role === 'ADMIN' ? adminColumns(actor) : forStore(actor))
 
 export const productNotFound = () => new DomainError(ErrorCode.NotFound, 'Không tìm thấy hàng hoá')
 

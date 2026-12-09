@@ -29,7 +29,7 @@ async function swapImage(deps: ServiceDeps, actor: Actor, id: string, imageKey: 
       .update(products)
       .set({ imageKey, updatedAt: deps.now() })
       .where(eq(products.id, id))
-      .returning(adminColumns),
+      .returning(adminColumns(actor)),
     buildAuditLog(deps, actor, { action, entity: 'product', entityId: id }, productExists(id)),
   ])
   if (!product) throw productNotFound()

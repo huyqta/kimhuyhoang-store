@@ -44,7 +44,15 @@ describe('schema hàng hoá', () => {
   })
 
   it('R12: response giữ giá vốn của Admin, bản nhân viên không có', () => {
-    const forUser = { ...input, id: '1', code: 'SP1', isActive: true, imageKey: '', costPrice: undefined }
+    const forUser = {
+      ...input,
+      id: '1',
+      code: 'SP1',
+      isActive: true,
+      imageKey: '',
+      storeSalePrice: 0,
+      costPrice: undefined,
+    }
     expect(Product.parse(forUser)).not.toHaveProperty('costPrice', expect.any(Number))
     expect(Product.parse({ ...forUser, costPrice: 5 })).toHaveProperty('costPrice', 5)
   })

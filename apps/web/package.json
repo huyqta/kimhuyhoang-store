@@ -12,6 +12,7 @@
     "@hookform/resolvers": "catalog:",
     "@kimhuyhoang/shared": "workspace:*",
     "@radix-ui/react-dialog": "catalog:",
+    "@radix-ui/react-tabs": "catalog:",
     "@tanstack/react-query": "catalog:",
     "lucide-react": "catalog:",
     "next": "catalog:",

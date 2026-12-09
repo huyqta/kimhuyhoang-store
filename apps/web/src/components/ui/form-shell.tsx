@@ -15,6 +15,8 @@ interface FormShellProps<Values extends FieldValues> {
     error: Error | null
   }
   onDone: () => void
+  /** Chữ trên nút gửi, khi cần nói rõ nút lưu phần nào. */
+  submitLabel?: string
   children: ReactNode
 }
 
@@ -23,6 +25,7 @@ export function FormShell<Values extends FieldValues>({
   form,
   save,
   onDone,
+  submitLabel = t.common.save,
   children,
 }: Readonly<FormShellProps<Values>>) {
   return (
@@ -39,7 +42,7 @@ export function FormShell<Values extends FieldValues>({
         {children}
         {save.error && <ErrorAlert message={errorMessage(save.error)} />}
         <Button type="submit" disabled={save.isPending}>
-          {save.isPending ? t.common.saving : t.common.save}
+          {save.isPending ? t.common.saving : submitLabel}
         </Button>
       </form>
     </FormProvider>

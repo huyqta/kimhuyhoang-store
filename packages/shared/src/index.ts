@@ -44,6 +44,7 @@ export {
   ProductQuery,
   UpdateProductInput,
 } from './schemas/products'
+export { StorePrices, UpdateStorePricesInput } from './schemas/store-prices'
 export {
   ImageFile,
   PRODUCT_IMAGE_MAX_BYTES,
