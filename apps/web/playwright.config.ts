@@ -7,7 +7,16 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   reporter: [['list'], ['html', { open: 'never' }]],
   use: { baseURL: `http://localhost:${String(PORT)}`, trace: 'retain-on-failure' },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    { name: 'chromium', testIgnore: 'product-import.spec.ts', use: { ...devices['Desktop Chrome'] } },
+    // Tạo hàng và nhóm hàng loạt, trong khi spec khác đòi danh sách trống: chạy sau cùng.
+    {
+      name: 'import',
+      testMatch: 'product-import.spec.ts',
+      dependencies: ['chromium'],
+      use: { ...devices['Desktop Chrome'] },
+    },
+  ],
   // Chạy đúng như production: một Worker phục vụ cả file tĩnh lẫn API, trên D1 local đã seed riêng.
   // --local-upstream: không có nó, Worker thấy URL và Origin là tên miền trong `routes`.
   webServer: {

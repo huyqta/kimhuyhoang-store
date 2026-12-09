@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { flattenCategoryTree } from './category-tree'
 import {
+  assignCategories,
   IMPORT_COLUMNS,
   type ImportColumn,
   readImportRows,
@@ -8,6 +9,7 @@ import {
   typedCodesFirst,
   unknownHeadings,
 } from './product-import'
+import type { CategoryInput } from './schemas/categories'
 import { ProductImportInput } from './schemas/product-import'
 import { newUuid } from './uuid'
 
@@ -113,12 +115,33 @@ describe('readImportRows', () => {
     ])
   })
 
-  it('nhóm hàng ghi theo đường dẫn, không phân biệt hoa thường', () => {
-    const { valid } = read({ category: 'ĐỒ UỐNG>cà phê ' }, { category: 'Đồ uống' })
+  it('nhóm hàng ghi theo đường dẫn, không phân biệt hoa thường và khoảng trắng thừa', () => {
+    const { valid, newCategories } = read({ category: 'ĐỒ  UỐNG>cà phê ' }, { category: 'Đồ uống' })
 
     expect(valid.map(({ row }) => row.categoryId)).toEqual(['coffee', 'drink'])
-    // Nhóm con phải ghi đủ đường dẫn.
-    expect(problemsOf({ category: 'Cà phê' })).toEqual([{ column: 'category', kind: 'unknownCategory' }])
+    expect(valid.every(({ newCategory }) => newCategory === undefined)).toBe(true)
+    expect(newCategories).toEqual([])
+  })
+
+  it('nhóm chưa có thì ghi nhận để tạo, mỗi nhóm một lần, cha trước con', () => {
+    const { valid, invalid, newCategories } = read(
+      { category: 'Đồ uống > Trà > Trà xanh' },
+      { category: 'đồ uống>TRÀ' },
+      // Chỉ ghi tên nhóm con là một nhóm gốc khác.
+      { category: 'Cà phê' },
+    )
+
+    expect(invalid).toEqual([])
+    expect(valid[0]?.newCategory).toEqual(['Đồ uống', 'Trà', 'Trà xanh'])
+    expect(newCategories).toEqual(['Đồ uống > Trà', 'Đồ uống > Trà > Trà xanh', 'Cà phê'])
+  })
+
+  it('đường dẫn có tên trống hoặc quá dài là ô sai; dòng lỗi không làm tạo nhóm', () => {
+    for (const category of ['Đồ uống >', '> Trà', 'a'.repeat(101)]) {
+      expect(problemsOf({ category })).toEqual([{ column: 'category', kind: 'invalid' }])
+    }
+    expect(read({ category: 'Nhóm mới', unit: '' }).newCategories).toEqual([])
+    expect(read({ code: 'A' }, { code: 'A', category: 'Nhóm mới' }).newCategories).toEqual([])
   })
 
   it('mã hoặc mã vạch lặp trong file: giữ dòng đầu, báo dòng sau', () => {
@@ -135,6 +158,60 @@ describe('readImportRows', () => {
       { line: 3, problems: [{ column: 'code', kind: 'duplicate' }] },
       { line: 4, problems: [{ column: 'barcode', kind: 'duplicate' }] },
     ])
+  })
+})
+
+describe('assignCategories', () => {
+  const setup = () => {
+    const created: CategoryInput[] = []
+    const create = (input: CategoryInput) => {
+      created.push(input)
+      return Promise.resolve({ id: `new-${String(created.length)}` })
+    }
+    return { created, create }
+  }
+
+  it('tạo các cấp còn thiếu đúng một lần rồi gắn nhóm cho từng dòng, giữ nguyên id dòng', async () => {
+    const { valid } = read(
+      { category: 'Đồ uống > Trà > Trà xanh' },
+      { category: 'đồ uống > trà' },
+      { category: 'Đồ uống > Cà phê' },
+      {},
+      { category: 'Bánh' },
+    )
+    const { created, create } = setup()
+
+    const rows = await assignCategories(valid, categories, create)
+
+    expect(created).toEqual([
+      { name: 'Trà', parentId: 'drink' },
+      { name: 'Trà xanh', parentId: 'new-1' },
+      { name: 'Bánh', parentId: null },
+    ])
+    expect(rows.map((row) => row.categoryId)).toEqual(['new-2', 'new-1', 'coffee', null, 'new-3'])
+    expect(rows.map((row) => row.id)).toEqual(valid.map(({ row }) => row.id))
+  })
+
+  it('tạo nhóm lỗi giữa chừng thì dừng, không trả dòng nào', async () => {
+    const { valid } = read({ category: 'Bánh > Bánh quy' })
+    const { created, create } = setup()
+    const failSecond = (input: CategoryInput) =>
+      created.length === 0 ? create(input) : Promise.reject(new Error('mất mạng'))
+
+    await expect(assignCategories(valid, categories, failSecond)).rejects.toThrow('mất mạng')
+
+    expect(created).toEqual([{ name: 'Bánh', parentId: null }])
+  })
+
+  it('R13: gửi lại sau khi nhóm đã được tạo thì dùng nhóm đó, không tạo thêm', async () => {
+    const { valid } = read({ category: 'Đồ uống > Trà' })
+    const reloaded = flattenCategoryTree([...categories, { id: 'tea', name: 'Trà', parentId: 'drink' }])
+    const { created, create } = setup()
+
+    const rows = await assignCategories(valid, reloaded, create)
+
+    expect(created).toEqual([])
+    expect(rows[0]?.categoryId).toBe('tea')
   })
 })
 

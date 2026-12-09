@@ -116,7 +116,7 @@ export const t = {
   productImport: {
     open: 'Nhập Excel',
     title: 'Nhập hàng từ Excel',
-    hint: 'Điền hàng vào file mẫu rồi chọn file. Cột có dấu * là bắt buộc; để trống mã hàng thì hệ thống tự đặt. Nhóm con ghi theo đường dẫn, ví dụ “Đồ uống > Cà phê”. Mã vạch bắt đầu bằng số 0 cần định dạng ô kiểu Văn bản.',
+    hint: 'Điền hàng vào file mẫu rồi chọn file. Cột có dấu * là bắt buộc; để trống mã hàng thì hệ thống tự đặt. Nhóm con ghi theo đường dẫn, ví dụ “Đồ uống > Cà phê”; nhóm chưa có sẽ được tạo (dấu > luôn là dấu phân cấp). Mã vạch bắt đầu bằng số 0 cần định dạng ô kiểu Văn bản.',
     onlyNew: 'Chỉ thêm hàng mới; dòng trùng mã hàng hoặc mã vạch đã có sẽ bị bỏ qua.',
     template: 'Tải file mẫu',
     templateFile: 'mau-nhap-hang.xlsx',
@@ -130,6 +130,7 @@ export const t = {
     tooManyRows: (max: number) => `Mỗi lần nhập tối đa ${String(max)} dòng. Hãy tách file.`,
     validRows: (count: number) => `${String(count)} dòng hợp lệ.`,
     invalidRows: (count: number) => `${String(count)} dòng lỗi, sẽ không nhập:`,
+    newCategories: (count: number) => `Sẽ tạo ${String(count)} nhóm hàng mới:`,
     submit: (count: number) => `Nhập ${String(count)} hàng`,
     progress: (sent: number, total: number) => `Đang nhập… ${String(sent)}/${String(total)}`,
     interrupted: (sent: number) =>
@@ -156,7 +157,6 @@ export const t = {
     },
     problems: {
       invalid: (column: string) => `${column} không hợp lệ`,
-      unknownCategory: (column: string) => `${column} chưa có`,
       duplicate: (column: string) => `${column} trùng dòng trên`,
     },
     rejected: {

@@ -6,23 +6,22 @@ import { fetchAllPages } from '../../lib/api/pages'
 
 const categoriesKey = ['categories'] as const
 
+/** Cây cần đủ mọi nhóm. */
+export const fetchCategories = () =>
+  fetchAllPages(async (cursor) =>
+    unwrap(
+      await api.GET('/api/v1/categories', {
+        params: { query: { limit: 200, ...(cursor && { cursor }) } },
+      }),
+    ),
+  )
+
 export function useCategories() {
-  return useQuery({
-    queryKey: categoriesKey,
-    // Cây cần đủ mọi nhóm.
-    queryFn: () =>
-      fetchAllPages(async (cursor) =>
-        unwrap(
-          await api.GET('/api/v1/categories', {
-            params: { query: { limit: 200, ...(cursor && { cursor }) } },
-          }),
-        ),
-      ),
-  })
+  return useQuery({ queryKey: categoriesKey, queryFn: fetchCategories })
 }
 
 /** Cả khi lỗi cũng tải lại: lỗi thường do danh sách đang xem đã cũ. */
-function useRefreshCategories() {
+export function useRefreshCategories() {
   const client = useQueryClient()
   return () => client.invalidateQueries({ queryKey: categoriesKey })
 }

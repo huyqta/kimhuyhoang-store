@@ -13,7 +13,7 @@
 - Hàng sắp hết khi tồn thấp hơn tồn tối thiểu: User tính tổng tồn các kho của cửa hàng đang làm việc, Admin tính mọi kho.
 - Nhập danh mục hàng loạt từ file Excel theo mẫu.
   - Chỉ Admin. Chỉ thêm hàng mới: dòng trùng mã hàng hoặc mã vạch đã có bị bỏ qua, không cập nhật hàng cũ. Để trống mã thì tự sinh.
-  - Cột bắt buộc: tên, đơn vị tính. Nhóm hàng ghi theo đường dẫn `Cha > Con` và phải có sẵn (không tự tạo).
+  - Cột bắt buộc: tên, đơn vị tính. Nhóm hàng ghi theo đường dẫn `Cha > Con`; cấp nào chưa có thì tự tạo khi nhập (so tên không phân biệt hoa thường, có phân biệt dấu), màn xem trước liệt kê các nhóm sẽ tạo. Dấu `>` trong cột này luôn là dấu phân cấp. Nhóm được tạo trước khi ghi hàng và được giữ lại kể cả khi hàng của nó không nhập được; thừa thì Admin xoá tay.
   - Lỗi báo theo số dòng trước khi ghi; các dòng hợp lệ vẫn nhập được. Tối đa 5.000 dòng mỗi file.
   - Gửi theo lô 200 dòng, mỗi lô một batch. Mất mạng giữa chừng thì các lô đã ghi được giữ, gửi lại không tạo hàng trùng.
 
