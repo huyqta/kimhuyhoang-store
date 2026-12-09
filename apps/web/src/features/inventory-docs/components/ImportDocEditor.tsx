@@ -6,6 +6,7 @@ import { Loading } from '../../../components/ui/loading'
 import { t } from '../../../i18n/vi'
 import { useImportDoc } from '../queries'
 import { useDocEditorData } from '../use-usable-warehouses'
+import { CancelDocButton } from './CancelDocButton'
 import { DocEditorFrame } from './DocEditorFrame'
 import { ImportDocForm } from './ImportDocForm'
 
@@ -27,6 +28,7 @@ function ReadOnlyDoc({ doc }: Readonly<{ doc: ImportDoc }>) {
           </li>
         ))}
       </ul>
+      <CancelDocButton id={doc.id} status={doc.status} />
     </div>
   )
 }

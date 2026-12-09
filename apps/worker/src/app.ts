@@ -5,6 +5,7 @@ import { registerCategoryRoutes } from './routes/categories'
 import { registerDocsRoutes } from './routes/docs'
 import { registerExportDocRoutes } from './routes/export-docs'
 import { registerImportDocRoutes } from './routes/import-docs'
+import { registerInventoryDocRoutes } from './routes/inventory-docs'
 import { registerProductRoutes } from './routes/products'
 import { registerProductImageRoutes } from './routes/products/image'
 import { registerProductImportRoutes } from './routes/products/import'
@@ -34,3 +35,4 @@ registerWarehouseRoutes(app)
 registerImportDocRoutes(app)
 registerExportDocRoutes(app)
 registerTransferDocRoutes(app)
+registerInventoryDocRoutes(app)
