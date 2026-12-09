@@ -1,0 +1,1 @@
+CREATE INDEX `store_prices_by_product` ON `store_prices` (`product_id`,`store_id`);

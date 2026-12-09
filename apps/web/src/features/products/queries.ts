@@ -1,5 +1,16 @@
-import type { CreateProductInput, ProductProfile, ProductQuery } from '@kimhuyhoang/shared'
-import { keepPreviousData, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import type {
+  CreateProductInput,
+  ProductProfile,
+  ProductQuery,
+  UpdateStorePricesInput,
+} from '@kimhuyhoang/shared'
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import { api } from '../../lib/api/client'
 import { unwrap } from '../../lib/api/errors'
 import { resizeImage } from '../../lib/resize-image'
@@ -62,6 +73,22 @@ export function useDeleteProduct(id: string) {
     mutationFn: async () => {
       unwrap(await api.DELETE('/api/v1/products/{id}', { params: { path: { id } } }))
     },
+    onSettled: useRefreshProducts(),
+  })
+}
+
+export function useStorePrices(id: string) {
+  return useQuery({
+    queryKey: [...productsKey, id, 'store-prices'],
+    queryFn: async () =>
+      unwrap(await api.GET('/api/v1/products/{id}/store-prices', { params: { path: { id } } })),
+  })
+}
+
+export function useSetStorePrices(id: string) {
+  return useMutation({
+    mutationFn: async (body: UpdateStorePricesInput) =>
+      unwrap(await api.PATCH('/api/v1/products/{id}/store-prices', { params: { path: { id } }, body })),
     onSettled: useRefreshProducts(),
   })
 }

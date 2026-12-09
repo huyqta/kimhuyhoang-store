@@ -5,6 +5,7 @@ import { registerCategoryRoutes } from './routes/categories'
 import { registerDocsRoutes } from './routes/docs'
 import { registerProductRoutes } from './routes/products'
 import { registerProductImageRoutes } from './routes/products/image'
+import { registerStorePriceRoutes } from './routes/products/store-prices'
 import { registerStoreRoutes } from './routes/stores'
 import { registerSystemRoutes } from './routes/system'
 import { registerUserRoutes } from './routes/users'
@@ -22,5 +23,6 @@ registerUserRoutes(app)
 registerCategoryRoutes(app)
 registerProductRoutes(app)
 registerProductImageRoutes(app)
+registerStorePriceRoutes(app)
 registerStoreRoutes(app)
 registerWarehouseRoutes(app)

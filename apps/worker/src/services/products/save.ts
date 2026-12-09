@@ -54,7 +54,7 @@ export async function createProduct(
           createdAt: now,
           updatedAt: now,
         })
-        .returning(adminColumns),
+        .returning(adminColumns(actor)),
       buildAuditLog(deps, actor, entry),
     ],
     SAVE_ERRORS,
@@ -85,7 +85,7 @@ export async function updateProduct(
           updatedAt: deps.now(),
         })
         .where(eq(products.id, id))
-        .returning(adminColumns),
+        .returning(adminColumns(actor)),
     ],
     SAVE_ERRORS,
   )

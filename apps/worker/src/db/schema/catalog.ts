@@ -83,6 +83,8 @@ export const storePrices = sqliteTable(
   },
   (table) => [
     primaryKey({ columns: [table.storeId, table.productId] }),
+    // Đọc giá của một hàng, và xoá chúng khi xoá hàng; khoá chính bắt đầu bằng cửa hàng.
+    index('store_prices_by_product').on(table.productId, table.storeId),
     isNonNegativeInteger('store_prices_sale_price_valid', table.salePrice),
   ],
 )

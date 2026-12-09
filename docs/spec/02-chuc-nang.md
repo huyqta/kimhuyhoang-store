@@ -23,7 +23,7 @@
 - Gán User vào một hoặc nhiều cửa hàng; User chỉ thấy dữ liệu của cửa hàng được gán, Admin thấy tất cả.
 - Tài khoản: Admin tạo, sửa (họ tên, vai trò, cửa hàng), khoá, mở khoá, đặt lại mật khẩu; không xoá. Tên đăng nhập 3–32 ký tự `a-z 0-9 . _ -`, không đổi sau khi tạo. Admin không tự khoá, tự đổi vai trò, tự đặt lại mật khẩu của mình nên hệ thống luôn còn một Admin.
 - Mật khẩu mới tối thiểu 8 ký tự. Ai đã vào được ứng dụng đều tự đổi được mật khẩu của mình (cần mật khẩu hiện tại; sai quá 5 lần trong 15 phút thì chặn tạm). Đổi hoặc đặt lại mật khẩu thì mọi phiên của tài khoản bị đăng xuất.
-- Giá bán riêng theo cửa hàng (tuỳ chọn); không đặt thì dùng giá bán chung.
+- Giá bán riêng theo cửa hàng (tuỳ chọn); không đặt thì dùng giá bán chung. Chỉ Admin đặt và bỏ giá riêng; giá riêng 0đ là một giá hợp lệ, bỏ giá riêng thì quay về giá chung. Danh sách hàng hiện giá của cửa hàng đang làm việc (Admin thấy thêm giá chung khi hai giá khác nhau).
 
 ## F3. Nhập kho
 

@@ -36,6 +36,28 @@ const pickImage = (page: Page, name: string, buffer: Buffer) =>
 const expectLoaded = (page: Page, name: string) =>
   expect.poll(() => image(page, name).evaluate((node) => (node as HTMLImageElement).naturalWidth)).toBe(800)
 
+/** Đổi giá một cửa hàng qua API, như một máy khác làm trong lúc form đang mở. */
+async function changeElsewhere(page: Page, storeName: string, salePrice: number) {
+  const read = async (path: string) =>
+    (await (await page.request.get(`/api/v1${path}`)).json()) as { items: { id: string; name: string }[] }
+  const [product] = (await read(`/products?q=${encodeURIComponent(NAME)}`)).items
+  const store = (await read('/stores')).items.find(({ name }) => name === storeName)
+  const response = await page.request.patch(`/api/v1/products/${product?.id ?? ''}/store-prices`, {
+    headers: { origin: new URL(page.url()).origin },
+    data: { prices: [{ storeId: store?.id, salePrice }] },
+  })
+  expect(response.status()).toBe(200)
+}
+
+/** Thêm một cửa hàng đứng đầu danh sách mà không ghi vào dữ liệu dùng chung của các spec. */
+const addStoreToResponses = (page: Page, name: string) =>
+  page.route('**/api/v1/stores?*', async (route) => {
+    const response = await route.fetch()
+    const body = (await response.json()) as { items: object[] }
+    const added = { ...body.items[0], id: 'e2e-store', name }
+    await route.fulfill({ response, json: { ...body, items: [added, ...body.items] } })
+  })
+
 const confirm = (page: Page, action: string) =>
   dialog(page).getByRole('button', { name: action, exact: true }).click()
 
@@ -106,15 +128,57 @@ test('Admin thêm, tìm, sửa, ngừng, xoá hàng hoá; nhân viên chỉ xem,
   await page.getByLabel(t.products.status).selectOption('active')
   await expect(row(page, NAME)).toBeVisible()
 
+  // Hai cửa hàng bán cùng món với giá khác nhau; Admin đang làm việc ở cửa hàng 1.
+  const priceAt = (store: string) => dialog(page).getByLabel(t.products.priceAt(store))
+  const openStorePrices = async () => {
+    await button(page, t.products.edit(NAME)).click()
+    await dialog(page).getByRole('tab', { name: t.products.storePricesTab }).click()
+  }
+  await openStorePrices()
+  await priceAt(STORES.first.name).fill('29.000')
+  await priceAt(STORES.second.name).fill('31.000')
+  await save(page)
+  await expect(row(page, NAME)).toContainText(t.products.salePriceOf('29.000đ', 'gói'))
+  await expect(row(page, NAME)).toContainText(t.products.basePriceOf('27.000đ'))
+
+  const other = await browser.newPage()
+  await logIn(other, ACCOUNTS.twoStores.username)
+  await pickStore(other, STORES.second.name)
+  await openProducts(other)
+  await expect(row(other, NAME)).toContainText(t.products.salePriceOf('31.000đ', 'gói'))
+  await other.close()
+
   const staff = await browser.newPage()
   await logIn(staff, ACCOUNTS.oneStore.username)
   await openProducts(staff)
-  await expect(row(staff, NAME)).toContainText('27.000đ')
+  await expect(row(staff, NAME)).toContainText(t.products.salePriceOf('29.000đ', 'gói'))
+  await expect(row(staff, NAME)).not.toContainText('31.000đ')
   await expect(row(staff, NAME)).not.toContainText('18.000đ')
   await expectLoaded(staff, NAME)
   await expect(button(staff, t.products.add)).toHaveCount(0)
   await expect(list(staff).getByRole('button')).toHaveCount(0)
   await staff.close()
+
+  // Bỏ trống thì quay về giá chung. Chỉ ô đã sửa được gửi đi, nên giá người khác vừa đổi còn nguyên.
+  await openStorePrices()
+  await expect(priceAt(STORES.first.name)).toHaveValue('29.000')
+  await changeElsewhere(page, STORES.second.name, 33_000)
+  await priceAt(STORES.first.name).fill('')
+  await save(page)
+  await expect(row(page, NAME)).toContainText(t.products.salePriceOf('27.000đ', 'gói'))
+  await expect(row(page, NAME)).not.toContainText(t.products.basePriceOf('27.000đ'))
+
+  await openStorePrices()
+  await expect(priceAt(STORES.second.name)).toHaveValue('33.000')
+  await dialog(page).getByRole('button', { name: t.common.close }).click()
+
+  // Danh sách cửa hàng đổi giữa hai lần mở: form dựng theo danh sách mới, giá vẫn đúng cửa hàng.
+  await addStoreToResponses(page, 'Cửa hàng mới')
+  await openStorePrices()
+  await expect(priceAt('Cửa hàng mới')).toHaveValue('')
+  await expect(priceAt(STORES.second.name)).toHaveValue('33.000')
+  await dialog(page).getByRole('button', { name: t.common.close }).click()
+  await page.unrouteAll()
 
   await button(page, t.products.edit(NAME)).click()
   await button(page, t.products.removeImage).click()
