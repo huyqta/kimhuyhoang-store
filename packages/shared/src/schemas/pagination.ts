@@ -19,7 +19,12 @@ export const pageOf = <Item extends z.ZodType>(item: Item) =>
   })
 
 /** Ngày theo giờ Việt Nam, tính cả hai đầu; đổi ra Unix ms bằng `vnDayRange`. */
-export const DateRangeQuery = z
-  .object({ from: z.iso.date().optional(), to: z.iso.date().optional() })
-  // `YYYY-MM-DD` so sánh chuỗi đúng thứ tự thời gian.
-  .refine(({ from, to }) => !from || !to || from <= to, { path: ['to'], error: 'to phải từ from trở đi' })
+export const dateRangeFields = { from: z.iso.date().optional(), to: z.iso.date().optional() }
+
+/** Đối số cho `.refine` của schema có `dateRangeFields`; `YYYY-MM-DD` so sánh chuỗi đúng thứ tự thời gian. */
+export const dateRangeOrder: [
+  check: (range: { from?: string | undefined; to?: string | undefined }) => boolean,
+  params: { path: string[]; error: string },
+] = [({ from, to }) => !from || !to || from <= to, { path: ['to'], error: 'to phải từ from trở đi' }]
+
+export const DateRangeQuery = z.object(dateRangeFields).refine(...dateRangeOrder)
