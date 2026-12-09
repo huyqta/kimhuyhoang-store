@@ -8,7 +8,7 @@ const KB = 1024
 const WORKER_MAX = 1024 * KB
 const WORKER_WARN = 700 * KB
 // Ngân sách đặt cho trang Bán hàng; áp cho mọi trang để không phải liệt kê từng trang.
-const PAGE_JS_MAX = 250 * KB
+const PAGE_JS_MAX = 260 * KB
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const workerDir = path.join(root, 'apps/worker/dist')

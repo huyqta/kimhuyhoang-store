@@ -138,14 +138,14 @@ describe('schema phiếu kho và sổ biến động', () => {
   describe('inventory_doc_items', () => {
     it('nhận dòng hàng hợp lệ', async () => {
       const docId = newUuid()
-      await insertDoc({}, docId)
+      await insertDoc({ status: 'DRAFT' }, docId)
 
       await insertItem(docId, await createProduct(), 2500, 15000)
     })
 
     it('R9: số lượng phải là số nguyên dương', async () => {
       const docId = newUuid()
-      await insertDoc({}, docId)
+      await insertDoc({ status: 'DRAFT' }, docId)
       const product = await createProduct()
 
       await expect(insertItem(docId, product, 0)).rejects.toThrow('CHECK constraint failed')
@@ -155,7 +155,7 @@ describe('schema phiếu kho và sổ biến động', () => {
 
     it('R9: đơn giá là số nguyên không âm', async () => {
       const docId = newUuid()
-      await insertDoc({}, docId)
+      await insertDoc({ status: 'DRAFT' }, docId)
       const product = await createProduct()
 
       await expect(insertItem(docId, product, 1000, -1)).rejects.toThrow('CHECK constraint failed')
@@ -165,6 +165,38 @@ describe('schema phiếu kho và sổ biến động', () => {
     it('dòng hàng phải thuộc một phiếu có thật', async () => {
       await expect(insertItem('none', await createProduct(), 1000)).rejects.toThrow(
         'FOREIGN KEY constraint failed',
+      )
+    })
+
+    it('R5: không thêm, sửa, xoá dòng hàng của phiếu đã hoàn thành', async () => {
+      const docId = newUuid()
+      await insertDoc({ status: 'DRAFT' }, docId)
+      await insertItem(docId, await createProduct(), 1000)
+      await run(`UPDATE inventory_docs SET status = 'DONE' WHERE id = ?`, docId)
+
+      await expect(insertItem(docId, await createProduct(), 1000)).rejects.toThrow('DOCUMENT_COMPLETED')
+      await expect(
+        run('UPDATE inventory_doc_items SET quantity = 2000 WHERE doc_id = ?', docId),
+      ).rejects.toThrow('DOCUMENT_COMPLETED')
+      await expect(run('DELETE FROM inventory_doc_items WHERE doc_id = ?', docId)).rejects.toThrow(
+        'DOCUMENT_COMPLETED',
+      )
+    })
+
+    it('R5: phiếu hoàn thành chỉ được chuyển sang CANCELLED, phiếu đã huỷ không đổi nữa', async () => {
+      const docId = newUuid()
+      await insertDoc({ status: 'DONE' }, docId)
+
+      await expect(run(`UPDATE inventory_docs SET status = 'DRAFT' WHERE id = ?`, docId)).rejects.toThrow(
+        'DOCUMENT_COMPLETED',
+      )
+      await run(
+        `UPDATE inventory_docs SET status = 'CANCELLED', cancelled_by = ?, cancelled_at = 1 WHERE id = ?`,
+        userId,
+        docId,
+      )
+      await expect(run(`UPDATE inventory_docs SET note = 'x' WHERE id = ?`, docId)).rejects.toThrow(
+        'DOCUMENT_COMPLETED',
       )
     })
   })

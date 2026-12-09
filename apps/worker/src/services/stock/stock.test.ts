@@ -186,7 +186,8 @@ describe('runBatchOnce', () => {
           storeId,
           type: 'IMPORT',
           warehouseId,
-          status: 'DONE',
+          // Dòng hàng chỉ thêm được vào phiếu nháp (R5); các test này kiểm tra R13, không kiểm tra trạng thái.
+          status: 'DRAFT',
           createdBy: userId,
           createdAt: NOW,
         }),
