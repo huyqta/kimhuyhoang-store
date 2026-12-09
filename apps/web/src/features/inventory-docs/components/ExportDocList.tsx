@@ -1,12 +1,12 @@
 'use client'
 
 import Link from 'next/link'
-import { Button } from '../../../components/ui/button'
 import { LoadError } from '../../../components/ui/load-error'
 import { Loading } from '../../../components/ui/loading'
 import { t } from '../../../i18n/vi'
 import { useExportDocs } from '../export-queries'
 import { DocRow } from './DocRow'
+import { MoreButton } from './SettledDocParts'
 
 function Results() {
   const { data, error, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useExportDocs()
@@ -30,11 +30,12 @@ function Results() {
           />
         ))}
       </ul>
-      {hasNextPage && (
-        <Button variant="outline" disabled={isFetchingNextPage} onClick={() => void fetchNextPage()}>
-          {isFetchingNextPage ? t.common.loading : t.exportDocs.more}
-        </Button>
-      )}
+      <MoreButton
+        show={hasNextPage}
+        loading={isFetchingNextPage}
+        label={t.exportDocs.more}
+        onClick={() => void fetchNextPage()}
+      />
     </>
   )
 }

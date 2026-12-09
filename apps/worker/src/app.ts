@@ -11,6 +11,7 @@ import { registerProductImportRoutes } from './routes/products/import'
 import { registerStorePriceRoutes } from './routes/products/store-prices'
 import { registerStoreRoutes } from './routes/stores'
 import { registerSystemRoutes } from './routes/system'
+import { registerTransferDocRoutes } from './routes/transfer-docs'
 import { registerUserRoutes } from './routes/users'
 import { registerWarehouseRoutes } from './routes/warehouses'
 
@@ -32,3 +33,4 @@ registerStoreRoutes(app)
 registerWarehouseRoutes(app)
 registerImportDocRoutes(app)
 registerExportDocRoutes(app)
+registerTransferDocRoutes(app)

@@ -13,7 +13,7 @@ interface DocPageQuery {
 export async function readDocPage(
   db: Database,
   storeId: string,
-  type: 'IMPORT' | 'EXPORT',
+  type: 'IMPORT' | 'EXPORT' | 'TRANSFER',
   { limit, cursor, status }: DocPageQuery,
 ) {
   const after = cursor ? decodeCursor(cursor) : undefined
@@ -24,6 +24,7 @@ export async function readDocPage(
       status: inventoryDocs.status,
       reason: inventoryDocs.reason,
       warehouseId: inventoryDocs.warehouseId,
+      toWarehouseId: inventoryDocs.toWarehouseId,
       supplierName: sql<string>`coalesce(${inventoryDocs.supplierName}, '')`,
       createdAt: inventoryDocs.createdAt,
       // Cột của bảng ngoài phải ghi đủ tên bảng: drizzle bỏ tiền tố trong subquery.

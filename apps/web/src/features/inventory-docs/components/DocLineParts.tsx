@@ -6,12 +6,19 @@ import { t } from '../../../i18n/vi'
 
 type WarehouseSelectProps = Omit<ComponentProps<typeof SelectField>, 'children'> & {
   warehouses: { id: string; name: string }[]
+  /** Có thì thêm lựa chọn rỗng đầu danh sách, buộc người dùng chọn. */
+  placeholder?: string
 }
 
-/** Ô chọn kho của phiếu nhập và phiếu xuất. */
-export function WarehouseSelect({ warehouses, ...props }: Readonly<WarehouseSelectProps>) {
+/** Ô chọn kho của phiếu nhập, xuất và chuyển. */
+export function WarehouseSelect({ warehouses, placeholder, ...props }: Readonly<WarehouseSelectProps>) {
   return (
     <SelectField {...props}>
+      {placeholder !== undefined && (
+        <option value="" disabled>
+          {placeholder}
+        </option>
+      )}
       {warehouses.map((warehouse) => (
         <option key={warehouse.id} value={warehouse.id}>
           {warehouse.name}

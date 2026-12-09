@@ -6,12 +6,10 @@ import {
   ErrorCode,
   ExportReason,
 } from '@kimhuyhoang/shared'
-import { and, eq } from 'drizzle-orm'
 import type { Database } from '../../db/client'
-import { inventoryDocs } from '../../db/schema/inventory'
 import type { Actor, ServiceDeps } from '../deps'
 import { readDocPage } from './doc-page'
-import { readDocItems, workingStore } from './rows'
+import { readSettledDoc, settledStatus, workingStore } from './rows'
 
 export const exportDocNotFound = () => new DomainError(ErrorCode.NotFound, 'Không tìm thấy phiếu xuất')
 
@@ -21,30 +19,16 @@ export async function readExportDoc(
   storeId: string,
   id: string,
 ): Promise<ExportDoc | undefined> {
-  const doc = await db
-    .select()
-    .from(inventoryDocs)
-    .where(
-      and(eq(inventoryDocs.id, id), eq(inventoryDocs.storeId, storeId), eq(inventoryDocs.type, 'EXPORT')),
-    )
-    .get()
-  if (!doc || doc.status === 'DRAFT') return undefined
-  const items = (await readDocItems(db, id)).map(
-    ({ productId, productCode, productName, unit, quantity }) => ({
-      productId,
-      productCode,
-      productName,
-      unit,
-      quantity,
-    }),
-  )
+  const found = await readSettledDoc(db, storeId, id, 'EXPORT')
+  if (!found) return undefined
+  const { doc, items } = found
   return {
     id: doc.id,
     docNo: doc.docNo,
-    status: doc.status,
+    status: settledStatus(doc.status),
     reason: ExportReason.parse(doc.reason),
     warehouseId: doc.warehouseId,
-    note: doc.note ?? '',
+    note: doc.note,
     createdBy: doc.createdBy,
     createdAt: doc.createdAt,
     items,
@@ -68,7 +52,7 @@ export async function listExportDocs(
     items: page.items.map((row) => ({
       id: row.id,
       docNo: row.docNo,
-      status: row.status === 'CANCELLED' ? 'CANCELLED' : 'DONE',
+      status: settledStatus(row.status),
       reason: ExportReason.parse(row.reason),
       warehouseId: row.warehouseId,
       createdAt: row.createdAt,
