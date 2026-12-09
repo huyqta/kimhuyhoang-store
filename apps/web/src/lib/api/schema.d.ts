@@ -2603,6 +2603,81 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/products/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["ProductImportInput"];
+                };
+            };
+            responses: {
+                /** @description Đã ghi các dòng hợp lệ */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProductImportResult"];
+                    };
+                };
+                /** @description Dữ liệu không hợp lệ */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Chưa đăng nhập */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Không có quyền */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Lỗi hệ thống */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/products/{id}/store-prices": {
         parameters: {
             query?: never;
@@ -3805,6 +3880,29 @@ export interface components {
         };
         /** Format: binary */
         ImageFile: string;
+        ProductImportResult: {
+            failed: {
+                id: string;
+                /** @enum {string} */
+                reason: "DUPLICATE_PRODUCT_CODE" | "DUPLICATE_BARCODE" | "NOT_FOUND";
+            }[];
+        };
+        ProductImportInput: {
+            rows: components["schemas"]["ProductImportRow"][];
+        };
+        ProductImportRow: {
+            code: "" | string;
+            barcode: string;
+            name: string;
+            categoryId: string | null;
+            unit: string;
+            salePrice: number;
+            minStock: number;
+            note: string;
+            costPrice: number;
+            /** Format: uuid */
+            id: string;
+        };
         StorePrices: {
             items: {
                 storeId: string;

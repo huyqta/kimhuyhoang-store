@@ -1,10 +1,9 @@
 import type { Hook } from '@hono/zod-openapi'
-import { DomainError, ErrorCode, errorBody } from '@kimhuyhoang/shared'
+import { DomainError, ErrorCode, errorBody, newUuid } from '@kimhuyhoang/shared'
 import type { Context } from 'hono'
 import { HTTPException } from 'hono/http-exception'
 import type { AppEnv } from '../env'
 import { logError } from '../lib/logger'
-import { newUuid } from '../lib/uuid'
 
 // Record đầy đủ: thêm mã lỗi mới mà quên khai báo HTTP status thì không biên dịch được.
 const STATUS = {

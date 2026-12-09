@@ -1,9 +1,9 @@
+import { newUuid } from '@kimhuyhoang/shared'
 import { env } from 'cloudflare:workers'
 import { eq } from 'drizzle-orm'
 import { sessions, userStores, users } from '../../src/db/schema/users'
 import { hashPassword } from '../../src/lib/password'
 import type { Actor, ServiceDeps } from '../../src/services/deps'
-import { newUuid } from '../../src/lib/uuid'
 import { login, resolveSession } from '../../src/services/auth'
 import { db } from './catalog'
 

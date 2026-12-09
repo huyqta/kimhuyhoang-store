@@ -27,7 +27,7 @@ Không dùng: `bcrypt`/`argon2` (dùng WebCrypto PBKDF2), `jsonwebtoken` (dùng 
 | `tailwindcss` và plugin chính thức | Style |
 | `@radix-ui/*`, `class-variance-authority`, `clsx`, `tailwind-merge`, `lucide-react` | shadcn/ui |
 | `date-fns`, `@date-fns/tz` | Hiển thị ngày giờ (múi giờ VN) |
-| SheetJS (`xlsx`) | Xuất Excel – **cài từ nguồn chính thức của SheetJS** (cdn.sheetjs.com), không dùng bản cũ trên npm registry |
+| SheetJS (`xlsx`) | Xuất Excel, đọc file nhập, tạo file mẫu – **cài từ nguồn chính thức của SheetJS** (cdn.sheetjs.com), không dùng bản cũ trên npm registry. Chỉ tải bằng `import()` khi cần. Được miễn luật "không cập nhật > 12 tháng": 0.20.3 vẫn là bản mới nhất |
 
 ## packages/shared
 

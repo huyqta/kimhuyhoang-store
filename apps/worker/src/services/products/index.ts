@@ -1,4 +1,5 @@
 export { getProductImage, removeProductImage, setProductImage } from './image'
+export { importProducts } from './import'
 export { getProduct, listProducts } from './list'
 export { createProduct, updateProduct } from './save'
 export { getStorePrices, setStorePrices } from './store-prices'

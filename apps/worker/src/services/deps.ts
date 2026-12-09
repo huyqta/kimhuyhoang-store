@@ -1,6 +1,6 @@
+import { newUuid } from '@kimhuyhoang/shared'
 import type { CurrentUser } from '@kimhuyhoang/shared'
 import { createDb, type Database } from '../db/client'
-import { newUuid } from '../lib/uuid'
 
 export interface ServiceDeps {
   db: Database

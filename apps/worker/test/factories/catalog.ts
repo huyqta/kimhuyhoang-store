@@ -1,9 +1,9 @@
+import { newUuid } from '@kimhuyhoang/shared'
 import { env } from 'cloudflare:workers'
 import { createDb } from '../../src/db/client'
 import { categories, products } from '../../src/db/schema/catalog'
 import { stock } from '../../src/db/schema/stock'
 import { stores, warehouses } from '../../src/db/schema/stores'
-import { newUuid } from '../../src/lib/uuid'
 
 export const db = createDb(env.DB)
 

@@ -44,4 +44,6 @@ catalog:
   typescript-eslint: 8.75.0
   vitest: 4.1.12
   wrangler: 4.171.1
+  # SheetJS chỉ phát hành bản mới trên CDN riêng (docs/conventions/dependencies.md).
+  xlsx: https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz
   zod: 4.6.7

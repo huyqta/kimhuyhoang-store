@@ -1,6 +1,6 @@
+import { newUuid } from '@kimhuyhoang/shared'
 import { env } from 'cloudflare:workers'
 import { describe, expect, it } from 'vitest'
-import { newUuid } from '../../lib/uuid'
 import { invoiceExists, movementsOf, seedStock, stockOf } from '../../../test/factories/spike-stock'
 import { createDb } from '../../db/client'
 import { createSpikeSale } from '.'

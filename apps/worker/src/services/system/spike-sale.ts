@@ -1,7 +1,7 @@
+import { newUuid } from '@kimhuyhoang/shared'
 import type { SpikeSale, SpikeSaleInput } from '@kimhuyhoang/shared'
 import { sql } from 'drizzle-orm'
 import { runBatch } from '../../db/batch'
-import { newUuid } from '../../lib/uuid'
 import { spikeInvoices, spikeStock, spikeStockMovements } from '../../db/schema/spike-sale'
 import type { ServiceDeps } from '../deps'
 

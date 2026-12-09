@@ -1,7 +1,7 @@
 'use client'
 
 import { type CategoryRow, flattenCategoryTree } from '@kimhuyhoang/shared'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Button } from '../../../components/ui/button'
 import { FormDialog } from '../../../components/ui/form-dialog'
 import { LoadError } from '../../../components/ui/load-error'
@@ -14,6 +14,11 @@ import { type ProductFilters, useProducts } from '../queries'
 import { ProductFilterBar } from './ProductFilterBar'
 import { CreateProductForm } from './ProductForms'
 import { ProductRow } from './ProductRow'
+
+// Ít khi dùng: chỉ tải khi mở hộp thoại, để trang Hàng hoá giữ trong ngân sách JS.
+const ImportProducts = lazy(async () => ({
+  default: (await import('../../product-import/components/ImportProducts')).ImportProducts,
+}))
 
 const NO_FILTERS: ProductFilters = { q: '', categoryId: '', status: 'active', lowStock: false }
 
@@ -55,9 +60,21 @@ export function ProductList() {
   return (
     <div className="flex max-w-2xl flex-col items-start gap-3">
       {canEdit && (
-        <FormDialog title={t.products.addTitle} trigger={<Button>{t.products.add}</Button>}>
-          {(close) => <CreateProductForm categories={categories} onDone={close} />}
-        </FormDialog>
+        <div className="flex flex-wrap gap-2">
+          <FormDialog title={t.products.addTitle} trigger={<Button>{t.products.add}</Button>}>
+            {(close) => <CreateProductForm categories={categories} onDone={close} />}
+          </FormDialog>
+          <FormDialog
+            title={t.productImport.title}
+            trigger={<Button variant="outline">{t.productImport.open}</Button>}
+          >
+            {(_, hold) => (
+              <Suspense fallback={<Loading />}>
+                <ImportProducts categories={categories} onHold={hold} />
+              </Suspense>
+            )}
+          </FormDialog>
+        </div>
       )}
       <ProductFilterBar filters={filters} categories={categories} onChange={setFilters} />
       <Results filters={{ ...filters, q }} categories={categories} />
