@@ -92,6 +92,13 @@
       "when": 1796789617446,
       "tag": "0012_add_inventory_docs_and_stock_movements",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1796791595512,
+      "tag": "0013_lock_completed_inventory_docs",
+      "breakpoints": true
     }
   ]
 }

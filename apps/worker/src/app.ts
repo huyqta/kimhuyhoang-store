@@ -3,6 +3,7 @@ import { attachDeps } from './middleware/db'
 import { registerAuthRoutes } from './routes/auth'
 import { registerCategoryRoutes } from './routes/categories'
 import { registerDocsRoutes } from './routes/docs'
+import { registerImportDocRoutes } from './routes/import-docs'
 import { registerProductRoutes } from './routes/products'
 import { registerProductImageRoutes } from './routes/products/image'
 import { registerProductImportRoutes } from './routes/products/import'
@@ -28,3 +29,4 @@ registerProductImportRoutes(app)
 registerStorePriceRoutes(app)
 registerStoreRoutes(app)
 registerWarehouseRoutes(app)
+registerImportDocRoutes(app)

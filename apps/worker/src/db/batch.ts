@@ -7,7 +7,10 @@ import type { Database } from './client'
 export type Statements = [BatchItem<'sqlite'>, ...BatchItem<'sqlite'>[]]
 
 // Chuỗi trong RAISE(ABORT, …) của trigger trùng với mã lỗi.
-const TRIGGER_ERRORS = [{ code: ErrorCode.InsufficientStock, message: 'Không đủ tồn kho' }]
+const TRIGGER_ERRORS = [
+  { code: ErrorCode.InsufficientStock, message: 'Không đủ tồn kho' },
+  { code: ErrorCode.DocumentCompleted, message: 'Phiếu đã hoàn thành, không sửa được' },
+]
 
 // Drizzle có thể bọc lỗi D1 nên phải dò cả chuỗi `cause`.
 const errorText = (error: unknown): string =>

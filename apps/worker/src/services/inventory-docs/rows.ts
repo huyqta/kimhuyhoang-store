@@ -1,0 +1,78 @@
+import { DomainError, ErrorCode, type ImportDoc, ImportReason } from '@kimhuyhoang/shared'
+import { and, eq, isNull, or, sql } from 'drizzle-orm'
+import type { Database } from '../../db/client'
+import { products } from '../../db/schema/catalog'
+import { inventoryDocItems, inventoryDocs } from '../../db/schema/inventory'
+import { warehouses } from '../../db/schema/stores'
+import type { Actor } from '../deps'
+
+/** R12: cửa hàng của phiếu luôn lấy từ phiên. */
+export function workingStore({ currentStoreId }: Actor): string {
+  if (!currentStoreId) throw new DomainError(ErrorCode.Forbidden, 'Hãy chọn cửa hàng trước')
+  return currentStoreId
+}
+
+export const docNotFound = () => new DomainError(ErrorCode.NotFound, 'Không tìm thấy phiếu nhập')
+
+/**
+ * Kho nhận phải đang hoạt động và thuộc cửa hàng (hoặc là kho tổng). Đọc trước chỉ để báo lỗi
+ * thân thiện; khoá ngoại của batch vẫn chặn kho không tồn tại.
+ */
+export async function assertWarehouseEligible(db: Database, storeId: string, warehouseId: string) {
+  const row = await db
+    .select({ id: warehouses.id })
+    .from(warehouses)
+    .where(
+      and(
+        eq(warehouses.id, warehouseId),
+        eq(warehouses.isActive, true),
+        or(isNull(warehouses.storeId), eq(warehouses.storeId, storeId)),
+      ),
+    )
+    .get()
+  if (!row) {
+    throw new DomainError(ErrorCode.WarehouseNotEligible, 'Kho không dùng được cho cửa hàng này')
+  }
+}
+
+/** Phiếu nhập của cửa hàng; `undefined` khi không có hoặc thuộc cửa hàng khác. */
+export async function readImportDoc(
+  db: Database,
+  storeId: string,
+  id: string,
+): Promise<ImportDoc | undefined> {
+  const doc = await db
+    .select()
+    .from(inventoryDocs)
+    .where(
+      and(eq(inventoryDocs.id, id), eq(inventoryDocs.storeId, storeId), eq(inventoryDocs.type, 'IMPORT')),
+    )
+    .get()
+  if (!doc) return undefined
+  const items = await db
+    .select({
+      productId: inventoryDocItems.productId,
+      productCode: products.code,
+      productName: products.name,
+      unit: products.unit,
+      quantity: inventoryDocItems.quantity,
+      unitPrice: inventoryDocItems.unitPrice,
+    })
+    .from(inventoryDocItems)
+    .innerJoin(products, eq(products.id, inventoryDocItems.productId))
+    .where(eq(inventoryDocItems.docId, id))
+    // rowid = thứ tự chèn của batch, tức thứ tự dòng người dùng nhập; id không đảm bảo thứ tự.
+    .orderBy(sql`inventory_doc_items.rowid`)
+  return {
+    id: doc.id,
+    docNo: doc.docNo,
+    status: doc.status,
+    reason: ImportReason.parse(doc.reason),
+    warehouseId: doc.warehouseId,
+    supplierName: doc.supplierName ?? '',
+    note: doc.note ?? '',
+    createdBy: doc.createdBy,
+    createdAt: doc.createdAt,
+    items,
+  }
+}
