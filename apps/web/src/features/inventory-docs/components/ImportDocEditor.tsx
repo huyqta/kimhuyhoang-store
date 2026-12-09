@@ -1,14 +1,12 @@
 'use client'
 
 import { formatMoney, formatQuantity, formatVnDateTime, type ImportDoc } from '@kimhuyhoang/shared'
-import Link from 'next/link'
-import { useSearchParams } from 'next/navigation'
-import { Suspense } from 'react'
 import { LoadError } from '../../../components/ui/load-error'
 import { Loading } from '../../../components/ui/loading'
 import { t } from '../../../i18n/vi'
-import { useStoreChoices, useWarehouses } from '../../stores/queries'
 import { useImportDoc } from '../queries'
+import { useDocEditorData } from '../use-usable-warehouses'
+import { DocEditorFrame } from './DocEditorFrame'
 import { ImportDocForm } from './ImportDocForm'
 
 function ReadOnlyDoc({ doc }: Readonly<{ doc: ImportDoc }>) {
@@ -35,48 +33,21 @@ function ReadOnlyDoc({ doc }: Readonly<{ doc: ImportDoc }>) {
 
 function Editor({ id }: Readonly<{ id: string | null }>) {
   const doc = useImportDoc(id)
-  const choices = useStoreChoices()
-  const warehouses = useWarehouses()
+  const { error, ready, storeId, usable, retry } = useDocEditorData(doc, id)
 
-  const failed = doc.error ?? choices.error ?? warehouses.error
-  if (failed) {
-    return (
-      <LoadError
-        error={failed}
-        onRetry={() => {
-          void doc.refetch()
-          void choices.refetch()
-          void warehouses.refetch()
-        }}
-      />
-    )
-  }
-  if (!choices.data || !warehouses.data || (id !== null && !doc.data)) return <Loading />
-  const storeId = choices.data.currentStoreId
+  if (error) return <LoadError error={error} onRetry={retry} />
+  if (!ready) return <Loading />
   if (!storeId) return <p>{t.importDocs.pickStore}</p>
-  // Kho của cửa hàng đang làm việc và kho tổng; kho đã ngừng không nhận hàng.
-  const usable = warehouses.data.filter((w) => w.isActive && (w.storeId === null || w.storeId === storeId))
   if (doc.data && doc.data.status !== 'DRAFT') return <ReadOnlyDoc doc={doc.data} />
   if (usable.length === 0) return <p>{t.importDocs.noWarehouse}</p>
   return <ImportDocForm warehouses={usable} {...(doc.data && { draft: doc.data })} />
 }
 
-/** Trang `/inventory-docs/import/?id=…`: không có `id` là phiếu mới (static export, không route động). */
+/** Trang `/inventory-docs/import/?id=…`. */
 export function ImportDocEditor() {
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold tracking-tight">{t.importDocs.title}</h1>
-      <Link href="/inventory-docs/" className="inline-flex min-h-11 items-center self-start underline">
-        {t.importDocs.backToList}
-      </Link>
-      <Suspense fallback={<Loading />}>
-        <EditorFromUrl />
-      </Suspense>
-    </div>
+    <DocEditorFrame title={t.importDocs.title} backToList={t.importDocs.backToList}>
+      {(id) => <Editor id={id} />}
+    </DocEditorFrame>
   )
-}
-
-function EditorFromUrl() {
-  const id = useSearchParams().get('id')
-  return <Editor key={id ?? 'new'} id={id} />
 }

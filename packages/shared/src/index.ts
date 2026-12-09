@@ -102,6 +102,15 @@ export {
   UpdateImportDocInput,
 } from './schemas/import-docs'
 export {
+  CreateExportDocInput,
+  EXPORT_MAX_ITEMS,
+  EXPORT_REASONS,
+  ExportDoc,
+  ExportDocList,
+  ExportDocQuery,
+  ExportReason,
+} from './schemas/export-docs'
+export {
   OPENING_STOCK_COLUMNS,
   OPENING_STOCK_MAX_ROWS,
   type OpeningStockBatch,
