@@ -35,6 +35,7 @@
 - Trạng thái: **Nháp** (chưa ảnh hưởng tồn) và **Hoàn thành** (cộng tồn, cập nhật giá vốn – R6).
 - Lý do nhập: mua hàng, khách trả hàng, kiểm kê thừa, nhập tồn đầu kỳ.
 - Chỉ Admin tạo phiếu nhập.
+- Nhập tồn đầu kỳ hàng loạt từ file Excel (mã hàng, kho, số lượng, giá vốn; tối đa 2000 dòng): mỗi kho thành một hoặc nhiều phiếu "tồn đầu kỳ" hoàn thành; mỗi hàng chỉ khai một lần cho mỗi kho.
 
 ## F4. Xuất kho (không phải bán)
 
