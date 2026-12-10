@@ -26,7 +26,7 @@ function StoreSection({ store, warehouses }: Readonly<{ store: Store; warehouses
           <h2 id={headingId} className="text-lg font-bold">
             {name}
           </h2>
-          <p className="text-sm text-ink/70">{details.join(' · ')}</p>
+          <p className="text-sm text-muted">{details.join(' · ')}</p>
         </div>
         <FormDialog
           title={t.stores.editTitle}

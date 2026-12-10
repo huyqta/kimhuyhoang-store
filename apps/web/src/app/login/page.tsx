@@ -17,8 +17,8 @@ export default function LoginPage() {
   }, [isSuccess, router])
 
   return (
-    <CenteredCard title={t.appName}>
-      <h2 className="text-xl font-semibold">{t.auth.loginTitle}</h2>
+    <CenteredCard>
+      <h2 className="text-base font-semibold">{t.auth.loginTitle}</h2>
       <LoginForm />
       <ApiStatus />
     </CenteredCard>

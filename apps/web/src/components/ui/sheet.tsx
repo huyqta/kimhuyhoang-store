@@ -4,12 +4,12 @@ import * as Dialog from '@radix-ui/react-dialog'
 import { X } from 'lucide-react'
 import type { ReactElement, ReactNode } from 'react'
 import { t } from '../../i18n/vi'
-import { Button } from './button'
 import { cn } from './cn'
+import { IconButton } from './icon-button'
 
 const PLACEMENTS = {
-  left: 'inset-y-0 left-0 w-72 max-w-[85vw]',
-  center: 'top-1/2 left-1/2 max-h-[90dvh] w-[min(24rem,92vw)] -translate-x-1/2 -translate-y-1/2 rounded-lg',
+  left: 'inset-y-0 left-0 w-72 max-w-[85vw] border-r',
+  center: 'inset-x-3 top-1/2 mx-auto max-h-[90dvh] max-w-lg -translate-y-1/2 rounded-xl border',
 }
 
 interface SheetProps {
@@ -34,23 +34,21 @@ export function Sheet({
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 bg-ink/40" />
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-overlay backdrop-blur-xs" />
         <Dialog.Content
           aria-describedby={undefined}
           className={cn(
-            'fixed flex flex-col gap-3 overflow-y-auto bg-surface p-4 shadow-xl',
+            'fixed z-50 flex flex-col overflow-hidden border-line bg-surface shadow-2xl',
             PLACEMENTS[placement],
           )}
         >
-          <div className="flex items-center justify-between">
-            <Dialog.Title className="text-lg font-bold text-accent">{title}</Dialog.Title>
+          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-line py-2 pr-2 pl-5">
+            <Dialog.Title className="text-base font-semibold">{title}</Dialog.Title>
             <Dialog.Close asChild>
-              <Button variant="ghost" aria-label={t.common.close} className="min-w-11 px-0">
-                <X aria-hidden className="size-5" />
-              </Button>
+              <IconButton icon={X} aria-label={t.common.close} />
             </Dialog.Close>
           </div>
-          {children}
+          <div className="flex flex-col gap-4 overflow-y-auto p-5">{children}</div>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

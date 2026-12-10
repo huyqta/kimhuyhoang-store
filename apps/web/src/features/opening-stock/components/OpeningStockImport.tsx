@@ -2,7 +2,6 @@
 
 import { OPENING_STOCK_COLUMNS } from '@kimhuyhoang/shared'
 import { useMutation } from '@tanstack/react-query'
-import Link from 'next/link'
 import { useId, useState } from 'react'
 import { Button } from '../../../components/ui/button'
 import { ErrorAlert } from '../../../components/ui/error-alert'
@@ -14,6 +13,7 @@ import { downloadSheet } from '../../../lib/spreadsheet'
 import { useStoreChoices } from '../../stores/queries'
 import { OpeningStockFileError, readOpeningStockFile } from '../read-file'
 import { OpeningStockResult } from './OpeningStockResult'
+import { PageHeader } from '../../../components/layout/page-header'
 
 // Cả bốn cột đều bắt buộc.
 const HEADINGS = OPENING_STOCK_COLUMNS.map((column) => `${t.openingStock.columns[column]}*`)
@@ -31,7 +31,7 @@ function Importer() {
 
   return (
     <div className="flex max-w-2xl flex-col gap-3">
-      <p className="text-sm text-ink/70">{t.openingStock.hint}</p>
+      <p className="text-sm text-muted">{t.openingStock.hint}</p>
       <Button
         variant="outline"
         className="self-start"
@@ -52,7 +52,7 @@ function Importer() {
           type="file"
           accept=".xlsx,.xls"
           disabled={read.isPending || held}
-          className="w-full text-sm file:mr-2 file:min-h-11 file:rounded-md file:border file:border-ink/20 file:bg-white file:px-3"
+          className="w-full text-sm file:mr-2 file:min-h-11 file:rounded-md file:border file:border-line-strong file:bg-surface file:px-3"
           onChange={(event) => {
             const [file] = event.target.files ?? []
             // Xoá lựa chọn để chọn lại đúng file đó (đã sửa) vẫn chạy.
@@ -93,12 +93,12 @@ export function OpeningStockImport() {
     body = choices.data.currentStoreId ? <Importer /> : <p>{t.openingStock.pickStore}</p>
   }
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold tracking-tight">{t.openingStock.title}</h1>
-      <Link href="/inventory-docs/" className="inline-flex min-h-11 items-center self-start underline">
-        {t.openingStock.backToList}
-      </Link>
+    <>
+      <PageHeader
+        title={t.openingStock.title}
+        parent={{ href: '/inventory-docs/', label: t.openingStock.backToList }}
+      />
       {body}
-    </div>
+    </>
   )
 }

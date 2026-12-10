@@ -1,9 +1,9 @@
 'use client'
 
 import { formatQuantity, formatVnDateTime } from '@kimhuyhoang/shared'
-import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { Suspense, useState } from 'react'
+import { Badge } from '../../../components/ui/badge'
 import { LoadError } from '../../../components/ui/load-error'
 import { Loading } from '../../../components/ui/loading'
 import { SelectField } from '../../../components/ui/select-field'
@@ -13,6 +13,7 @@ import { ProductPicker } from '../../inventory-docs/components/ProductPicker'
 import { MoreButton } from '../../inventory-docs/components/SettledDocParts'
 import { useStoreChoices, useWarehouses } from '../../stores/queries'
 import { type StockCardFilters, useStockCard } from '../queries'
+import { PageHeader } from '../../../components/layout/page-header'
 
 interface Picked {
   id: string
@@ -33,12 +34,15 @@ function Lines({ filters, unit }: Readonly<{ filters: StockCardFilters; unit: st
         <p className="font-medium">{t.stockCard.current(formatQuantity(first.currentQuantity), unit)}</p>
       )}
       {lines.length === 0 ? (
-        <p className="text-ink/70">{t.stockCard.empty}</p>
+        <p className="text-muted">{t.stockCard.empty}</p>
       ) : (
         <div className="overflow-x-auto">
-          <table aria-label={t.stockCard.table} className="w-full min-w-[32rem] text-left text-sm">
+          <table
+            aria-label={t.stockCard.table}
+            className="w-full min-w-[32rem] text-left text-sm tabular-nums"
+          >
             <thead>
-              <tr className="border-b border-ink/20">
+              <tr className="border-b border-line-strong">
                 <th className="py-2 pr-3">{t.stockCard.time}</th>
                 <th className="py-2 pr-3">{t.stockCard.doc}</th>
                 <th className="py-2 pr-3 text-right">{t.stockCard.quantityIn}</th>
@@ -46,13 +50,17 @@ function Lines({ filters, unit }: Readonly<{ filters: StockCardFilters; unit: st
                 <th className="py-2 text-right">{t.stockCard.after}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-ink/10">
+            <tbody className="divide-y divide-line">
               {lines.map((line) => (
                 <tr key={line.id}>
                   <td className="py-2 pr-3">{formatVnDateTime(line.createdAt)}</td>
                   <td className="py-2 pr-3">
                     {line.docNo ?? t.stockCard.invoice}
-                    {line.isReversal && <span className="ml-2 text-accent">{t.stockCard.reversal}</span>}
+                    {line.isReversal && (
+                      <Badge tone="warning" className="ml-2">
+                        {t.stockCard.reversal}
+                      </Badge>
+                    )}
                   </td>
                   <td className="py-2 pr-3 text-right">
                     {line.quantityChange > 0 ? formatQuantity(line.quantityChange) : ''}
@@ -104,7 +112,7 @@ function Card({ initial }: Readonly<{ initial: Picked | null }>) {
   return (
     <div className="flex max-w-3xl flex-col gap-4">
       <p>
-        <span className="text-sm text-ink/70">{t.stockCard.product}: </span>
+        <span className="text-sm text-muted">{t.stockCard.product}: </span>
         <span className="font-medium">{product.name}</span>{' '}
         <button
           type="button"
@@ -151,7 +159,7 @@ function Card({ initial }: Readonly<{ initial: Picked | null }>) {
       {filters ? (
         <Lines key={`${filters.productId}/${filters.warehouseId}`} filters={filters} unit={product.unit} />
       ) : (
-        <p className="text-ink/70">
+        <p className="text-muted">
           {visible.length === 0 && warehouses.data ? t.stockCard.noWarehouse : t.stockCard.pickWarehouseHint}
         </p>
       )}
@@ -170,14 +178,14 @@ function FromUrl() {
 /** Trang `/products/stock-card/?productId=…`: không có `productId` thì tự chọn hàng (static export). */
 export function StockCardView() {
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold tracking-tight">{t.stockCard.title}</h1>
-      <Link href="/products/" className="inline-flex min-h-11 items-center self-start underline">
-        {t.stockCard.backToProducts}
-      </Link>
+    <>
+      <PageHeader
+        title={t.stockCard.title}
+        parent={{ href: '/products/', label: t.stockCard.backToProducts }}
+      />
       <Suspense fallback={<Loading />}>
         <FromUrl />
       </Suspense>
-    </div>
+    </>
   )
 }

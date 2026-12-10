@@ -61,7 +61,7 @@ function PricesForm({ product, snapshot, onDone }: FormProps) {
       submitLabel={t.products.saveStorePrices}
       onDone={onDone}
     >
-      <p className="text-sm text-ink/70">{t.products.storePricesHint(formatMoney(product.salePrice))}</p>
+      <p className="text-sm text-muted">{t.products.storePricesHint(formatMoney(product.salePrice))}</p>
       {snapshot.stores.map((store, index) => (
         <PriceField key={store.id} index={index} label={t.products.priceAt(store.name)} />
       ))}
@@ -87,6 +87,6 @@ export function StorePricesForm({
     const retry = () => void Promise.all([stores.refetch(), prices.refetch()])
     return error ? <LoadError error={error} onRetry={retry} /> : <Loading />
   }
-  if (snapshot.stores.length === 0) return <p className="text-ink/70">{t.products.noStores}</p>
+  if (snapshot.stores.length === 0) return <p className="text-muted">{t.products.noStores}</p>
   return <PricesForm product={product} snapshot={snapshot} onDone={onDone} />
 }

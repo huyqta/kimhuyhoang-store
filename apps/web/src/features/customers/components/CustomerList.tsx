@@ -22,12 +22,12 @@ function Results({ q }: Readonly<{ q: string }>) {
   if (!data) return error ? <LoadError error={error} onRetry={() => void refetch()} /> : <Loading />
   const customers = data.pages.flatMap((page) => page.items)
   if (customers.length === 0) {
-    return <p className="text-ink/70">{q ? t.customers.noResults : t.customers.empty}</p>
+    return <p className="text-muted">{q ? t.customers.noResults : t.customers.empty}</p>
   }
 
   return (
     <>
-      <ul aria-label={t.customers.list} className="w-full divide-y divide-ink/10 border-y border-ink/10">
+      <ul aria-label={t.customers.list} className="w-full divide-y divide-line border-y border-line">
         {customers.map((customer) => (
           <CustomerRow key={customer.id} customer={customer} canDelete={canDelete} />
         ))}

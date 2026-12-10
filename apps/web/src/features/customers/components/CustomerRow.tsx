@@ -33,9 +33,9 @@ export function CustomerRow({ customer, canDelete }: Readonly<{ customer: Custom
     <li className="flex min-h-16 items-center gap-2 py-2">
       <div className="min-w-0 flex-1 break-words">
         <p className="font-medium">{name}</p>
-        <p className="text-sm text-ink/70">{details.join(' · ')}</p>
+        <p className="text-sm text-muted">{details.join(' · ')}</p>
         <p className="text-sm">{debt.join(' · ')}</p>
-        {customer.note && <p className="text-sm text-ink/70">{customer.note}</p>}
+        {customer.note && <p className="text-sm text-muted">{customer.note}</p>}
       </div>
       <div className="flex shrink-0">
         <FormDialog

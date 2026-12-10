@@ -9,6 +9,7 @@ import {
 } from '@kimhuyhoang/shared'
 import { Pencil, ScrollText, Trash2 } from 'lucide-react'
 import Link from 'next/link'
+import { Badge } from '../../../components/ui/badge'
 import { Confirm } from '../../../components/ui/confirm'
 import { FormDialog } from '../../../components/ui/form-dialog'
 import { IconButton } from '../../../components/ui/icon-button'
@@ -43,7 +44,7 @@ function RowActions({
       <Link
         href={`/products/stock-card/?${new URLSearchParams({ productId: product.id, name, unit: product.unit })}`}
         aria-label={t.stockCard.open(name)}
-        className="inline-flex size-11 items-center justify-center rounded-md hover:bg-ink/5"
+        className="inline-flex size-11 items-center justify-center rounded-md hover:bg-fill"
       >
         <ScrollText aria-hidden className="size-5" />
       </Link>
@@ -115,11 +116,11 @@ export function ProductRow({
       <div className="min-w-0 flex-1 break-words">
         <p className="font-medium">
           {product.name}
-          {!product.isActive && <span className="ml-2 text-sm text-accent">{t.products.inactive}</span>}
+          {!product.isActive && <Badge className="ml-2">{t.products.inactive}</Badge>}
         </p>
-        <p className="text-sm text-ink/70">{details.join(' · ')}</p>
+        <p className="text-sm text-muted">{details.join(' · ')}</p>
         <p className="text-sm">{prices.join(' · ')}</p>
-        {product.note && <p className="text-sm text-ink/70">{product.note}</p>}
+        {product.note && <p className="text-sm text-muted">{product.note}</p>}
       </div>
       {forAdmin && <RowActions product={forAdmin} categories={categories} />}
     </li>

@@ -47,20 +47,20 @@ export function ProductPicker({ onPick }: Readonly<{ onPick: (product: PickedPro
         }}
       />
       {q !== '' && data && (
-        <ul aria-label={t.importDocs.search} className="divide-y divide-ink/10 border-y border-ink/10">
-          {found.length === 0 && <li className="py-2 text-sm text-ink/70">{t.importDocs.noResults}</li>}
+        <ul aria-label={t.importDocs.search} className="divide-y divide-line border-y border-line">
+          {found.length === 0 && <li className="py-2 text-sm text-muted">{t.importDocs.noResults}</li>}
           {found.map((product) => (
             <li key={product.id}>
               <button
                 type="button"
                 aria-label={t.importDocs.addProduct(product.name)}
-                className="flex min-h-11 w-full items-baseline gap-3 py-2 text-left hover:bg-ink/5"
+                className="flex min-h-11 w-full items-baseline gap-3 py-2 text-left hover:bg-fill"
                 onClick={() => {
                   pick(product)
                 }}
               >
                 <span className="font-medium">{product.name}</span>
-                <span className="text-sm text-ink/70">{product.code}</span>
+                <span className="text-sm text-muted">{product.code}</span>
               </button>
             </li>
           ))}

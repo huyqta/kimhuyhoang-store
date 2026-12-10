@@ -10,10 +10,10 @@ interface ProductImageProps {
 
 /** Ảnh vuông của hàng; hàng chưa có ảnh hiện ô trống cùng cỡ để các dòng thẳng nhau. */
 export function ProductImage({ product, className }: Readonly<ProductImageProps>) {
-  const box = cn('size-14 shrink-0 rounded-md border border-ink/10 bg-white', className)
+  const box = cn('size-14 shrink-0 rounded-md border border-line bg-surface', className)
   if (!product.imageKey) {
     return (
-      <span aria-hidden className={cn(box, 'flex items-center justify-center text-ink/30')}>
+      <span aria-hidden className={cn(box, 'flex items-center justify-center text-subtle')}>
         <ImageIcon className="size-6" />
       </span>
     )

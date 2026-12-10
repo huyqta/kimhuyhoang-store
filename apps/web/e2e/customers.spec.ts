@@ -82,7 +82,7 @@ test('Admin đặt hạn mức mặc định, thêm, sửa, xoá khách; nhân v
   await menu(page, t.nav.settings)
   await page.getByLabel(t.settings.defaultDebtLimit).fill('500000')
   await button(page, t.common.save).click()
-  await expect(page.getByText(t.settings.saved)).toBeVisible()
+  await expect(page.getByText(t.common.savedToast)).toBeVisible()
 
   await menu(page, t.nav.customers)
   await button(page, t.customers.add).click()

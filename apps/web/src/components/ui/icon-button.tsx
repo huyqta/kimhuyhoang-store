@@ -2,13 +2,13 @@ import type { LucideIcon } from 'lucide-react'
 import type { ComponentProps } from 'react'
 import { Button } from './button'
 
-type IconButtonProps = ComponentProps<'button'> & { icon: LucideIcon; 'aria-label': string }
+type IconButtonProps = ComponentProps<typeof Button> & { icon: LucideIcon; 'aria-label': string }
 
 /** Nút chỉ có biểu tượng nên bắt buộc có `aria-label`. */
-export function IconButton({ icon: Icon, ...props }: IconButtonProps) {
+export function IconButton({ icon: Icon, variant = 'ghost', ...props }: IconButtonProps) {
   return (
-    <Button variant="ghost" className="min-w-11 px-0" {...props}>
-      <Icon aria-hidden className="size-5" />
+    <Button variant={variant} size="icon" {...props}>
+      <Icon aria-hidden className="size-4.5" />
     </Button>
   )
 }

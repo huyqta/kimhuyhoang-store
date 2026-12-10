@@ -17,12 +17,12 @@ export function DocRow({ href, label, docNo, status, summary, createdAt }: Reado
       <Link
         href={href}
         aria-label={label}
-        className="flex min-h-11 flex-wrap items-baseline gap-x-4 gap-y-1 py-3 hover:bg-ink/5"
+        className="flex min-h-11 flex-wrap items-baseline gap-x-4 gap-y-1 py-3 hover:bg-fill"
       >
         <span className="font-medium">{docNo}</span>
         <span className="text-sm">{status}</span>
-        <span className="text-sm text-ink/70">{summary}</span>
-        <span className="text-sm text-ink/70">{formatVnDateTime(createdAt)}</span>
+        <span className="text-sm text-muted">{summary}</span>
+        <span className="text-sm text-muted">{formatVnDateTime(createdAt)}</span>
       </Link>
     </li>
   )

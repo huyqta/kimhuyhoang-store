@@ -1,7 +1,39 @@
 @import 'tailwindcss';
 
+/* Màn hình cảm ứng: vùng chạm tối thiểu 44px (docs/conventions/ui.md §3). */
+@custom-variant touch (@media (pointer: coarse));
+
+/* Token của hệ thiết kế – chỉ dùng các màu này (docs/conventions/ui.md §1). */
 @theme {
-  --color-surface: oklch(97% 0.012 85);
-  --color-ink: oklch(22% 0.03 40);
-  --color-accent: oklch(48% 0.15 28);
+  --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
+
+  /* Thương hiệu, lấy từ logo: navy #14386A, đỏ cam #DC3818. */
+  --color-brand: oklch(34.4% 0.097 257.5);
+  --color-brand-hover: oklch(29% 0.09 257.5);
+  --color-brand-soft: oklch(95% 0.022 257.5);
+  --color-brand-accent: oklch(58.9% 0.205 32.7);
+  /* Chữ và biểu tượng trên nền đậm (brand, danger, ink). */
+  --color-on-brand: oklch(100% 0 0);
+
+  /* Nền và chữ (ngả xanh theo màu thương hiệu). */
+  --color-canvas: oklch(97.4% 0.006 257);
+  --color-surface: oklch(100% 0 0);
+  --color-fill: oklch(95.5% 0.009 257);
+  --color-fill-strong: oklch(91.5% 0.013 257);
+  --color-ink: oklch(23% 0.03 257);
+  --color-muted: oklch(46% 0.025 257);
+  --color-subtle: oklch(64% 0.018 257);
+  --color-line: oklch(91% 0.011 257);
+  --color-line-strong: oklch(83% 0.016 257);
+  --color-overlay: oklch(23% 0.03 257 / 45%);
+
+  /* Ngữ nghĩa: chữ đạt tương phản AA trên nền trắng và trên bản -soft. */
+  --color-success: oklch(48% 0.12 152);
+  --color-success-soft: oklch(95.5% 0.04 152);
+  --color-warning: oklch(52% 0.12 65);
+  --color-warning-soft: oklch(96% 0.05 85);
+  --color-danger: oklch(51% 0.19 25);
+  --color-danger-soft: oklch(96% 0.025 25);
+  --color-info: oklch(49% 0.13 245);
+  --color-info-soft: oklch(95.5% 0.03 245);
 }

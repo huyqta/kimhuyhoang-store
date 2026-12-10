@@ -37,6 +37,7 @@ function ScaledInput<Value extends number | null>({
   return (
     <TextField
       autoComplete="off"
+      className="text-right tabular-nums"
       value={text}
       onFocus={(event) => {
         event.target.select()

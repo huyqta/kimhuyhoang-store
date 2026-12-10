@@ -8,6 +8,7 @@ import { useWarehouses } from '../../stores/queries'
 import { useTransferDocs } from '../transfer-queries'
 import { DocRow } from './DocRow'
 import { MoreButton } from './SettledDocParts'
+import { buttonClass } from '../../../components/ui/button'
 
 function Results() {
   const { data, error, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useTransferDocs()
@@ -16,11 +17,11 @@ function Results() {
 
   if (!data) return error ? <LoadError error={error} onRetry={() => void refetch()} /> : <Loading />
   const docs = data.pages.flatMap((page) => page.items)
-  if (docs.length === 0) return <p className="text-ink/70">{t.transferDocs.empty}</p>
+  if (docs.length === 0) return <p className="text-muted">{t.transferDocs.empty}</p>
 
   return (
     <>
-      <ul aria-label={t.transferDocs.title} className="w-full divide-y divide-ink/10 border-y border-ink/10">
+      <ul aria-label={t.transferDocs.title} className="w-full divide-y divide-line border-y border-line">
         {docs.map((doc) => (
           <DocRow
             key={doc.id}
@@ -48,10 +49,7 @@ export function TransferDocList() {
   return (
     <section className="flex max-w-2xl flex-col items-start gap-3">
       <h2 className="text-xl font-semibold">{t.transferDocs.title}</h2>
-      <Link
-        href="/inventory-docs/transfer/"
-        className="inline-flex min-h-11 items-center rounded-md bg-accent px-4 text-sm font-medium text-white"
-      >
+      <Link href="/inventory-docs/transfer/" className={buttonClass()}>
         {t.transferDocs.add}
       </Link>
       <Results />

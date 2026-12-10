@@ -11,6 +11,9 @@ export const t = {
     delete: 'Xoá',
     deactivate: 'Ngừng',
     reactivate: 'Mở lại',
+    notifications: 'Thông báo',
+    savedToast: 'Đã lưu thay đổi',
+    doneToast: 'Đã thực hiện xong',
   },
   errors: {
     network: 'Không kết nối được máy chủ. Hãy kiểm tra mạng rồi thử lại.',
@@ -85,6 +88,19 @@ export const t = {
   nav: {
     label: 'Menu chính',
     open: 'Mở menu',
+    collapse: 'Thu gọn menu',
+    expand: 'Mở rộng menu',
+    groups: {
+      overview: 'Tổng quan',
+      sales: 'Bán hàng',
+      inventory: 'Kho hàng',
+      admin: 'Quản trị',
+    },
+    search: 'Tìm chức năng…',
+    searchShortcut: 'Ctrl K',
+    palette: 'Đi tới chức năng',
+    paletteInput: 'Tên chức năng',
+    paletteEmpty: 'Không có chức năng phù hợp.',
     dashboard: 'Tổng quan',
     products: 'Hàng hoá',
     stores: 'Cửa hàng & kho',
@@ -491,7 +507,6 @@ export const t = {
     debtTitle: 'Công nợ',
     defaultDebtLimit: 'Hạn mức nợ mặc định (đồng)',
     defaultDebtLimitHint: 'Áp dụng cho khách tạo từ nay về sau. Khách đã có giữ nguyên hạn mức.',
-    saved: 'Đã lưu.',
   },
   pages: {
     underConstruction: 'Chức năng này đang được xây dựng.',

@@ -2,6 +2,7 @@ import { t } from '../../i18n/vi'
 import { errorMessage } from '../../lib/api/errors'
 import { Button } from './button'
 import { ErrorAlert } from './error-alert'
+import { notifySuccess } from './toast'
 
 interface ConfirmProps {
   question: string
@@ -18,7 +19,7 @@ interface ConfirmProps {
 export function Confirm({ question, confirmLabel, action, onDone }: Readonly<ConfirmProps>) {
   return (
     <>
-      <p>{question}</p>
+      <p className="text-muted">{question}</p>
       {action.error && <ErrorAlert message={errorMessage(action.error)} />}
       <div className="flex justify-end gap-2">
         <Button variant="outline" onClick={onDone}>
@@ -27,7 +28,12 @@ export function Confirm({ question, confirmLabel, action, onDone }: Readonly<Con
         <Button
           disabled={action.isPending}
           onClick={() => {
-            action.mutate(undefined, { onSuccess: onDone })
+            action.mutate(undefined, {
+              onSuccess: () => {
+                notifySuccess(t.common.doneToast)
+                onDone()
+              },
+            })
           }}
         >
           {confirmLabel}

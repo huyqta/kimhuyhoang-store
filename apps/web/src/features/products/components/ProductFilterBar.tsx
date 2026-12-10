@@ -55,7 +55,7 @@ export function ProductFilterBar({ filters, categories, onChange }: Readonly<Pro
       <label className="flex min-h-11 items-center gap-3">
         <input
           type="checkbox"
-          className="size-5 accent-accent"
+          className="size-5 accent-brand"
           checked={filters.lowStock}
           onChange={(event) => {
             set({ lowStock: event.target.checked })

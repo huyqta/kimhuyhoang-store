@@ -9,26 +9,53 @@ import {
   ShoppingCart,
   Store,
   Users,
+  type LucideIcon,
 } from 'lucide-react'
 import { t } from '../../i18n/vi'
 
+type NavGroup = keyof typeof t.nav.groups
+
+export interface NavItem {
+  href: string
+  label: string
+  icon: LucideIcon
+  adminOnly: boolean
+  group: NavGroup
+}
+
 /** Vai trò theo bảng màn hình ở docs/spec/05-man-hinh.md. Chỉ để dễ dùng; quyền thật nằm ở API. */
-const NAV_ITEMS = [
-  { href: '/', label: t.nav.dashboard, icon: LayoutDashboard, adminOnly: false },
-  { href: '/products', label: t.nav.products, icon: Package, adminOnly: false },
-  { href: '/stores', label: t.nav.stores, icon: Store, adminOnly: true },
-  { href: '/inventory-docs', label: t.nav.inventoryDocs, icon: ArrowLeftRight, adminOnly: true },
-  { href: '/pos', label: t.nav.pos, icon: ShoppingCart, adminOnly: false },
-  { href: '/sales', label: t.nav.sales, icon: History, adminOnly: false },
-  { href: '/customers', label: t.nav.customers, icon: Users, adminOnly: false },
-  { href: '/reports', label: t.nav.reports, icon: ChartColumn, adminOnly: true },
-  { href: '/settings', label: t.nav.settings, icon: Settings, adminOnly: true },
+const NAV_ITEMS: NavItem[] = [
+  { href: '/', label: t.nav.dashboard, icon: LayoutDashboard, adminOnly: false, group: 'overview' },
+  { href: '/pos', label: t.nav.pos, icon: ShoppingCart, adminOnly: false, group: 'sales' },
+  { href: '/sales', label: t.nav.sales, icon: History, adminOnly: false, group: 'sales' },
+  { href: '/customers', label: t.nav.customers, icon: Users, adminOnly: false, group: 'sales' },
+  { href: '/products', label: t.nav.products, icon: Package, adminOnly: false, group: 'inventory' },
+  {
+    href: '/inventory-docs',
+    label: t.nav.inventoryDocs,
+    icon: ArrowLeftRight,
+    adminOnly: true,
+    group: 'inventory',
+  },
+  { href: '/reports', label: t.nav.reports, icon: ChartColumn, adminOnly: true, group: 'admin' },
+  { href: '/stores', label: t.nav.stores, icon: Store, adminOnly: true, group: 'admin' },
+  { href: '/settings', label: t.nav.settings, icon: Settings, adminOnly: true, group: 'admin' },
 ]
 
 export const ACCOUNT_PATH = '/account'
 
-export const navFor = (role: CurrentUser['role']) =>
+export const navFor = (role: CurrentUser['role']): NavItem[] =>
   NAV_ITEMS.filter((item) => role === 'ADMIN' || !item.adminOnly)
+
+/** Menu chia nhóm theo nghiệp vụ; nhóm không còn mục nào (theo vai trò) thì bỏ. */
+export const navGroupsFor = (role: CurrentUser['role']) =>
+  (Object.keys(t.nav.groups) as NavGroup[])
+    .map((group) => ({
+      group,
+      label: t.nav.groups[group],
+      items: navFor(role).filter((item) => item.group === group),
+    }))
+    .filter(({ items }) => items.length > 0)
 
 /** `trailingSlash: true` làm đường dẫn có dấu `/` cuối; bỏ đi để so với `href`. */
 export const normalizePath = (pathname: string) => pathname.replace(/(?<=.)\/$/, '')

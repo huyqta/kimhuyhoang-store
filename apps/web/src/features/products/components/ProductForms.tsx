@@ -101,7 +101,7 @@ export function CreateProductForm({ categories, onDone }: Readonly<FormProps>) {
 
   return (
     <FormShell form={form} save={useCreateProduct()} onDone={onDone}>
-      <p className="text-sm text-ink/70">{t.products.codeAuto}</p>
+      <p className="text-sm text-muted">{t.products.codeAuto}</p>
       <ProfileFields categories={categories} />
       <NumberField name="costPrice" label={t.products.initialCostPrice} />
     </FormShell>
@@ -127,7 +127,7 @@ export function EditProductForm({
       onDone={onDone}
     >
       <ProfileFields categories={categories} />
-      <p className="text-sm text-ink/70">{t.products.costPriceFixed(formatMoney(product.costPrice))}</p>
+      <p className="text-sm text-muted">{t.products.costPriceFixed(formatMoney(product.costPrice))}</p>
     </FormShell>
   )
 }

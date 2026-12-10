@@ -33,7 +33,7 @@ export function ProductImageField({ product }: Readonly<{ product: ProductForAdm
             type="file"
             accept="image/*"
             disabled={busy}
-            className="w-full text-sm file:mr-2 file:min-h-11 file:rounded-md file:border file:border-ink/20 file:bg-white file:px-3"
+            className="w-full text-sm file:mr-2 file:min-h-11 file:rounded-md file:border file:border-line-strong file:bg-surface file:px-3"
             onChange={(event) => {
               const [file] = event.target.files ?? []
               // Xoá lựa chọn để chọn lại đúng file đó vẫn chạy.
@@ -57,7 +57,7 @@ export function ProductImageField({ product }: Readonly<{ product: ProductForAdm
           )}
         </div>
       </div>
-      <p className="text-sm text-ink/70" role="status">
+      <p className="text-sm text-muted" role="status">
         {busy ? t.common.saving : t.products.imageHint}
       </p>
       {error && <ErrorAlert message={error} />}

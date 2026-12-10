@@ -2,6 +2,7 @@
 
 import { hashKey, MutationCache, QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
+import { Toaster } from '../components/ui/toast'
 import { currentUserKey } from '../features/auth/queries'
 import { ApiError, isUnauthenticated } from '../lib/api/errors'
 
@@ -30,5 +31,10 @@ function createQueryClient(): QueryClient {
 
 export function Providers({ children }: Readonly<{ children: ReactNode }>) {
   const [client] = useState(createQueryClient)
-  return <QueryClientProvider client={client}>{children}</QueryClientProvider>
+  return (
+    <QueryClientProvider client={client}>
+      {children}
+      <Toaster />
+    </QueryClientProvider>
+  )
 }

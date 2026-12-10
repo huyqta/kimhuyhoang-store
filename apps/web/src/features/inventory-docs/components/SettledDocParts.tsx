@@ -62,11 +62,11 @@ interface ReadOnlyLinesProps {
 /** Dòng hàng của phiếu đã lưu. */
 export function ReadOnlyLines({ label, items }: Readonly<ReadOnlyLinesProps>) {
   return (
-    <ul aria-label={label} className="divide-y divide-ink/10 border-y border-ink/10">
+    <ul aria-label={label} className="divide-y divide-line border-y border-line">
       {items.map((item) => (
         <li key={item.productId} className="flex flex-wrap items-baseline gap-x-4 py-2">
           <span className="font-medium">{item.productName}</span>
-          <span className="text-sm">{`${formatQuantity(item.quantity)} ${item.unit}`}</span>
+          <span className="text-sm tabular-nums">{`${formatQuantity(item.quantity)} ${item.unit}`}</span>
         </li>
       ))}
     </ul>
@@ -175,7 +175,7 @@ export function SettledDocFooter<V>({ save, note, submit }: Readonly<FooterProps
   return (
     <>
       {Boolean(save.error) && <ErrorAlert message={errorMessage(save.error)} />}
-      <p className="text-sm text-ink/70">{note}</p>
+      <p className="text-sm text-muted">{note}</p>
       <Button type="submit" className="self-start" disabled={save.isPending}>
         {save.isPending ? t.common.saving : submit}
       </Button>

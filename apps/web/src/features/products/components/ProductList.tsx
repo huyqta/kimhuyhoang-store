@@ -29,11 +29,11 @@ function Results({ filters, categories }: Readonly<{ filters: ProductFilters; ca
 
   if (!data) return error ? <LoadError error={error} onRetry={() => void refetch()} /> : <Loading />
   const products = data.pages.flatMap((page) => page.items)
-  if (products.length === 0) return <p className="text-ink/70">{t.products.empty}</p>
+  if (products.length === 0) return <p className="text-muted">{t.products.empty}</p>
 
   return (
     <>
-      <ul aria-label={t.nav.products} className="w-full divide-y divide-ink/10 border-y border-ink/10">
+      <ul aria-label={t.nav.products} className="w-full divide-y divide-line border-y border-line">
         {products.map((product) => (
           <ProductRow key={product.id} product={product} categories={categories} />
         ))}

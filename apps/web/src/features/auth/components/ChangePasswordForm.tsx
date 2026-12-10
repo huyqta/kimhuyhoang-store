@@ -28,7 +28,7 @@ export function ChangePasswordForm() {
         })(event)
       }}
     >
-      <p className="text-sm text-ink/70">{t.account.changePasswordHint}</p>
+      <p className="text-sm text-muted">{t.account.changePasswordHint}</p>
       <TextField
         label={t.account.currentPassword}
         type="password"
