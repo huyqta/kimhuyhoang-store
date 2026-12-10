@@ -1,6 +1,5 @@
 import type { CreateInvoiceInput } from '@kimhuyhoang/shared'
 import { useSyncExternalStore } from 'react'
-import { ApiError } from '../../lib/api/errors'
 import type { Cart } from './cart'
 
 export interface SendingSale {
@@ -46,12 +45,3 @@ export const useUnsentSale = (key: string) =>
     () => unsentSale(key),
     () => undefined,
   )
-
-/**
- * Máy chủ có thể đã lưu mà trình duyệt không biết: mất mạng hoặc lỗi 5xx. Khi gửi lại, 401 và 403
- * bị từ chối trước khi máy chủ tìm đơn cũ nên vẫn chưa biết gì thêm.
- */
-export function mayBeSaved(error: Error, { isResend }: SendingSale): boolean {
-  if (!(error instanceof ApiError) || error.status >= 500) return true
-  return isResend && (error.status === 401 || error.status === 403)
-}

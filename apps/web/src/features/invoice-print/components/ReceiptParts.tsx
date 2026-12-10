@@ -3,7 +3,9 @@ import { formatMoney, formatVnDate, type InvoiceReceipt } from '@kimhuyhoang/sha
 import { cn } from '../../../components/ui/cn'
 import { t } from '../../../i18n/vi'
 
-export function StoreHeading({ store }: Readonly<Pick<InvoiceReceipt, 'store'>>) {
+export function StoreHeading({
+  store,
+}: Readonly<{ store: Pick<InvoiceReceipt['store'], 'name' | 'address' | 'phone'> }>) {
   return (
     <header className="text-center">
       <p className="text-base font-bold uppercase">{store.name}</p>
@@ -36,7 +38,11 @@ export function InvoiceHeading({ receipt }: Readonly<{ receipt: InvoiceReceipt }
   )
 }
 
-function Row({ label, amount, strong }: Readonly<{ label: string; amount: number; strong?: boolean }>) {
+export function Row({
+  label,
+  amount,
+  strong,
+}: Readonly<{ label: string; amount: number; strong?: boolean }>) {
   return (
     <div className={cn('flex justify-between gap-4', strong && 'text-sm font-bold')}>
       <dt>{label}</dt>

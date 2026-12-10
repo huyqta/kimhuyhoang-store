@@ -1,8 +1,8 @@
 import { type Customer, mergeCatalog, type PosCatalog } from '@kimhuyhoang/shared'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../lib/api/client'
-import { unwrap } from '../../lib/api/errors'
-import { holdSale, mayBeSaved, type SendingSale } from './unsent-sale'
+import { mayBeSaved, unwrap } from '../../lib/api/errors'
+import { holdSale, type SendingSale } from './unsent-sale'
 
 const catalogKey = ['pos', 'catalog'] as const
 const REFRESH_MS = 120_000
@@ -67,7 +67,7 @@ export function useCreateInvoice(key: string) {
       holdSale(key, { ...sale, status: 'saved', invoiceNo, total })
     },
     onError: (error, sale) => {
-      holdSale(key, mayBeSaved(error, sale) ? { ...sale, status: 'uncertain' } : undefined)
+      holdSale(key, mayBeSaved(error, sale.isResend) ? { ...sale, status: 'uncertain' } : undefined)
     },
     // Cả khi lỗi: tồn hoặc dư nợ đang hiện có thể đã cũ.
     onSettled: () => {

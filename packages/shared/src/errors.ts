@@ -8,6 +8,8 @@ export const ErrorCode = {
   DebtLimitExceeded: 'DEBT_LIMIT_EXCEEDED',
   DebtCustomerRequired: 'DEBT_CUSTOMER_REQUIRED',
   DocumentCompleted: 'DOCUMENT_COMPLETED',
+  DebtPaymentExceeded: 'DEBT_PAYMENT_EXCEEDED',
+  InvoiceHasPayments: 'INVOICE_HAS_PAYMENTS',
   DuplicateBarcode: 'DUPLICATE_BARCODE',
   CannotDeactivateSelf: 'CANNOT_DEACTIVATE_SELF',
   CannotModifySelf: 'CANNOT_MODIFY_SELF',

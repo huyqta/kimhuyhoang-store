@@ -5,7 +5,7 @@ import { categories, products, storePrices } from '../../src/db/schema/catalog'
 import { customerDebtLedger, customers, debtPayments } from '../../src/db/schema/customers'
 import { auditLogs, docCounters } from '../../src/db/schema/documents'
 import { inventoryDocItems, inventoryDocs, stockMovements } from '../../src/db/schema/inventory'
-import { invoiceItems, invoices } from '../../src/db/schema/sales'
+import { debtPaymentAllocations, invoiceItems, invoices } from '../../src/db/schema/sales'
 import { settings } from '../../src/db/schema/settings'
 import { stock } from '../../src/db/schema/stock'
 import { stores, warehouses } from '../../src/db/schema/stores'
@@ -31,6 +31,7 @@ const TABLES = [
   customerDebtLedger,
   invoices,
   invoiceItems,
+  debtPaymentAllocations,
   settings,
 ].map((table) => getTableConfig(table))
 
@@ -63,6 +64,7 @@ describe('D1 sau khi áp migration', () => {
         'customer_debt_ledger_by_customer',
         'customers_phone',
         'customers_by_name',
+        'invoices_debt_by_customer',
       ]),
     )
   })

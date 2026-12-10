@@ -8,6 +8,7 @@ import { Confirm } from '../../../components/ui/confirm'
 import { FormDialog } from '../../../components/ui/form-dialog'
 import { IconButton } from '../../../components/ui/icon-button'
 import { t } from '../../../i18n/vi'
+import { CollectDebtButton } from '../../debt-payments/components/CollectDebtButton'
 import { useDeleteCustomer } from '../queries'
 import { EditCustomerForm } from './CustomerForms'
 
@@ -30,6 +31,7 @@ function RowActions({ customer, canDelete }: Readonly<{ customer: Customer; canD
   const { name } = customer
   return (
     <div className="flex justify-end">
+      <CollectDebtButton customer={customer} />
       <FormDialog
         title={t.customers.editTitle}
         trigger={<IconButton icon={Pencil} aria-label={t.customers.edit(name)} />}
