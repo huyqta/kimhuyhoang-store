@@ -17,7 +17,7 @@ import { ProductSearch } from './ProductSearch'
 
 const PAY_KEY = 'F9'
 
-export type SavedSale = Pick<Invoice, 'invoiceNo' | 'total'> & { change: number }
+export type SavedSale = Pick<Invoice, 'id' | 'invoiceNo' | 'total'> & { change: number }
 
 const isTextEntry = (target: EventTarget | null): target is HTMLElement =>
   (target instanceof HTMLInputElement && target.type !== 'checkbox') ||
@@ -93,7 +93,8 @@ export function Sale({ saleKey, products, onSaved }: Readonly<SaleProps>) {
   useEffect(() => {
     if (unsent?.status !== 'saved') return
     holdSale(saleKey, undefined)
-    onSaved({ invoiceNo: unsent.invoiceNo, total: unsent.total, change: unsent.change })
+    const { input, invoiceNo, total, change } = unsent
+    onSaved({ id: input.id, invoiceNo, total, change })
   }, [unsent, saleKey, onSaved])
 
   const pay = () => {

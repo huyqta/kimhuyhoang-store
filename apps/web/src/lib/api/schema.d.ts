@@ -5292,6 +5292,88 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/invoices/{id}/receipt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Dữ liệu in hoá đơn */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["InvoiceReceipt"];
+                    };
+                };
+                /** @description Dữ liệu không hợp lệ */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Chưa đăng nhập */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Nhân viên chưa chọn cửa hàng */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Không tìm thấy hoá đơn */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Lỗi hệ thống */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/pos/catalog": {
         parameters: {
             query?: never;
@@ -5884,6 +5966,48 @@ export interface components {
             paidCash: number;
             paidTransfer: number;
             allowOverLimit?: boolean;
+        };
+        InvoiceReceipt: {
+            id: string;
+            invoiceNo: string;
+            /** @enum {string} */
+            status: "DONE" | "CANCELLED";
+            warehouseId: string;
+            customerId: string | null;
+            subtotal: number;
+            discount: number;
+            total: number;
+            paidCash: number;
+            paidTransfer: number;
+            debtAmount: number;
+            soldAt: number;
+            createdAt: number;
+            createdBy: string;
+            items: {
+                productId: string;
+                productCode: string;
+                productName: string;
+                unit: string;
+                quantity: number;
+                unitPrice: number;
+                discount: number;
+                lineTotal: number;
+            }[];
+            store: {
+                name: string;
+                address: string;
+                phone: string;
+                receiptFooter: string;
+            };
+            sellerName: string;
+            customer: {
+                name: string;
+                phone: string | null;
+            } | null;
+            debt: {
+                before: number;
+                after: number;
+            } | null;
         };
         PosCatalog: {
             warehouseId: string;

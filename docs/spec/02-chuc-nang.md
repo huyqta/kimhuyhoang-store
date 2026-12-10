@@ -57,6 +57,8 @@
 - Mỗi giỏ hàng có sẵn mã hoá đơn (UUID v7) sinh trên trình duyệt; bấm Thanh toán hai lần hoặc mạng gửi lại cũng chỉ tạo một hoá đơn (R13).
   - Gửi mà không biết đã lưu hay chưa (mất mạng, lỗi máy chủ) thì khoá giỏ, chỉ cho gửi lại đúng đơn đó.
 - Lưu hoá đơn → tự trừ tồn ngay, cộng công nợ nếu có; in hoá đơn khổ K80 hoặc A5, hiện nợ cũ và nợ mới.
+  - Nợ cũ và nợ mới là số tại thời điểm lập hoá đơn, nên in lại sau khi khách trả nợ vẫn ra như bản đầu. Hoá đơn đã huỷ in ra có ghi rõ đã huỷ.
+  - User in được hoá đơn của mình ở cửa hàng đang làm việc; Admin in được mọi hoá đơn.
 - Trả hàng: phiếu trả gắn với hoá đơn gốc, cộng lại tồn; nếu hoá đơn gốc còn nợ thì trừ vào nợ trước, sau đó mới hoàn tiền.
 
 ## F6. Lịch sử

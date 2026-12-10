@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { DocLineView } from './doc-lines'
 import { Id } from './id'
 import { Amount } from './products'
+import { Store } from './stores'
 
 // Giới hạn cỡ một chứng từ: CPU và số dòng ghi D1 của một request.
 const INVOICE_MAX_ITEMS = 100
@@ -78,3 +79,15 @@ export const Invoice = z
   .meta({ id: 'Invoice' })
 
 export type Invoice = z.infer<typeof Invoice>
+
+/** F5: mọi thứ cần để in một hoá đơn, đọc một lần. */
+export const InvoiceReceipt = Invoice.extend({
+  store: Store.pick({ name: true, address: true, phone: true, receiptFooter: true }),
+  sellerName: z.string(),
+  /** `null`: khách lẻ. */
+  customer: z.object({ name: z.string(), phone: z.string().nullable() }).nullable(),
+  /** R11: dư nợ của khách ngay trước và sau hoá đơn này; `null` với khách lẻ. */
+  debt: z.object({ before: z.number().int(), after: z.number().int() }).nullable(),
+}).meta({ id: 'InvoiceReceipt' })
+
+export type InvoiceReceipt = z.infer<typeof InvoiceReceipt>

@@ -26,7 +26,7 @@ export async function createInvoice(
 ): Promise<{ invoice: Invoice; replayed: boolean }> {
   const { db } = deps
   const storeId = workingStore(actor)
-  const read = () => readInvoice(db, { id: input.id, storeId, createdBy: actor.userId })
+  const read = () => readInvoice(db, input.id, { storeId, createdBy: actor.userId })
   // R13: đọc trước các kiểm tra phụ thuộc thời điểm (ngày bán, vai trò, kho), nếu không lần gửi
   // lại có thể báo lỗi dù hoá đơn đã lưu. Hai request cùng lúc vẫn do khoá chính trong batch chặn.
   const existing = await read()

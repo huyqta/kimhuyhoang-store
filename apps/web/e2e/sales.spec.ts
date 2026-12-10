@@ -157,6 +157,32 @@ test('sửa giỏ, cảnh báo vượt tồn và ghi nợ cho khách', async ({ 
   await page.getByRole('button', { name: t.pos.pay }).click()
 
   await expect(savedNotice(page)).toContainText('15.000đ')
+
+  // In hoá đơn vừa bán ở tab mới.
+  const opening = page.waitForEvent('popup')
+  await savedNotice(page).getByRole('link', { name: t.print.open }).click()
+  const printPage = await opening
+  const k80 = printPage.getByRole('article', { name: t.print.papers.k80 })
+  await expect(k80).toContainText(STORES.first.name)
+  await expect(k80).toContainText('HD-CH01-')
+  await expect(k80).toContainText(t.print.customer(DEBTOR.name))
+  await expect(k80.getByRole('listitem')).toContainText(BOOK.name)
+  const totals = k80.getByLabel(t.print.totals)
+  await expect(totals).toContainText(`${t.print.total}15.000đ`)
+  await expect(totals).toContainText(`${t.print.paid}5.000đ`)
+  await expect(totals).toContainText(`${t.print.debtBefore}0đ`)
+  await expect(totals).toContainText(`${t.print.debtAfter}10.000đ`)
+
+  await printPage.getByRole('radio', { name: t.print.papers.a5 }).check()
+  const a5 = printPage.getByRole('article', { name: t.print.papers.a5 })
+  await expect(a5.getByRole('row').filter({ hasText: BOOK.name })).toContainText('20.000đ')
+  // In lại sau này: tải lại trang vẫn ra hoá đơn đó, đúng khổ đã chọn.
+  await printPage.reload()
+  await expect(a5).toContainText(`${t.print.debtAfter}10.000đ`)
+  // Bản in chỉ có tờ hoá đơn, không có nút.
+  await printPage.emulateMedia({ media: 'print' })
+  await expect(a5).toBeVisible()
+  await expect(printPage.getByRole('button', { name: t.print.print })).toBeHidden()
 })
 
 test('R13: mất mạng sau khi máy chủ đã lưu, gửi lại chỉ có một hoá đơn', async ({ page }) => {

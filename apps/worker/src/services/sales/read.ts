@@ -22,10 +22,14 @@ export async function sellingWarehouse(db: Database, storeId: string): Promise<s
   return row.id
 }
 
-/** Hoá đơn bán của đúng cửa hàng và người tạo (R12); `undefined` nếu không thấy. */
+/** R12: phạm vi hoá đơn người gọi được thấy; `'all'` chỉ dành cho Admin. */
+export type InvoiceScope = { storeId: string; createdBy: string } | 'all'
+
+/** Hoá đơn bán trong phạm vi được thấy; `undefined` nếu không thấy. */
 export async function readInvoice(
   db: Database,
-  { id, storeId, createdBy }: { id: string; storeId: string; createdBy: string },
+  id: string,
+  scope: InvoiceScope,
 ): Promise<Invoice | undefined> {
   const row = await db
     .select()
@@ -33,9 +37,10 @@ export async function readInvoice(
     .where(
       and(
         eq(invoices.id, id),
-        eq(invoices.storeId, storeId),
-        eq(invoices.createdBy, createdBy),
         eq(invoices.type, 'SALE'),
+        scope === 'all'
+          ? undefined
+          : and(eq(invoices.storeId, scope.storeId), eq(invoices.createdBy, scope.createdBy)),
       ),
     )
     .get()

@@ -37,3 +37,11 @@
   --color-info: oklch(49% 0.13 245);
   --color-info-soft: oklch(95.5% 0.03 245);
 }
+
+/* In ra giấy: chữ và đường kẻ đen tuyền (máy in nhiệt in màu xám thành chấm mờ), nền trắng. */
+@media print {
+  :root {
+    --color-ink: oklch(0% 0 0);
+    --color-canvas: oklch(100% 0 0);
+  }
+}

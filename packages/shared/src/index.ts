@@ -151,7 +151,7 @@ export {
   UpdateCustomerInput,
 } from './schemas/customers'
 export { Settings } from './schemas/settings'
-export { CreateInvoiceInput, Invoice, INVOICE_MAX_BACKDATE_DAYS } from './schemas/invoices'
+export { CreateInvoiceInput, Invoice, INVOICE_MAX_BACKDATE_DAYS, InvoiceReceipt } from './schemas/invoices'
 export { DbCheck, Health } from './schemas/system'
 export { normalizeVietnamese } from './text'
 export { newUuid } from './uuid'
