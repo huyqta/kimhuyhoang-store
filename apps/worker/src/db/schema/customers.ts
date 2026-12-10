@@ -1,0 +1,100 @@
+import { sql } from 'drizzle-orm'
+import { check, index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import { bare, cancelInfo, isInteger, isNonNegativeInteger, isPositiveInteger } from './checks'
+import { stores } from './stores'
+import { users } from './users'
+
+/** Khách hàng dùng chung tất cả cửa hàng. */
+export const customers = sqliteTable(
+  'customers',
+  {
+    id: text('id').primaryKey(),
+    code: text('code').notNull().unique(),
+    name: text('name').notNull(),
+    /** Không bắt buộc, nhưng khách phải có số mới được ghi nợ (service bán hàng kiểm tra). */
+    phone: text('phone'),
+    address: text('address'),
+    groupName: text('group_name'),
+    debtLimit: integer('debt_limit').notNull().default(0),
+    /** R11: bản lưu nhanh của tổng `customer_debt_ledger.amount`, cập nhật cùng batch. */
+    debtBalance: integer('debt_balance').notNull().default(0),
+    note: text('note').notNull().default(''),
+    createdAt: integer('created_at').notNull(),
+  },
+  (table) => [
+    uniqueIndex('customers_phone').on(table.phone),
+    // Khách không có số điện thoại lưu NULL: chuỗi rỗng sẽ đụng UNIQUE.
+    check('customers_phone_not_empty', sql`${bare(table.phone)} <> ''`),
+    isNonNegativeInteger('customers_debt_limit_valid', table.debtLimit),
+    isInteger('customers_debt_balance_integer', table.debtBalance),
+  ],
+)
+
+/** Phiếu thu nợ. Đã lưu thì không sửa; sai thì huỷ (R5). */
+export const debtPayments = sqliteTable(
+  'debt_payments',
+  {
+    id: text('id').primaryKey(),
+    /** R8: số chứng từ do `buildDocNumber` sinh trong cùng batch. */
+    docNo: text('doc_no').notNull().unique(),
+    customerId: text('customer_id')
+      .notNull()
+      .references(() => customers.id),
+    /** Cửa hàng thu tiền, có thể khác nơi phát sinh nợ (R11). */
+    storeId: text('store_id')
+      .notNull()
+      .references(() => stores.id),
+    amount: integer('amount').notNull(),
+    method: text('method', { enum: ['CASH', 'TRANSFER'] }).notNull(),
+    note: text('note'),
+    status: text('status', { enum: ['DONE', 'CANCELLED'] }).notNull(),
+    createdBy: text('created_by')
+      .notNull()
+      .references(() => users.id),
+    createdAt: integer('created_at').notNull(),
+    cancelledBy: text('cancelled_by').references(() => users.id),
+    cancelledAt: integer('cancelled_at'),
+  },
+  (table) => [
+    isPositiveInteger('debt_payments_amount_valid', table.amount),
+    check('debt_payments_method_valid', sql`${bare(table.method)} IN ('CASH', 'TRANSFER')`),
+    check('debt_payments_status_valid', sql`${bare(table.status)} IN ('DONE', 'CANCELLED')`),
+    cancelInfo('debt_payments_cancel_info', table),
+  ],
+)
+
+/** Sổ công nợ (R11). Chỉ thêm, không sửa. */
+export const customerDebtLedger = sqliteTable(
+  'customer_debt_ledger',
+  {
+    id: text('id').primaryKey(),
+    customerId: text('customer_id')
+      .notNull()
+      .references(() => customers.id),
+    storeId: text('store_id')
+      .notNull()
+      .references(() => stores.id),
+    /** Dương là ghi nợ, âm là thu nợ. */
+    amount: integer('amount').notNull(),
+    balanceAfter: integer('balance_after').notNull(),
+    refType: text('ref_type', { enum: ['INVOICE', 'PAYMENT', 'ADJUSTMENT'] }).notNull(),
+    /** Không có khoá ngoại: trỏ tới bảng khác nhau tuỳ `ref_type`. */
+    refId: text('ref_id').notNull(),
+    createdBy: text('created_by')
+      .notNull()
+      .references(() => users.id),
+    createdAt: integer('created_at').notNull(),
+  },
+  (table) => [
+    index('customer_debt_ledger_by_customer').on(table.customerId, table.createdAt),
+    check(
+      'customer_debt_ledger_amount_valid',
+      sql`typeof(${bare(table.amount)}) = 'integer' AND ${bare(table.amount)} <> 0`,
+    ),
+    isInteger('customer_debt_ledger_balance_integer', table.balanceAfter),
+    check(
+      'customer_debt_ledger_ref_type_valid',
+      sql`${bare(table.refType)} IN ('INVOICE', 'PAYMENT', 'ADJUSTMENT')`,
+    ),
+  ],
+)
