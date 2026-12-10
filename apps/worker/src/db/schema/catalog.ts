@@ -58,6 +58,8 @@ export const products = sqliteTable(
     uniqueIndex('products_barcode').on(table.barcode),
     // Thứ tự của danh sách hàng.
     index('products_by_name').on(table.nameUnaccent, table.id),
+    // Bản cập nhật của danh mục bán hàng.
+    index('products_by_updated_at').on(table.updatedAt),
     // Lọc theo nhóm, và kiểm tra khoá ngoại khi xoá nhóm.
     index('products_category_id').on(table.categoryId),
     // Hàng không có barcode lưu NULL: chuỗi rỗng sẽ đụng UNIQUE.

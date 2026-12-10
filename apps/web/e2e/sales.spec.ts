@@ -1,0 +1,192 @@
+// Tên file đứng sau products.spec.ts: spec đó đòi danh sách hàng trống.
+import { expect, test, type Page } from '@playwright/test'
+import { t } from '../src/i18n/vi'
+import { ACCOUNTS, STORES } from './accounts'
+import { logIn, pickStore } from './session'
+
+const PEN = { code: 'POSBUT', barcode: '8930000000017', name: 'Bút bán hàng E2E', salePrice: 5000 }
+const BOOK = { code: 'POSVO', barcode: '8930000000024', name: 'Vở bán hàng E2E', salePrice: 12_000 }
+const RULER = { code: 'POSTHUOC', barcode: '', name: 'Thước bán hàng E2E', salePrice: 7000 }
+const DEBTOR = { name: 'Khách nợ POS E2E', phone: '0911222333' }
+
+const post = (page: Page, path: string, data: unknown) =>
+  page.request.post(`/api/v1${path}`, { headers: { origin: new URL(page.url()).origin }, data })
+
+const search = (page: Page) => page.getByRole('combobox', { name: t.pos.search })
+const cartLine = (page: Page, name: string) =>
+  page.getByRole('list', { name: t.pos.cart }).getByRole('listitem', { name })
+const total = (page: Page) => page.getByRole('status', { name: t.pos.total })
+const savedNotice = (page: Page) => page.getByRole('status').filter({ hasText: 'HD-CH01-' })
+
+/** Gõ rồi Enter, đúng như máy quét mã vạch. */
+async function scan(page: Page, text: string) {
+  await expect(search(page)).toBeFocused()
+  await page.keyboard.type(text)
+  await page.keyboard.press('Enter')
+}
+
+async function openPos(page: Page) {
+  await logIn(page, ACCOUNTS.oneStore.username)
+  await page
+    .getByRole('navigation', { name: t.nav.label })
+    .getByRole('link', { name: t.nav.pos, exact: true })
+    .click()
+  await expect(search(page)).toBeFocused()
+}
+
+async function stockOf(page: Page, code: string) {
+  const response = await page.request.get('/api/v1/pos/catalog')
+  const { items } = (await response.json()) as { items: { code: string; stock: number }[] }
+  return items.find((item) => item.code === code)?.stock
+}
+
+/** Ba mặt hàng, mỗi thứ 10 cái trong kho bán hàng của cửa hàng 1, và một khách được nợ. */
+test.beforeAll(async ({ browser }) => {
+  const page = await browser.newPage()
+  await logIn(page, ACCOUNTS.admin.username)
+  await pickStore(page, STORES.first.name)
+  await expect(page.getByRole('navigation', { name: t.nav.label })).toBeVisible()
+
+  const ids: string[] = []
+  for (const product of [PEN, BOOK, RULER]) {
+    const created = await post(page, '/products', {
+      ...product,
+      categoryId: null,
+      unit: 'cái',
+      costPrice: 1000,
+      minStock: 0,
+      note: '',
+    })
+    expect(created.status()).toBe(201)
+    ids.push(((await created.json()) as { id: string }).id)
+  }
+  const catalog = await page.request.get('/api/v1/pos/catalog')
+  const { warehouseId } = (await catalog.json()) as { warehouseId: string }
+  const imported = await post(page, '/import-docs', {
+    id: crypto.randomUUID(),
+    warehouseId,
+    reason: 'OPENING_STOCK',
+    supplierName: '',
+    note: '',
+    status: 'DONE',
+    items: ids.map((productId) => ({ productId, quantity: 10_000, unitPrice: 1000 })),
+  })
+  expect(imported.status()).toBe(201)
+  const customer = await post(page, '/customers', {
+    ...DEBTOR,
+    address: '',
+    groupName: '',
+    note: '',
+    debtLimit: 1_000_000,
+  })
+  expect(customer.status()).toBe(201)
+  await page.close()
+})
+
+test('nhân viên bán đơn 3 món hoàn toàn bằng bàn phím', async ({ page }) => {
+  await openPos(page)
+
+  await scan(page, PEN.barcode)
+  // Quét lại cùng mã thì tăng số lượng.
+  await scan(page, PEN.barcode)
+  await expect(cartLine(page, PEN.name).getByLabel(t.pos.quantity)).toHaveValue('2')
+  // Gõ tên không dấu.
+  await scan(page, 'vo ban')
+  await scan(page, RULER.code.toLowerCase())
+  await expect(total(page)).toHaveText('29.000đ')
+
+  // Chỉ trùng phần đầu của mã thì Enter không đoán.
+  await scan(page, PEN.barcode.slice(0, -1))
+  await expect(total(page)).toHaveText('29.000đ')
+  await search(page).fill('')
+
+  // Sửa số lượng xong bấm Enter là quét tiếp được.
+  await cartLine(page, RULER.name).getByLabel(t.pos.quantity).focus()
+  await page.keyboard.press('Enter')
+  await expect(search(page)).toBeFocused()
+
+  await page.getByLabel(t.pos.cashGiven).focus()
+  await page.keyboard.type('50000')
+  await expect(page.getByLabel(t.pos.summary)).toContainText('21.000đ')
+  await page.keyboard.press('F9')
+
+  await expect(savedNotice(page)).toContainText('29.000đ')
+  await expect(savedNotice(page)).toContainText(t.pos.giveChange('21.000đ'))
+  // Giỏ trống, con trỏ về ô tìm để bán đơn tiếp.
+  await expect(page.getByRole('list', { name: t.pos.cart })).toHaveCount(0)
+  await expect(search(page)).toBeFocused()
+  await expect.poll(() => stockOf(page, PEN.code)).toBe(8000)
+})
+
+test('sửa giỏ, cảnh báo vượt tồn và ghi nợ cho khách', async ({ page }) => {
+  await openPos(page)
+  await scan(page, BOOK.barcode)
+  const line = cartLine(page, BOOK.name)
+
+  await line.getByLabel(t.pos.quantity).fill('50')
+  await expect(line.getByText(t.pos.overStock)).toBeVisible()
+  await line.getByLabel(t.pos.quantity).fill('2')
+  await expect(line.getByText(t.pos.overStock)).toHaveCount(0)
+  await line.getByLabel(t.pos.lineDiscount).fill('4000')
+  await page.getByLabel(t.pos.orderDiscount).fill('5000')
+  await expect(total(page)).toHaveText('15.000đ')
+
+  // Số chuyển khoản gõ sai thì chặn, không âm thầm tính là thu tiền mặt.
+  await page.getByLabel(t.pos.transfer).fill('15,000')
+  await expect(page.getByText(t.pos.paymentInvalid)).toBeVisible()
+  await expect(page.getByRole('button', { name: t.pos.pay })).toBeDisabled()
+  // Đang đứng trên một nút mà quét thì mã vẫn vào ô tìm.
+  await page.getByRole('button', { name: t.pos.transferAll }).click()
+  await page.keyboard.type(PEN.barcode)
+  await page.keyboard.press('Enter')
+  await expect(cartLine(page, PEN.name)).toBeVisible()
+  await page.getByRole('button', { name: t.pos.removeLine(PEN.name) }).click()
+  await page.getByLabel(t.pos.transfer).fill('')
+
+  // Khách lẻ trả thiếu thì không thanh toán được.
+  await page.getByLabel(t.pos.cashGiven).fill('5000')
+  await expect(page.getByText(t.pos.debtNeedsCustomer)).toBeVisible()
+  await expect(page.getByRole('button', { name: t.pos.pay })).toBeDisabled()
+
+  await page.getByLabel(t.customers.search).fill(DEBTOR.phone)
+  await page.getByRole('button', { name: t.customers.pick(DEBTOR.name) }).click()
+  await expect(page.getByRole('region', { name: t.customers.selected })).toContainText(
+    t.customers.debtOf('0đ'),
+  )
+  await expect(page.getByLabel(t.pos.summary)).toContainText('10.000đ')
+  await page.getByRole('button', { name: t.pos.pay }).click()
+
+  await expect(savedNotice(page)).toContainText('15.000đ')
+})
+
+test('R13: mất mạng sau khi máy chủ đã lưu, gửi lại chỉ có một hoá đơn', async ({ page }) => {
+  await openPos(page)
+  const before = (await stockOf(page, RULER.code)) ?? 0
+  await scan(page, RULER.code)
+  const sent: string[] = []
+  await page.route('**/api/v1/invoices', async (route) => {
+    sent.push((route.request().postDataJSON() as { id: string }).id)
+    if (sent.length > 1) return route.continue()
+    // Máy chủ nhận và lưu, nhưng trình duyệt không nhận được trả lời.
+    await route.fetch()
+    return route.abort()
+  })
+
+  await page.keyboard.press('F9')
+
+  await expect(page.getByText(t.pos.resendHint)).toBeVisible()
+  // Giỏ bị khoá: sửa lúc này sẽ mất khi máy chủ trả lại đơn đã lưu.
+  await expect(cartLine(page, RULER.name).getByLabel(t.pos.quantity)).toBeDisabled()
+  // Sang trang khác rồi quay lại: vẫn là đơn đó, vẫn chỉ gửi lại được.
+  const menu = page.getByRole('navigation', { name: t.nav.label })
+  await menu.getByRole('link', { name: t.nav.customers }).click()
+  await expect(page.getByRole('heading', { level: 1, name: t.nav.customers })).toBeVisible()
+  await menu.getByRole('link', { name: t.nav.pos, exact: true }).click()
+  await expect(cartLine(page, RULER.name)).toBeVisible()
+  await page.getByRole('button', { name: t.pos.resend }).click()
+
+  await expect(savedNotice(page)).toContainText('7.000đ')
+  expect(sent).toHaveLength(2)
+  expect(sent[1]).toBe(sent[0])
+  expect(await stockOf(page, RULER.code)).toBe(before - 1000)
+})

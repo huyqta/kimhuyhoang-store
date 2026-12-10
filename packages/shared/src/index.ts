@@ -155,3 +155,6 @@ export { CreateInvoiceInput, Invoice, INVOICE_MAX_BACKDATE_DAYS } from './schema
 export { DbCheck, Health } from './schemas/system'
 export { normalizeVietnamese } from './text'
 export { newUuid } from './uuid'
+export { invoiceTotals, settlePayment } from './invoice-totals'
+export { enterChoice, mergeCatalog, searchCatalog } from './pos-catalog'
+export { PosCatalog, PosCatalogQuery, PosProduct } from './schemas/pos'
