@@ -2,8 +2,10 @@ import { env } from 'cloudflare:workers'
 import { getTableConfig } from 'drizzle-orm/sqlite-core'
 import { describe, expect, it } from 'vitest'
 import { categories, products, storePrices } from '../../src/db/schema/catalog'
+import { customerDebtLedger, customers, debtPayments } from '../../src/db/schema/customers'
 import { auditLogs, docCounters } from '../../src/db/schema/documents'
 import { inventoryDocItems, inventoryDocs, stockMovements } from '../../src/db/schema/inventory'
+import { invoiceItems, invoices } from '../../src/db/schema/sales'
 import { stock } from '../../src/db/schema/stock'
 import { stores, warehouses } from '../../src/db/schema/stores'
 import { sessions, userStores, users } from '../../src/db/schema/users'
@@ -23,6 +25,11 @@ const TABLES = [
   inventoryDocs,
   inventoryDocItems,
   stockMovements,
+  customers,
+  debtPayments,
+  customerDebtLedger,
+  invoices,
+  invoiceItems,
 ].map((table) => getTableConfig(table))
 
 const names = async (query: string, ...values: string[]) => {
@@ -46,7 +53,15 @@ describe('D1 sau khi áp migration', () => {
   it('có các index bắt buộc theo đặc tả', async () => {
     const indexes = await names("SELECT name FROM sqlite_master WHERE type = 'index'")
 
-    expect(indexes).toEqual(expect.arrayContaining(['products_barcode', 'sessions_user_id']))
+    expect(indexes).toEqual(
+      expect.arrayContaining([
+        'products_barcode',
+        'sessions_user_id',
+        'invoices_by_store',
+        'customer_debt_ledger_by_customer',
+        'customers_phone',
+      ]),
+    )
   })
 
   it('có đủ trigger tồn kho (R3) và đồng bộ FTS5', async () => {

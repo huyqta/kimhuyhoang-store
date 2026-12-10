@@ -13,3 +13,17 @@ export const isInteger = (name: string, column: SQLiteColumn) =>
 
 export const isNonNegativeInteger = (name: string, column: SQLiteColumn) =>
   check(name, sql`typeof(${bare(column)}) = 'integer' AND ${bare(column)} >= 0`)
+
+export const isPositiveInteger = (name: string, column: SQLiteColumn) =>
+  check(name, sql`typeof(${bare(column)}) = 'integer' AND ${bare(column)} > 0`)
+
+// R5: thông tin huỷ đi cùng trạng thái CANCELLED.
+export const cancelInfo = (
+  name: string,
+  { status, cancelledBy, cancelledAt }: Record<'status' | 'cancelledBy' | 'cancelledAt', SQLiteColumn>,
+) =>
+  check(
+    name,
+    sql`(${bare(status)} = 'CANCELLED' AND ${bare(cancelledBy)} IS NOT NULL AND ${bare(cancelledAt)} IS NOT NULL)
+      OR (${bare(status)} <> 'CANCELLED' AND ${bare(cancelledBy)} IS NULL AND ${bare(cancelledAt)} IS NULL)`,
+  )
