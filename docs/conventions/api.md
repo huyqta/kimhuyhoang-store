@@ -51,8 +51,30 @@ Mã lỗi nghiệp vụ khai báo một lần trong `packages/shared/src/errors.
 
 ## Danh sách, lọc, phân trang
 
-- Cursor: `?limit=50&cursor=<opaque>`; response `{ items: [...], nextCursor: string | null }`. `limit` tối đa 200.
-- Lọc ngày: `?from=2026-12-01&to=2026-12-31` là **ngày theo giờ Việt Nam**, server chuyển thành khoảng Unix ms.
+Hai kiểu phân trang (ADR 0008), chọn theo loại danh sách:
+
+| Loại danh sách | Kiểu | Ví dụ |
+| --- | --- | --- |
+| Danh mục nhỏ – client tải hết rồi tìm/lọc/phân trang trên trình duyệt | Cursor | hàng hoá, khách, nhóm hàng, kho, nhân viên |
+| Chứng từ – tăng theo năm | Theo trang | hoá đơn, phiếu nhập/xuất/chuyển, lịch sử phiếu kho, phiếu thu nợ |
+
+- **Cursor** (`PageQuery`, `pageOf`):
+  - Query: `?limit=50&cursor=<opaque>`. `limit` tối đa 200 (`PAGE_LIMIT_MAX`).
+  - Response: `{ items: [...], nextCursor: string | null }`.
+- **Theo trang** (`PageNumberQuery` gộp với `dateRangeFields`, và `pagedOf`):
+  - Query: `?page=1&pageSize=50&sort=createdAt&order=desc`.
+    - `page` từ 1 đến 10.000, mặc định 1.
+    - `pageSize` từ 1 đến 100 (`PAGE_SIZE_MAX`), mặc định 50.
+    - `order` là `asc` | `desc`, mặc định `desc`.
+    - `sort` là `z.enum` riêng của endpoint; giá trị lạ trả 400.
+      - Chỉ gồm cột có index, và không gồm cột mà vai trò của actor không được xem (giá vốn, lãi).
+      - Câu SQL luôn thêm `id` làm khoá phụ.
+  - Response: `{ items: [...], total, page, pageSize }`. `total` là số dòng khớp bộ lọc.
+  - `page` vượt trang cuối trả `items: []` kèm `total`, không trả lỗi.
+  - Câu đếm và câu lấy trang chạy trong **một** `db.batch()` chỉ đọc.
+  - Index có dạng `(store_id, <cột lọc = có trong mọi request>, <cột sắp xếp>, id)`. Bộ lọc tuỳ chọn được lọc ngoài index.
+- `store_id` luôn lấy từ phiên, không nhận từ query (R12).
+- Lọc ngày: `?from=2026-12-01&to=2026-12-31` là **ngày theo giờ Việt Nam**, tính cả hai đầu, `from ≤ to`. Server chuyển thành khoảng Unix ms.
 - Không có endpoint trả toàn bộ bảng không giới hạn, trừ danh mục bán hàng gọn (`GET /pos/catalog`) có hỗ trợ `?since=` theo `updated_at`.
 
 ## Idempotency (R13)
