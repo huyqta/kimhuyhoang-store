@@ -1,0 +1,1 @@
+CREATE INDEX `invoices_by_store_sold_at` ON `invoices` (`store_id`,`sold_at`,`id`);

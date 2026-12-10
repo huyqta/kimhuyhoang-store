@@ -38,7 +38,7 @@ function DateInput({
   )
 }
 
-function DateRangeFilter({ list }: Readonly<{ list: DocList }>) {
+function DateRangeFilter({ list }: Readonly<{ list: DocList<string> }>) {
   return (
     <>
       <DateInput
@@ -63,7 +63,7 @@ function DateRangeFilter({ list }: Readonly<{ list: DocList }>) {
 }
 
 interface DocTableProps<Row> {
-  list: DocList
+  list: DocList<string>
   query: {
     data: { items: Row[]; total: number } | undefined
     error: unknown
@@ -75,13 +75,15 @@ interface DocTableProps<Row> {
   label: string
   columns: DataColumn<Row>[]
   emptyText: string
+  /** Chữ khi bộ lọc không khớp dòng nào, nếu danh sách không phải phiếu kho. */
+  filteredEmptyText?: string
   /** Bộ lọc riêng của loại phiếu và nút thao tác, đặt sau khoảng ngày. */
   toolbar?: ReactNode
   /** Đang lọc thêm ngoài khoảng ngày. */
   filtered?: boolean
 }
 
-/** Bảng phiếu kho phân trang ở server: khoảng ngày, trang và sắp xếp lấy từ `useDocList`. */
+/** Bảng chứng từ phân trang ở server: khoảng ngày, trang và sắp xếp lấy từ `useListState`. */
 export function DocTable<Row extends { id: string }>({
   list,
   query,
@@ -89,6 +91,7 @@ export function DocTable<Row extends { id: string }>({
   label,
   columns,
   emptyText,
+  filteredEmptyText = t.docTable.emptyFiltered,
   toolbar,
   filtered = false,
 }: Readonly<DocTableProps<Row>>) {
@@ -102,7 +105,7 @@ export function DocTable<Row extends { id: string }>({
       getRowId={(doc) => doc.id}
       error={query.error}
       onRetry={() => void query.refetch()}
-      emptyText={list.allTime && !filtered ? emptyText : t.docTable.emptyFiltered}
+      emptyText={list.allTime && !filtered ? emptyText : filteredEmptyText}
       server={list.paging(query.data?.total ?? 0, query.isPlaceholderData)}
       toolbar={
         <>

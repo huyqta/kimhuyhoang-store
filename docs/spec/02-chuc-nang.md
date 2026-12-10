@@ -64,6 +64,8 @@
 ## F6. Lịch sử
 
 - **Lịch sử bán hàng**: danh sách hoá đơn, lọc theo ngày, nhân viên, khách, trạng thái; xem chi tiết, in lại, huỷ (chỉ Admin). User chỉ thấy hoá đơn của mình.
+  - Danh sách là hoá đơn của cửa hàng đang làm việc; xem cửa hàng khác bằng cách đổi cửa hàng.
+  - Lọc và sắp xếp theo **ngày bán**, không theo ngày nhập vào hệ thống; mặc định là tháng này.
 - **Lịch sử nhập / xuất**: danh sách phiếu, lọc theo ngày, kho, loại phiếu.
 - **Thẻ kho**: chọn một mặt hàng + kho, xem từng dòng biến động theo thời gian (chứng từ, số lượng vào/ra, tồn sau giao dịch).
 

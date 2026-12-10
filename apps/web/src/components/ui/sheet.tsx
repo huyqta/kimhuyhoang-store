@@ -9,6 +9,7 @@ import { IconButton } from './icon-button'
 
 const PLACEMENTS = {
   left: 'inset-y-0 left-0 w-72 max-w-[85vw] border-r',
+  right: 'inset-y-0 right-0 w-full max-w-2xl border-l',
   center: 'inset-x-3 top-1/2 mx-auto max-h-[90dvh] max-w-lg -translate-y-1/2 rounded-xl border',
 }
 
@@ -21,7 +22,7 @@ interface SheetProps {
   children: ReactNode
 }
 
-/** Bảng trượt từ trái hoặc hộp thoại giữa màn hình; Radix lo giữ focus, phím Esc và khoá cuộn. */
+/** Bảng trượt từ trái, từ phải hoặc hộp thoại giữa màn hình; Radix lo giữ focus, phím Esc và khoá cuộn. */
 export function Sheet({
   title,
   trigger,

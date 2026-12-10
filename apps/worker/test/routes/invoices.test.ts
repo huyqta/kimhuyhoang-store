@@ -1,4 +1,4 @@
-import { InvoiceReceipt, newUuid } from '@kimhuyhoang/shared'
+import { InvoiceList, InvoiceReceipt, newUuid } from '@kimhuyhoang/shared'
 import { describe, expect, it } from 'vitest'
 import { changeStock, createProduct } from '../factories/catalog'
 import { createDebtor } from '../factories/customers'
@@ -94,4 +94,29 @@ describe('GET /invoices/{id}/receipt', () => {
 
     expect(response.status).toBe(404)
   })
+})
+
+describe('GET /invoices', () => {
+  it('F6: nhân viên xem được lịch sử bán của mình, không có giá vốn', async () => {
+    const { cookie, body } = await setup()
+    await call('POST', '/invoices', { cookie, body })
+
+    const response = await call('GET', '/invoices', { cookie })
+
+    expect(response.status).toBe(200)
+    const text = await response.text()
+    expect(text).not.toMatch(/cost|:7000[,}\]]/i)
+    expect(InvoiceList.parse(JSON.parse(text))).toMatchObject({ total: 1, items: [{ id: body.id }] })
+  })
+
+  it.each(['from=2026-12-10&to=2026-12-01', 'sort=total', 'status=DRAFT', 'pageSize=101'])(
+    'query sai (%s) được 400',
+    async (query) => {
+      const { cookie } = await setup()
+
+      const response = await call('GET', `/invoices?${query}`, { cookie })
+
+      expect(response.status).toBe(400)
+    },
+  )
 })

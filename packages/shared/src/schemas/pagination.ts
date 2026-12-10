@@ -24,7 +24,7 @@ const PAGE_SIZE_MAX = 100
 const PAGE_NUMBER_MAX = 10_000
 
 /** ADR 0008: phân trang theo trang cho danh sách chứng từ. Danh mục dùng `PageQuery` (cursor). */
-const PageNumberQuery = z.object({
+export const PageNumberQuery = z.object({
   page: z.coerce.number().int().min(1).max(PAGE_NUMBER_MAX).default(1),
   pageSize: z.coerce.number().int().min(1).max(PAGE_SIZE_MAX).default(PAGE_SIZE_DEFAULT),
   order: z.enum(['asc', 'desc']).default('desc'),
