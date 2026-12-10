@@ -5360,6 +5360,263 @@ export interface paths {
         };
         trace?: never;
     };
+    "/api/v1/debt-payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateDebtPaymentInput"];
+                };
+            };
+            responses: {
+                /** @description Phiếu đã được lưu từ lần gửi trước */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DebtPayment"];
+                    };
+                };
+                /** @description Phiếu thu nợ */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DebtPayment"];
+                    };
+                };
+                /** @description Dữ liệu không hợp lệ */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Chưa đăng nhập */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Chưa chọn cửa hàng */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Không tìm thấy khách */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Thu vượt dư nợ hoặc vượt hoá đơn đã chọn */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Lỗi hệ thống */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customers/{id}/open-invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Dư nợ và hoá đơn còn nợ */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CustomerOpenDebt"];
+                    };
+                };
+                /** @description Dữ liệu không hợp lệ */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Chưa đăng nhập */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Không tìm thấy khách */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Lỗi hệ thống */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/debt-payments/{id}/receipt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Dữ liệu in phiếu thu */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DebtPaymentReceipt"];
+                    };
+                };
+                /** @description Dữ liệu không hợp lệ */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Chưa đăng nhập */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Nhân viên chưa chọn cửa hàng */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Không tìm thấy phiếu thu */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Lỗi hệ thống */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/settings": {
         parameters: {
             query?: never;
@@ -5905,7 +6162,7 @@ export interface components {
         ErrorResponse: {
             error: {
                 /** @enum {string} */
-                code: "VALIDATION_ERROR" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "INSUFFICIENT_STOCK" | "DEBT_LIMIT_EXCEEDED" | "DEBT_CUSTOMER_REQUIRED" | "DOCUMENT_COMPLETED" | "DUPLICATE_BARCODE" | "CANNOT_DEACTIVATE_SELF" | "CANNOT_MODIFY_SELF" | "DUPLICATE_USERNAME" | "WRONG_CURRENT_PASSWORD" | "DUPLICATE_CATEGORY_NAME" | "CATEGORY_IN_USE" | "CATEGORY_CYCLE" | "DUPLICATE_PRODUCT_CODE" | "PRODUCT_IN_USE" | "DUPLICATE_STORE_CODE" | "WAREHOUSE_HAS_STOCK" | "DEFAULT_WAREHOUSE_REQUIRED" | "WAREHOUSE_NOT_ELIGIBLE" | "DUPLICATE_CUSTOMER_PHONE" | "CUSTOMER_IN_USE" | "RATE_LIMITED" | "INTERNAL_ERROR";
+                code: "VALIDATION_ERROR" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "INSUFFICIENT_STOCK" | "DEBT_LIMIT_EXCEEDED" | "DEBT_CUSTOMER_REQUIRED" | "DOCUMENT_COMPLETED" | "DEBT_PAYMENT_EXCEEDED" | "INVOICE_HAS_PAYMENTS" | "DUPLICATE_BARCODE" | "CANNOT_DEACTIVATE_SELF" | "CANNOT_MODIFY_SELF" | "DUPLICATE_USERNAME" | "WRONG_CURRENT_PASSWORD" | "DUPLICATE_CATEGORY_NAME" | "CATEGORY_IN_USE" | "CATEGORY_CYCLE" | "DUPLICATE_PRODUCT_CODE" | "PRODUCT_IN_USE" | "DUPLICATE_STORE_CODE" | "WAREHOUSE_HAS_STOCK" | "DEFAULT_WAREHOUSE_REQUIRED" | "WAREHOUSE_NOT_ELIGIBLE" | "DUPLICATE_CUSTOMER_PHONE" | "CUSTOMER_IN_USE" | "RATE_LIMITED" | "INTERNAL_ERROR";
                 message: string;
                 details?: unknown;
             };
@@ -6425,6 +6682,78 @@ export interface components {
             groupName?: string;
             note?: string;
             debtLimit?: number;
+        };
+        DebtPayment: {
+            id: string;
+            docNo: string;
+            /** @enum {string} */
+            status: "DONE" | "CANCELLED";
+            customerId: string;
+            amount: number;
+            /** @enum {string} */
+            method: "CASH" | "TRANSFER";
+            note: string;
+            createdAt: number;
+            createdBy: string;
+            allocations: {
+                invoiceId: string;
+                invoiceNo: string;
+                amount: number;
+            }[];
+        };
+        CreateDebtPaymentInput: {
+            /** Format: uuid */
+            id: string;
+            customerId: string;
+            amount: number;
+            /** @enum {string} */
+            method: "CASH" | "TRANSFER";
+            note: string;
+            invoiceIds?: string[];
+        };
+        CustomerOpenDebt: {
+            debtBalance: number;
+            invoices: {
+                id: string;
+                invoiceNo: string;
+                storeName: string;
+                soldAt: number;
+                debtAmount: number;
+                remaining: number;
+            }[];
+        };
+        DebtPaymentReceipt: {
+            id: string;
+            docNo: string;
+            /** @enum {string} */
+            status: "DONE" | "CANCELLED";
+            customerId: string;
+            amount: number;
+            /** @enum {string} */
+            method: "CASH" | "TRANSFER";
+            note: string;
+            createdAt: number;
+            createdBy: string;
+            allocations: {
+                invoiceId: string;
+                invoiceNo: string;
+                amount: number;
+            }[];
+            store: {
+                name: string;
+                address: string;
+                phone: string;
+            };
+            collectorName: string;
+            customer: {
+                code: string;
+                name: string;
+                phone: string | null;
+            };
+            debt: {
+                before: number;
+                after: number;
+            };
         };
         Settings: {
             defaultDebtLimit: number;

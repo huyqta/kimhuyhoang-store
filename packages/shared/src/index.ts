@@ -172,6 +172,15 @@ export {
   InvoiceSort,
   InvoiceStatus,
 } from './schemas/invoices'
+export {
+  CreateDebtPaymentInput,
+  CustomerOpenDebt,
+  DEBT_PAYMENT_MAX_INVOICES,
+  DEBT_PAYMENT_NOTE_MAX_LENGTH,
+  DebtPayment,
+  DebtPaymentMethod,
+  DebtPaymentReceipt,
+} from './schemas/debt-payments'
 export { DbCheck, Health } from './schemas/system'
 export { normalizeVietnamese } from './text'
 export { newUuid } from './uuid'

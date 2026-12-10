@@ -89,6 +89,9 @@
   - Tìm theo tên (không cần dấu), một phần số điện thoại, hoặc đúng mã khách. Thêm nhanh được ngay trên màn hình bán.
 - Ghi nợ phát sinh tự động từ hoá đơn bán thiếu tiền.
 - Phiếu thu nợ: chọn khách, số tiền, hình thức (tiền mặt / chuyển khoản), cửa hàng thu; tự phân bổ vào các hoá đơn nợ cũ nhất trước, hoặc chọn hoá đơn cụ thể. Không thu vượt dư nợ.
+  - Mọi người đã đăng nhập lập được; cửa hàng thu là cửa hàng đang làm việc. In phiếu thu khổ K80 hoặc A5, hiện nợ cũ và nợ mới tại thời điểm thu. User in được phiếu của mình ở cửa hàng đang làm việc; Admin in được mọi phiếu.
+  - Chọn hoá đơn cụ thể (chọn trong tối đa 100 hoá đơn nợ cũ nhất) thì số tiền không được vượt phần còn nợ của các hoá đơn đó. Khi tự phân bổ, phần nợ không thuộc hoá đơn nào (nợ điều chỉnh) vẫn thu được.
+  - Hoá đơn đã được thu nợ (một phần hoặc toàn bộ) thì không huỷ được.
 - Sổ công nợ từng khách: từng dòng phát sinh nợ, thu nợ, điều chỉnh, kèm dư nợ sau mỗi dòng.
 - Danh sách khách đang nợ, lọc theo cửa hàng, số tiền, tuổi nợ (0–30, 31–60, trên 60 ngày).
 - Phiếu điều chỉnh công nợ (xoá nợ, sửa sai) chỉ Admin được tạo, bắt buộc ghi lý do.

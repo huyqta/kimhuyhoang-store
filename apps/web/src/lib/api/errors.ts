@@ -21,6 +21,15 @@ export function unwrap<T>({ data, error, response }: { data?: T; error?: unknown
   return data as T
 }
 
+/**
+ * R13: máy chủ có thể đã lưu mà trình duyệt không biết: mất mạng hoặc lỗi 5xx. Khi gửi lại, 401 và
+ * 403 bị từ chối trước khi máy chủ tìm chứng từ cũ nên vẫn chưa biết gì thêm.
+ */
+export function mayBeSaved(error: Error, isResend: boolean): boolean {
+  if (!(error instanceof ApiError) || error.status >= 500) return true
+  return isResend && (error.status === 401 || error.status === 403)
+}
+
 export const isUnauthenticated = (error: unknown) => error instanceof ApiError && error.status === 401
 
 /** Chữ hiển thị cho một lỗi; lỗi không phải từ API nghĩa là request không tới được máy chủ. */

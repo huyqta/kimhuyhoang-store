@@ -1,8 +1,16 @@
 import { sql } from 'drizzle-orm'
-import { type AnySQLiteColumn, check, index, integer, sqliteTable, text } from 'drizzle-orm/sqlite-core'
+import {
+  type AnySQLiteColumn,
+  check,
+  index,
+  integer,
+  primaryKey,
+  sqliteTable,
+  text,
+} from 'drizzle-orm/sqlite-core'
 import { products } from './catalog'
 import { bare, cancelInfo, isNonNegativeInteger, isPositiveInteger } from './checks'
-import { customers } from './customers'
+import { customers, debtPayments } from './customers'
 import { stores, warehouses } from './stores'
 import { users } from './users'
 
@@ -47,6 +55,10 @@ export const invoices = sqliteTable(
     index('invoices_by_store').on(table.storeId, table.createdAt, table.id),
     // F6: lịch sử bán hàng lọc và sắp theo ngày bán (ADR 0008).
     index('invoices_by_store_sold_at').on(table.storeId, table.soldAt, table.id),
+    // F8: hoá đơn ghi nợ của một khách, cũ nhất trước.
+    index('invoices_debt_by_customer')
+      .on(table.customerId, table.soldAt, table.createdAt, table.id)
+      .where(sql`${bare(table.debtAmount)} > 0`),
     check('invoices_type_valid', sql`${bare(table.type)} IN ('SALE', 'RETURN')`),
     check('invoices_status_valid', sql`${bare(table.status)} IN ('DONE', 'CANCELLED')`),
     check(
@@ -74,6 +86,25 @@ export const invoices = sqliteTable(
       sql`${bare(table.debtAmount)} = 0 OR ${bare(table.customerId)} IS NOT NULL`,
     ),
     cancelInfo('invoices_cancel_info', table),
+  ],
+)
+
+/** F8: tiền của một phiếu thu trừ vào từng hoá đơn. Chỉ thêm; phiếu bị huỷ thì không còn tính. */
+export const debtPaymentAllocations = sqliteTable(
+  'debt_payment_allocations',
+  {
+    paymentId: text('payment_id')
+      .notNull()
+      .references(() => debtPayments.id),
+    invoiceId: text('invoice_id')
+      .notNull()
+      .references(() => invoices.id),
+    amount: integer('amount').notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.paymentId, table.invoiceId] }),
+    index('debt_payment_allocations_by_invoice').on(table.invoiceId),
+    isPositiveInteger('debt_payment_allocations_amount_valid', table.amount),
   ],
 )
 

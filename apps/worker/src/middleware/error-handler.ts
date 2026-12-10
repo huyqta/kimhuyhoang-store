@@ -15,6 +15,8 @@ const STATUS = {
   [ErrorCode.DebtLimitExceeded]: 409,
   [ErrorCode.DebtCustomerRequired]: 409,
   [ErrorCode.DocumentCompleted]: 409,
+  [ErrorCode.DebtPaymentExceeded]: 409,
+  [ErrorCode.InvoiceHasPayments]: 409,
   [ErrorCode.DuplicateBarcode]: 409,
   [ErrorCode.CannotDeactivateSelf]: 409,
   [ErrorCode.CannotModifySelf]: 409,

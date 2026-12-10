@@ -169,6 +169,20 @@
       "when": 1796921270511,
       "tag": "0023_index_stock_movements_by_ref",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "6",
+      "when": 1796926602634,
+      "tag": "0024_add_debt_payment_allocations",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "6",
+      "when": 1796926609123,
+      "tag": "0025_lock_debt_payment_allocations",
+      "breakpoints": true
     }
   ]
 }

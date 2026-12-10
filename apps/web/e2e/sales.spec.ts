@@ -1,4 +1,5 @@
 // Tên file đứng sau products.spec.ts: spec đó đòi danh sách hàng trống.
+import { newUuid } from '@kimhuyhoang/shared'
 import { expect, test, type Page } from '@playwright/test'
 import { t } from '../src/i18n/vi'
 import { ACCOUNTS, STORES } from './accounts'
@@ -329,4 +330,100 @@ test('R5: Admin huỷ hoá đơn ghi nợ, tồn và dư nợ trở về như tr
   expect(await stockOf(adminPage, BOOK.code)).toBe(stockBefore)
   expect(await debtOf(adminPage)).toBe(debtBefore)
   await adminPage.close()
+})
+
+test('F8: nợ ở cửa hàng 1, thu ở cửa hàng 2 rồi in phiếu; mất mạng gửi lại không thu hai lần (R13)', async ({
+  page,
+  browser,
+}) => {
+  await openPos(page)
+  await scan(page, BOOK.code)
+  await page.getByLabel(t.pos.cashGiven).fill('0')
+  await page.getByLabel(t.customers.search).fill(DEBTOR.phone)
+  await page.getByRole('button', { name: t.customers.pick(DEBTOR.name) }).click()
+  await page.getByRole('button', { name: t.pos.pay }).click()
+  await expect(savedNotice(page)).toContainText('12.000đ')
+  const debtBefore = await debtOf(page)
+
+  const collector = await browser.newPage()
+  await logIn(collector, ACCOUNTS.twoStores.username)
+  await pickStore(collector, STORES.second.name)
+  await collector
+    .getByRole('navigation', { name: t.nav.label })
+    .getByRole('link', { name: t.nav.customers })
+    .click()
+  const collect = collector.getByRole('button', { name: t.debtPayments.collect(DEBTOR.name) })
+  await collect.click()
+  const dialog = collector.getByRole('dialog', { name: t.debtPayments.title })
+  await expect(dialog.getByText(t.debtPayments.store(STORES.second.name))).toBeVisible()
+
+  // Thu vượt dư nợ thì báo lỗi, form vẫn sửa được.
+  const amount = dialog.getByLabel(t.debtPayments.amount)
+  await amount.fill(String(debtBefore + 1))
+  await dialog.getByRole('button', { name: t.debtPayments.submit }).click()
+  await expect(dialog.getByRole('alert')).toBeVisible()
+
+  // Hoá đơn đang chọn bị thu hết ở nơi khác: báo ra và cho bỏ chọn, không kẹt form.
+  const found = await collector.request.get(`/api/v1/customers?q=${DEBTOR.phone}`)
+  const customerId = ((await found.json()) as { items: { id: string }[] }).items[0]?.id ?? ''
+  const open = await collector.request.get(`/api/v1/customers/${customerId}/open-invoices`)
+  const oldest = ((await open.json()) as { invoices: { id: string; remaining: number }[] }).invoices[0]
+  await dialog.getByRole('checkbox').first().check()
+  await amount.fill('1000')
+  const elsewhere = await post(collector, '/debt-payments', {
+    id: newUuid(),
+    customerId,
+    amount: oldest?.remaining,
+    method: 'CASH',
+    note: '',
+    invoiceIds: [oldest?.id],
+  })
+  expect(elsewhere.status()).toBe(201)
+  await dialog.getByRole('button', { name: t.debtPayments.submit }).click()
+  await expect(dialog.getByText(t.debtPayments.invoicesGone)).toBeVisible()
+  await dialog.getByRole('button', { name: t.debtPayments.dropGone }).click()
+
+  // Thu hết phần nợ còn lại, để kiểm tra vẫn gửi lại được khi dư nợ trên danh sách đã về 0.
+  const rest = await debtOf(page)
+  expect(rest).toBe(debtBefore - (oldest?.remaining ?? 0))
+  await amount.fill(String(rest))
+
+  const sent: string[] = []
+  await collector.route('**/api/v1/debt-payments', async (route) => {
+    sent.push((route.request().postDataJSON() as { id: string }).id)
+    if (sent.length > 1) return route.continue()
+    // Máy chủ nhận và lưu, nhưng trình duyệt không nhận được trả lời.
+    await route.fetch()
+    return route.abort()
+  })
+  await dialog.getByRole('button', { name: t.debtPayments.submit }).click()
+  await expect(dialog.getByText(t.debtPayments.resendHint)).toBeVisible()
+  await expect(amount).toBeDisabled()
+  // Đóng rồi mở lại: vẫn là phiếu đó, và rời trang vẫn bị hỏi trước.
+  await dialog.getByRole('button', { name: t.common.close }).click()
+  const asksBeforeLeaving = () =>
+    collector.evaluate(() => !window.dispatchEvent(new Event('beforeunload', { cancelable: true })))
+  expect(await asksBeforeLeaving()).toBe(true)
+  await expect(
+    collector.getByRole('row').filter({ hasText: DEBTOR.name }).getByText('0đ', { exact: true }),
+  ).toBeVisible()
+  await collect.click()
+  await expect(amount).toBeDisabled()
+  await dialog.getByRole('button', { name: t.debtPayments.resend }).click()
+
+  await expect(dialog.getByRole('status')).toContainText('PT-CH02-')
+  expect(sent).toHaveLength(2)
+  expect(sent[1]).toBe(sent[0])
+  expect(await debtOf(page)).toBe(0)
+  expect(await asksBeforeLeaving()).toBe(false)
+
+  const opening = collector.waitForEvent('popup')
+  await dialog.getByRole('link', { name: t.debtPayments.print }).click()
+  const printPage = await opening
+  const receipt = printPage.getByRole('article')
+  await expect(receipt).toContainText(STORES.second.name)
+  await expect(receipt).toContainText('PT-CH02-')
+  await expect(receipt).toContainText(DEBTOR.name)
+  await expect(receipt.getByLabel(t.print.totals)).toContainText(`${t.print.debtAfter}0đ`)
+  await collector.close()
 })
