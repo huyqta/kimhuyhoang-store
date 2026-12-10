@@ -8,7 +8,7 @@
 - Form: react-hook-form + `zodResolver(schemaTừPackagesShared)`. Không viết lại luật validate.
 - Tiền / số lượng / ngày: chỉ dùng helper từ `@kimhuyhoang/shared` (`formatMoney`, `formatQuantity`, `formatVnDate`…). Không `toLocaleString` rải rác.
 - Chuỗi hiển thị: `src/i18n/vi.ts`. Không hardcode tiếng Việt trong JSX.
-- Component UI chung: `src/components/ui/` (shadcn/ui). Không thêm thư viện UI khác.
+- Component UI chung: `src/components/ui/` và `src/components/layout/` (shadcn/ui, ADR 0007). Không thêm thư viện UI khác. Màu, chữ, mật độ, pattern trang theo `docs/conventions/ui.md`.
 - Không lưu token, mật khẩu, dữ liệu nhạy cảm vào `localStorage`. Phiên nằm trong cookie httpOnly do server đặt.
 - Mỗi màn hình có trạng thái tải / rỗng / lỗi. Màn hình Bán hàng dùng được hoàn toàn bằng bàn phím.
 - E2E (Playwright) trong `e2e/`; selector dùng `getByRole` / `getByLabel`, không dùng class CSS.
