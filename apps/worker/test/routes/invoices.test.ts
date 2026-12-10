@@ -1,4 +1,4 @@
-import { InvoiceList, InvoiceReceipt, newUuid } from '@kimhuyhoang/shared'
+import { CancelledDoc, InvoiceList, InvoiceReceipt, newUuid } from '@kimhuyhoang/shared'
 import { describe, expect, it } from 'vitest'
 import { changeStock, createProduct } from '../factories/catalog'
 import { createDebtor } from '../factories/customers'
@@ -7,7 +7,7 @@ import { assignStores, createUser } from '../factories/users'
 
 /** Cửa hàng có kho bán, một nhân viên đang đăng nhập và một món còn 5 cái. */
 async function setup() {
-  const { storeId, warehouseId } = await adminInStore({ isDefaultForStore: true })
+  const { storeId, warehouseId, cookie: adminCookie } = await adminInStore({ isDefaultForStore: true })
   const staff = await createUser()
   await assignStores(staff.id, storeId)
   const cookie = await cookieFor(staff.username)
@@ -22,7 +22,7 @@ async function setup() {
     paidCash: 10_000,
     paidTransfer: 0,
   }
-  return { cookie, body }
+  return { cookie, body, adminCookie }
 }
 
 describe('POST /invoices', () => {
@@ -119,4 +119,43 @@ describe('GET /invoices', () => {
       expect(response.status).toBe(400)
     },
   )
+})
+
+describe('POST /invoices/{id}/cancel', () => {
+  it('R5: Admin huỷ được 200, thiếu lý do được 400, huỷ lần hai được 409', async () => {
+    const { cookie, body, adminCookie } = await setup()
+    await call('POST', '/invoices', { cookie, body })
+    const cancel = (reason: string) =>
+      call('POST', `/invoices/${body.id}/cancel`, { cookie: adminCookie, body: { reason } })
+
+    const blank = await cancel('  ')
+    const done = await cancel('Nhập nhầm')
+    const again = await cancel('Nhập nhầm')
+
+    expect([blank.status, done.status, again.status]).toEqual([400, 200, 409])
+    expect(CancelledDoc.parse(await done.json())).toMatchObject({ id: body.id, status: 'CANCELLED' })
+    expect(await again.json()).toMatchObject({ error: { code: 'DOCUMENT_COMPLETED' } })
+  })
+
+  it('R12: nhân viên không huỷ được hoá đơn của mình (403)', async () => {
+    const { cookie, body } = await setup()
+    await call('POST', '/invoices', { cookie, body })
+
+    const response = await call('POST', `/invoices/${body.id}/cancel`, { cookie, body: { reason: 'x' } })
+
+    expect(response.status).toBe(403)
+  })
+
+  it('R12: hoá đơn của cửa hàng khác được 404', async () => {
+    const { cookie, body } = await setup()
+    await call('POST', '/invoices', { cookie, body })
+    const other = await setup()
+
+    const response = await call('POST', `/invoices/${body.id}/cancel`, {
+      cookie: other.adminCookie,
+      body: { reason: 'x' },
+    })
+
+    expect(response.status).toBe(404)
+  })
 })

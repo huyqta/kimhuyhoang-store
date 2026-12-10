@@ -179,7 +179,7 @@ export const t = {
     quantityIn: 'Vào',
     quantityOut: 'Ra',
     after: 'Tồn sau',
-    reversal: 'Bút toán đảo do huỷ phiếu',
+    reversal: 'Bút toán đảo do huỷ chứng từ',
     invoice: 'Hoá đơn',
     table: 'Biến động kho',
   },
@@ -588,6 +588,8 @@ export const t = {
     open: (invoiceNo: string) => `Xem hoá đơn ${invoiceNo}`,
     detailTitle: (invoiceNo: string) => `Hoá đơn ${invoiceNo}`,
     reprint: 'In lại',
+    cancel: 'Huỷ hoá đơn',
+    cancelWarning: 'Huỷ hoá đơn sẽ hoàn lại tồn kho, trừ phần đã ghi nợ của khách và không thể khôi phục.',
   },
   print: {
     open: 'In hoá đơn',

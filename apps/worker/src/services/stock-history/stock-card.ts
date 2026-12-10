@@ -2,6 +2,7 @@ import { DomainError, ErrorCode, type StockCard, type StockCardQuery } from '@ki
 import { and, desc, eq, gte, isNull, lt, or, sql } from 'drizzle-orm'
 import { dayWindow } from '../../lib/date-range'
 import { inventoryDocs, stockMovements } from '../../db/schema/inventory'
+import { invoices } from '../../db/schema/sales'
 import { stock } from '../../db/schema/stock'
 import { warehouses } from '../../db/schema/stores'
 import { decodeIdCursor, toPage } from '../../lib/cursor'
@@ -45,8 +46,10 @@ export async function getStockCard(
         refId: stockMovements.refId,
         docNo: inventoryDocs.docNo,
         docType: inventoryDocs.type,
-        // R5: mỗi (phiếu, hàng, kho) có đúng một dòng gốc; dòng ghi sổ sau nó của phiếu đã huỷ là bút toán đảo.
-        isReversal: sql<number>`(${inventoryDocs.status} = 'CANCELLED' AND stock_movements.rowid > (
+        // R5: mỗi (chứng từ, hàng, kho) có đúng một dòng gốc; dòng ghi sổ sau nó của chứng từ đã huỷ là
+        // bút toán đảo.
+        isReversal: sql<number>`(coalesce(${inventoryDocs.status}, ${invoices.status}) = 'CANCELLED'
+          AND stock_movements.rowid > (
           SELECT min(first.rowid) FROM stock_movements AS first
           WHERE first.ref_id = stock_movements.ref_id
             AND first.product_id = stock_movements.product_id
@@ -62,6 +65,7 @@ export async function getStockCard(
           eq(inventoryDocs.storeId, storeId),
         ),
       )
+      .leftJoin(invoices, and(eq(stockMovements.refType, 'INVOICE'), eq(invoices.id, stockMovements.refId)))
       .where(
         and(
           eq(stockMovements.productId, productId),

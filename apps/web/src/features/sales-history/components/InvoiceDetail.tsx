@@ -8,19 +8,25 @@ import { LoadError } from '../../../components/ui/load-error'
 import { Loading } from '../../../components/ui/loading'
 import { Sheet } from '../../../components/ui/sheet'
 import { t } from '../../../i18n/vi'
+import { useCurrentUser } from '../../auth/queries'
 import { ReceiptA5 } from '../../invoice-print/components/ReceiptA5'
 import { useInvoiceReceipt } from '../../invoice-print/queries'
+import { CancelInvoiceButton } from './CancelInvoiceButton'
 
 function Detail({ id }: Readonly<{ id: string }>) {
   const { data, error, refetch } = useInvoiceReceipt(id)
+  const isAdmin = useCurrentUser().data?.role === 'ADMIN'
   if (!data) return error ? <LoadError error={error} onRetry={() => void refetch()} /> : <Loading />
   return (
     <>
-      {/* Trang in ở tab mới để danh sách và bộ lọc còn nguyên. */}
-      <Link href={`/print/invoice/?id=${id}`} target="_blank" className={`${buttonClass()} self-start`}>
-        <Printer aria-hidden className="size-4" />
-        {t.salesHistory.reprint}
-      </Link>
+      <div className="flex flex-wrap gap-2">
+        {/* Trang in ở tab mới để danh sách và bộ lọc còn nguyên. */}
+        <Link href={`/print/invoice/?id=${id}`} target="_blank" className={buttonClass()}>
+          <Printer aria-hidden className="size-4" />
+          {t.salesHistory.reprint}
+        </Link>
+        {isAdmin && data.status === 'DONE' && <CancelInvoiceButton id={id} />}
+      </div>
       <ReceiptA5 receipt={data} />
     </>
   )

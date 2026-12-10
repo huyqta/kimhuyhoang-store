@@ -40,6 +40,12 @@ async function stockOf(page: Page, code: string) {
   return items.find((item) => item.code === code)?.stock
 }
 
+async function debtOf(page: Page) {
+  const response = await page.request.get(`/api/v1/customers?q=${DEBTOR.phone}`)
+  const { items } = (await response.json()) as { items: { debtBalance: number }[] }
+  return items[0]?.debtBalance ?? Number.NaN
+}
+
 /** Ba mặt hàng, mỗi thứ 10 cái trong kho bán hàng của cửa hàng 1, và một khách được nợ. */
 test.beforeAll(async ({ browser }) => {
   const page = await browser.newPage()
@@ -278,5 +284,49 @@ test('lịch sử bán hàng: lọc, xem chi tiết, in lại; Admin lọc theo 
     .getByLabel(t.salesHistory.seller, { exact: true })
     .selectOption({ label: ACCOUNTS.admin.fullName })
   await expect(historyRow(adminPage, invoiceNo)).toHaveCount(0)
+  await adminPage.close()
+})
+
+test('R5: Admin huỷ hoá đơn ghi nợ, tồn và dư nợ trở về như trước khi bán', async ({ page, browser }) => {
+  await openPos(page)
+  const stockBefore = (await stockOf(page, BOOK.code)) ?? 0
+  const debtBefore = await debtOf(page)
+  await scan(page, BOOK.code)
+  await page.getByLabel(t.pos.cashGiven).fill('0')
+  await page.getByLabel(t.customers.search).fill(DEBTOR.phone)
+  await page.getByRole('button', { name: t.customers.pick(DEBTOR.name) }).click()
+  await page.getByRole('button', { name: t.pos.pay }).click()
+  await expect(savedNotice(page)).toContainText('12.000đ')
+  const invoiceNo = /HD-CH01-[\d-]+\d/.exec(await savedNotice(page).innerText())?.[0] ?? ''
+  expect(invoiceNo).not.toBe('')
+  expect(await debtOf(page)).toBe(debtBefore + 12_000)
+
+  // Nhân viên xem được hoá đơn nhưng không có nút huỷ.
+  await openHistory(page)
+  await page.getByRole('button', { name: t.salesHistory.open(invoiceNo) }).click()
+  const staffDetail = page.getByRole('dialog', { name: t.salesHistory.detailTitle(invoiceNo) })
+  await expect(staffDetail.getByRole('link', { name: t.salesHistory.reprint })).toBeVisible()
+  await expect(staffDetail.getByRole('button', { name: t.salesHistory.cancel })).toHaveCount(0)
+
+  const adminPage = await browser.newPage()
+  await logIn(adminPage, ACCOUNTS.admin.username)
+  await pickStore(adminPage, STORES.first.name)
+  await openHistory(adminPage)
+  await adminPage.getByRole('button', { name: t.salesHistory.open(invoiceNo) }).click()
+  const detail = adminPage.getByRole('dialog', { name: t.salesHistory.detailTitle(invoiceNo) })
+  await detail.getByRole('button', { name: t.salesHistory.cancel }).click()
+  const dialog = adminPage.getByRole('dialog', { name: t.salesHistory.cancel })
+  const confirm = dialog.getByRole('button', { name: t.salesHistory.cancel })
+  // Chưa ghi lý do thì chưa huỷ được.
+  await expect(confirm).toBeDisabled()
+  await dialog.getByLabel(t.cancelDoc.reason).fill('Nhập nhầm khách')
+  await confirm.click()
+
+  await expect(detail.getByText(t.print.cancelled)).toBeVisible()
+  await expect(detail.getByRole('button', { name: t.salesHistory.cancel })).toHaveCount(0)
+  await detail.getByRole('button', { name: t.common.close }).click()
+  await expect(historyRow(adminPage, invoiceNo)).toContainText(t.salesHistory.statuses.CANCELLED)
+  expect(await stockOf(adminPage, BOOK.code)).toBe(stockBefore)
+  expect(await debtOf(adminPage)).toBe(debtBefore)
   await adminPage.close()
 })
