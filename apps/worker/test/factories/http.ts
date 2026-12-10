@@ -1,5 +1,7 @@
+import { newUuid } from '@kimhuyhoang/shared'
 import { exports } from 'cloudflare:workers'
-import { PASSWORD } from './users'
+import { createStore, createWarehouse } from './catalog'
+import { createUser, PASSWORD } from './users'
 
 const ORIGIN = 'http://localhost'
 
@@ -32,4 +34,14 @@ export const loginRequest = (username: string, password = PASSWORD) =>
 export async function cookieFor(username: string) {
   const response = await loginRequest(username)
   return response.headers.get('set-cookie')?.split(';')[0] ?? ''
+}
+
+/** Admin đã đăng nhập và đang làm việc ở một cửa hàng mới có sẵn một kho. */
+export async function adminInStore() {
+  const storeId = await createStore({ code: `S${newUuid().slice(-8)}` })
+  const warehouseId = await createWarehouse({ storeId })
+  const cookie = await cookieFor((await createUser({ role: 'ADMIN' })).username)
+  const selected = await call('POST', '/auth/current-store', { cookie, body: { storeId } })
+  if (selected.status !== 204) throw new Error(`Chọn cửa hàng thất bại: ${String(selected.status)}`)
+  return { storeId, warehouseId, cookie }
 }

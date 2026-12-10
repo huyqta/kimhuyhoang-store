@@ -1,16 +1,8 @@
 import { ExportDoc, ExportDocList, newUuid } from '@kimhuyhoang/shared'
 import { describe, expect, it } from 'vitest'
 import { changeStock, createProduct, createStore, createWarehouse, quantityOf } from '../factories/catalog'
-import { call, cookieFor } from '../factories/http'
+import { adminInStore, call, cookieFor } from '../factories/http'
 import { assignStores, createUser } from '../factories/users'
-
-async function adminInStore() {
-  const storeId = await createStore({ code: `S${newUuid().slice(-8)}` })
-  const warehouseId = await createWarehouse({ storeId })
-  const cookie = await cookieFor((await createUser({ role: 'ADMIN' })).username)
-  expect((await call('POST', '/auth/current-store', { cookie, body: { storeId } })).status).toBe(204)
-  return { storeId, warehouseId, cookie }
-}
 
 const body = (warehouseId: string, productId: string, quantity = 2000) => ({
   id: newUuid(),

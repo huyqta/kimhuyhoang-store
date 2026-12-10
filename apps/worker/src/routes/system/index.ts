@@ -1,8 +1,8 @@
-import { DbCheck, Health, SpikeSale, SpikeSaleInput } from '@kimhuyhoang/shared'
+import { DbCheck, Health } from '@kimhuyhoang/shared'
 import type { App } from '../../create-app'
 import { APP_VERSION } from '../../lib/version'
 import { requireDbCheck } from '../../middleware/require-db-check'
-import { createSpikeSale, readDbCheck, recordDbCheck } from '../../services/system'
+import { readDbCheck, recordDbCheck } from '../../services/system'
 import { defineRoute } from '../define-route'
 
 const healthRoute = defineRoute({
@@ -35,21 +35,6 @@ const recordDbCheckRoute = defineRoute({
   responses: dbCheckResponses,
 })
 
-const SPIKE_SALE_PATH = '/system/spike-sale'
-
-// Spike #4: dùng chung cờ với db-check nên production trả 404.
-const spikeSaleRoute = defineRoute({
-  method: 'post',
-  path: SPIKE_SALE_PATH,
-  auth: 'public',
-  request: { body: { content: { 'application/json': { schema: SpikeSaleInput } } } },
-  responses: {
-    201: { content: { 'application/json': { schema: SpikeSale } }, description: 'Đã lưu' },
-    404: { description: 'Endpoint thử D1 không bật ở môi trường này' },
-    409: { description: 'Không đủ tồn kho' },
-  },
-})
-
 export function registerSystemRoutes(app: App): void {
   app.openapi(healthRoute, (c) => c.json({ version: APP_VERSION, time: Date.now() }, 200))
 
@@ -57,9 +42,4 @@ export function registerSystemRoutes(app: App): void {
   app.use(`${DB_CHECK_PATH}/*`, requireDbCheck)
   app.openapi(readDbCheckRoute, async (c) => c.json(await readDbCheck(c.var.deps), 200))
   app.openapi(recordDbCheckRoute, async (c) => c.json(await recordDbCheck(c.var.deps), 200))
-
-  app.use(`${SPIKE_SALE_PATH}/*`, requireDbCheck)
-  app.openapi(spikeSaleRoute, async (c) =>
-    c.json(await createSpikeSale(c.var.deps, c.req.valid('json')), 201),
-  )
 }

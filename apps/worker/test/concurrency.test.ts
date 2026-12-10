@@ -1,34 +1,50 @@
-import { exports } from 'cloudflare:workers'
+import { newUuid } from '@kimhuyhoang/shared'
+import { eq } from 'drizzle-orm'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { createStore } from './factories/catalog'
+import { inventoryDocs, stockMovements } from '../src/db/schema/inventory'
+import { changeStock, createProduct, createStore, db, quantityOf } from './factories/catalog'
 import { createTestDocsTable, saveTestDoc } from './factories/documents'
-import { invoiceExists, movementsOf, seedStock, stockOf } from './factories/spike-stock'
-
-const sell = (id: string, productId: string) =>
-  exports.default.fetch('http://localhost/api/v1/system/spike-sale', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ id, lines: [{ productId, quantityMilli: 1000 }] }),
-  })
+import { adminInStore, call } from './factories/http'
 
 beforeAll(createTestDocsTable)
 
 describe('đồng thời', () => {
-  it('R4: hai request cùng mua món còn 1 cái thì chỉ một request thành công', async () => {
-    const last = await seedStock(1000)
+  it('R4: hai request cùng xuất món còn 1 cái thì chỉ một request thành công', async () => {
+    const { warehouseId, cookie } = await adminInStore()
+    const last = await createProduct()
+    await changeStock(last, warehouseId, 1000).run()
+    const ids = [newUuid(), newUuid()]
+    const exportLast = (id: string) =>
+      call('POST', '/export-docs', {
+        cookie,
+        body: {
+          id,
+          warehouseId,
+          reason: 'INTERNAL_USE',
+          note: '',
+          items: [{ productId: last, quantity: 1000 }],
+        },
+      })
 
-    const ids = ['01900000-0000-7000-8000-0000000000ee', '01900000-0000-7000-8000-0000000000ff']
-
-    const responses = await Promise.all(ids.map((id) => sell(id, last)))
+    const responses = await Promise.all(ids.map(exportLast))
 
     expect(responses.map((r) => r.status).sort()).toEqual([201, 409])
-    expect(await stockOf(last)).toBe(0)
-    // Request thua không để lại hoá đơn dở dang.
+    const loser = responses.find((r) => r.status === 409)
+    expect(await loser?.json()).toMatchObject({ error: { code: 'INSUFFICIENT_STOCK' } })
+    expect(await quantityOf(last, warehouseId)).toBe(0)
+    // Request thua không để lại phiếu dở dang hay dòng sổ.
     const winner = ids[responses.findIndex((r) => r.status === 201)]
-    expect(await Promise.all(ids.map(invoiceExists))).toEqual(ids.map((id) => id === winner))
-    expect(await movementsOf(last)).toEqual([
-      { invoice_id: winner, quantity_change: -1000, quantity_after: 0 },
-    ])
+    expect(await db.select({ id: inventoryDocs.id }).from(inventoryDocs)).toEqual([{ id: winner }])
+    expect(
+      await db
+        .select({
+          refId: stockMovements.refId,
+          change: stockMovements.quantityChange,
+          after: stockMovements.quantityAfter,
+        })
+        .from(stockMovements)
+        .where(eq(stockMovements.productId, last)),
+    ).toEqual([{ refId: winner, change: -1000, after: 0 }])
   })
 
   it('R8: nhiều chứng từ lưu đồng thời nhận số liên tiếp, không trùng', async () => {

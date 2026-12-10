@@ -146,90 +146,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/system/spike-sale": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["SpikeSaleInput"];
-                };
-            };
-            responses: {
-                /** @description Đã lưu */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["SpikeSale"];
-                    };
-                };
-                /** @description Dữ liệu không hợp lệ */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Không có quyền */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Endpoint thử D1 không bật ở môi trường này */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Không đủ tồn kho */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-                /** @description Lỗi hệ thống */
-                500: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ErrorResponse"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/openapi.json": {
         parameters: {
             query?: never;
@@ -4795,18 +4711,6 @@ export interface components {
         DbCheck: {
             count: number;
             checkedAt: number | null;
-        };
-        SpikeSale: {
-            id: string;
-            createdAt: number;
-        };
-        SpikeSaleInput: {
-            /** Format: uuid */
-            id: string;
-            lines: {
-                productId: string;
-                quantityMilli: number;
-            }[];
         };
         ChangePasswordInput: {
             currentPassword: string;

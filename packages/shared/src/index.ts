@@ -139,6 +139,6 @@ export {
   readOpeningStockSheet,
   unknownOpeningStockHeadings,
 } from './opening-stock-import'
-export { DbCheck, Health, SpikeSale, SpikeSaleInput } from './schemas/system'
+export { DbCheck, Health } from './schemas/system'
 export { normalizeVietnamese } from './text'
 export { newUuid } from './uuid'

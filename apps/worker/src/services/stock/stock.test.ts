@@ -145,6 +145,18 @@ describe('buildStockMovements', () => {
     expect(await ledgerOf(otherProduct, warehouseId)).toEqual([])
   })
 
+  it('R3: cùng một hàng trên nhiều dòng bị tính cộng dồn', async () => {
+    const { productId, warehouseId, userId } = await setup()
+    await runBatch(db, moveStock([{ productId, warehouseId, quantityChange: 3000 }], userId))
+    const line = { productId, warehouseId, quantityChange: -2000 }
+
+    await expect(runBatch(db, moveStock([line, line], userId))).rejects.toMatchObject({
+      code: ErrorCode.InsufficientStock,
+    })
+    expect(await stockOf(productId, warehouseId)).toBe(3000)
+    expect(await ledgerOf(productId, warehouseId)).toHaveLength(1)
+  })
+
   it('R3: xuất khi chưa có dòng tồn thì ném INSUFFICIENT_STOCK', async () => {
     const { productId, warehouseId, userId } = await setup()
 
