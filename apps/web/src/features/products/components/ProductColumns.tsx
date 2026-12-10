@@ -8,6 +8,7 @@ import {
   type ProductForAdmin,
 } from '@kimhuyhoang/shared'
 import type { DataColumn } from '../../../components/layout/data-table'
+import { PATH_SEPARATOR } from '../../../components/layout/data-table-features'
 import { Pencil, ScrollText, Trash2 } from 'lucide-react'
 import Link from 'next/link'
 import { Badge } from '../../../components/ui/badge'
@@ -122,23 +123,38 @@ function PriceCell({ product }: Readonly<{ product: Product }>) {
   )
 }
 
+/** Tên đầy đủ của mỗi nhóm hàng ("Đồ uống › Cà phê"), để lọc và nhóm không lẫn hai nhóm con trùng tên. */
+function categoryPaths(rows: CategoryRow[]): Map<string, string> {
+  const byId = new Map(rows.map((row) => [row.id, row]))
+  const pathOf = (row: CategoryRow, seen: Set<string>): string => {
+    const parent = row.parentId ? byId.get(row.parentId) : undefined
+    // `seen` chặn vòng lặp nếu dữ liệu cha–con hỏng.
+    if (!parent || seen.has(parent.id)) return row.name
+    return `${pathOf(parent, new Set([...seen, row.id]))}${PATH_SEPARATOR}${row.name}`
+  }
+  return new Map(rows.map((row) => [row.id, pathOf(row, new Set([row.id]))]))
+}
+
 /** Cột của bảng Hàng hoá. Nhân viên không có cột giá vốn và cột thao tác (R12). */
 export function productColumns(categories: CategoryRow[], canEdit: boolean): DataColumn<Product>[] {
-  const categoryOf = (product: Product) => categories.find((row) => row.id === product.categoryId)?.name ?? ''
+  const paths = categoryPaths(categories)
+  const categoryOf = (product: Product) => (product.categoryId && paths.get(product.categoryId)) ?? ''
   const columns: (DataColumn<Product> | false)[] = [
     {
       id: 'name',
       header: t.products.columns.product,
       cell: (product) => <NameCell product={product} />,
+      sortValue: (product) => product.name,
       fixed: true,
       priority: true,
     },
     { id: 'barcode', header: t.products.barcode, cell: (product) => product.barcode, hidden: true },
-    { id: 'category', header: t.products.category, cell: categoryOf },
+    { id: 'category', header: t.products.category, cell: categoryOf, facet: categoryOf, facetTree: true },
     {
       id: 'salePrice',
       header: t.products.columns.salePrice,
       cell: (product) => <PriceCell product={product} />,
+      sortValue: (product) => product.storeSalePrice,
       numeric: true,
     },
     canEdit && {
@@ -148,12 +164,14 @@ export function productColumns(categories: CategoryRow[], canEdit: boolean): Dat
         const forAdmin = adminView(product)
         return forAdmin ? formatMoney(forAdmin.costPrice) : ''
       },
+      sortValue: (product) => adminView(product)?.costPrice ?? 0,
       numeric: true,
     },
     {
       id: 'minStock',
       header: t.products.minStock,
       cell: (product) => (product.minStock > 0 ? `${formatQuantity(product.minStock)} ${product.unit}` : ''),
+      sortValue: (product) => product.minStock,
       numeric: true,
     },
     { id: 'note', header: t.products.note, cell: (product) => product.note, hidden: true },

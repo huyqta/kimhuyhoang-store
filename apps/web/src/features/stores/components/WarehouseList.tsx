@@ -93,11 +93,13 @@ interface WarehouseListProps {
 export function WarehouseList({ label, storeId, warehouses, canAdd }: Readonly<WarehouseListProps>) {
   return (
     <DataTable
+      storageKey="warehouses"
       label={label}
       columns={COLUMNS}
       rows={warehouses}
       getRowId={(warehouse) => warehouse.id}
       emptyText={t.warehouses.empty}
+      complete
       toolbar={
         canAdd && (
           <FormDialog

@@ -1,49 +1,23 @@
 'use client'
 
-import type { CategoryRow } from '@kimhuyhoang/shared'
 import { SelectField } from '../../../components/ui/select-field'
-import { TextField } from '../../../components/ui/text-field'
 import { t } from '../../../i18n/vi'
-import { CategoryOptions } from '../../categories/components/CategoryOptions'
 import type { ProductFilters } from '../queries'
 
 interface ProductFilterBarProps {
   filters: ProductFilters
-  categories: CategoryRow[]
   onChange: (filters: ProductFilters) => void
 }
 
-export function ProductFilterBar({ filters, categories, onChange }: Readonly<ProductFilterBarProps>) {
+/** Bộ lọc cần tải lại từ server (trạng thái, sắp hết theo tồn kho); tìm và nhóm hàng lọc ngay trên bảng. */
+export function ProductFilterBar({ filters, onChange }: Readonly<ProductFilterBarProps>) {
   const set = (change: Partial<ProductFilters>) => {
     onChange({ ...filters, ...change })
   }
   return (
-    <div role="search" className="grid w-full gap-3 sm:grid-cols-2 xl:flex xl:flex-wrap xl:items-end">
-      <div className="sm:col-span-2 xl:w-80">
-        <TextField
-          label={t.products.search}
-          type="search"
-          autoComplete="off"
-          maxLength={100}
-          value={filters.q}
-          onChange={(event) => {
-            set({ q: event.target.value })
-          }}
-        />
-      </div>
+    <>
       <SelectField
-        className="xl:w-52"
-        label={t.products.category}
-        value={filters.categoryId}
-        onChange={(event) => {
-          set({ categoryId: event.target.value })
-        }}
-      >
-        <option value="">{t.products.allCategories}</option>
-        <CategoryOptions rows={categories} />
-      </SelectField>
-      <SelectField
-        className="xl:w-44"
+        className="w-48"
         label={t.products.status}
         value={filters.status}
         onChange={(event) => {
@@ -65,6 +39,6 @@ export function ProductFilterBar({ filters, categories, onChange }: Readonly<Pro
         />
         {t.products.lowStock}
       </label>
-    </div>
+    </>
   )
 }

@@ -1,6 +1,6 @@
 export { DomainError, ErrorCode } from './errors'
 export { ErrorResponse, errorBody } from './schemas/error'
-export { DateRangeQuery, PageQuery, pageOf } from './schemas/pagination'
+export { DateRangeQuery, PAGE_LIMIT_MAX, PageQuery, pageOf } from './schemas/pagination'
 export {
   StockCard,
   StockCardQuery,
@@ -10,6 +10,7 @@ export {
   StockDocType,
 } from './schemas/stock-history'
 export { formatMoney, parseMoney } from './money'
+export { formatCount } from './digits'
 export { formatQuantity, parseQuantity } from './quantity'
 export { formatVnDate, formatVnDateTime, vnDayRange } from './time'
 export {
