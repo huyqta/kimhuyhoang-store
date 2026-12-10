@@ -1,8 +1,11 @@
 'use client'
 
 import type { StoreChoices } from '@kimhuyhoang/shared'
+import { Store } from 'lucide-react'
 import { useId } from 'react'
+import { cn } from '../../../components/ui/cn'
 import { ErrorAlert } from '../../../components/ui/error-alert'
+import { fieldClass } from '../../../components/ui/field'
 import { t } from '../../../i18n/vi'
 import { errorMessage } from '../../../lib/api/errors'
 import { useSelectStore } from '../queries'
@@ -14,7 +17,14 @@ export function StoreSwitcher({ items, currentStoreId }: Readonly<StoreChoices>)
   const current = items.find((store) => store.id === currentStoreId)
 
   if (!current) return null
-  if (items.length === 1) return <p className="truncate font-medium">{current.name}</p>
+  if (items.length === 1) {
+    return (
+      <p className="flex min-w-0 items-center gap-2 font-medium">
+        <Store aria-hidden className="size-4 shrink-0 text-brand-accent" />
+        <span className="truncate">{current.name}</span>
+      </p>
+    )
+  }
 
   return (
     <div className="flex min-w-0 flex-col gap-1">
@@ -28,7 +38,7 @@ export function StoreSwitcher({ items, currentStoreId }: Readonly<StoreChoices>)
         onChange={(event) => {
           select.mutate(event.target.value)
         }}
-        className="min-h-11 max-w-full rounded-md border border-ink/30 bg-white px-2 font-medium"
+        className={cn(fieldClass, 'max-w-64 cursor-pointer font-medium')}
       >
         {items.map((store) => (
           <option key={store.id} value={store.id}>

@@ -7,17 +7,18 @@ import { t } from '../../../i18n/vi'
 import { useExportDocs } from '../export-queries'
 import { DocRow } from './DocRow'
 import { MoreButton } from './SettledDocParts'
+import { buttonClass } from '../../../components/ui/button'
 
 function Results() {
   const { data, error, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useExportDocs()
 
   if (!data) return error ? <LoadError error={error} onRetry={() => void refetch()} /> : <Loading />
   const docs = data.pages.flatMap((page) => page.items)
-  if (docs.length === 0) return <p className="text-ink/70">{t.exportDocs.empty}</p>
+  if (docs.length === 0) return <p className="text-muted">{t.exportDocs.empty}</p>
 
   return (
     <>
-      <ul aria-label={t.exportDocs.title} className="w-full divide-y divide-ink/10 border-y border-ink/10">
+      <ul aria-label={t.exportDocs.title} className="w-full divide-y divide-line border-y border-line">
         {docs.map((doc) => (
           <DocRow
             key={doc.id}
@@ -45,10 +46,7 @@ export function ExportDocList() {
   return (
     <section className="flex max-w-2xl flex-col items-start gap-3">
       <h2 className="text-xl font-semibold">{t.exportDocs.title}</h2>
-      <Link
-        href="/inventory-docs/export/"
-        className="inline-flex min-h-11 items-center rounded-md bg-accent px-4 text-sm font-medium text-white"
-      >
+      <Link href="/inventory-docs/export/" className={buttonClass()}>
         {t.exportDocs.add}
       </Link>
       <Results />

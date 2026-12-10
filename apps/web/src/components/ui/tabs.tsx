@@ -13,12 +13,12 @@ interface TabsProps {
 export function Tabs({ label, tabs }: Readonly<TabsProps>) {
   return (
     <Radix.Root defaultValue={tabs[0].title} className="flex flex-col gap-4">
-      <Radix.List aria-label={label} className="flex border-b border-ink/15">
+      <Radix.List aria-label={label} className="flex border-b border-line">
         {tabs.map(({ title }) => (
           <Radix.Trigger
             key={title}
             value={title}
-            className="-mb-px min-h-11 flex-1 cursor-pointer border-b-2 border-transparent px-2 text-sm font-medium text-ink/70 hover:text-ink focus-visible:outline-2 focus-visible:outline-accent data-[state=active]:border-accent data-[state=active]:text-accent"
+            className="-mb-px h-10 flex-1 cursor-pointer border-b-2 border-transparent px-2 text-sm font-medium text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-brand data-[state=active]:border-brand-accent data-[state=active]:text-brand touch:h-11"
           >
             {title}
           </Radix.Trigger>

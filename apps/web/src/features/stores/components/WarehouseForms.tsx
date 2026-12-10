@@ -27,7 +27,7 @@ function ProfileFields() {
         {...register('address')}
       />
       <label className="flex min-h-11 items-center gap-3">
-        <input type="checkbox" className="size-5 accent-accent" {...register('allowNegativeStock')} />
+        <input type="checkbox" className="size-5 accent-brand" {...register('allowNegativeStock')} />
         {t.warehouses.allowNegative}
       </label>
     </>

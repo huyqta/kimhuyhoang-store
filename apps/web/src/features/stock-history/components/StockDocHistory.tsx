@@ -1,7 +1,6 @@
 'use client'
 
 import type { StockDocList } from '@kimhuyhoang/shared'
-import Link from 'next/link'
 import { useState } from 'react'
 import { LoadError } from '../../../components/ui/load-error'
 import { Loading } from '../../../components/ui/loading'
@@ -12,6 +11,7 @@ import { DocRow } from '../../inventory-docs/components/DocRow'
 import { MoreButton } from '../../inventory-docs/components/SettledDocParts'
 import { useStoreChoices, useWarehouses } from '../../stores/queries'
 import { type StockDocFilters, useStockDocs } from '../queries'
+import { PageHeader } from '../../../components/layout/page-header'
 
 type Doc = StockDocList['items'][number]
 
@@ -118,11 +118,11 @@ function Results({
 
   if (!data) return error ? <LoadError error={error} onRetry={() => void refetch()} /> : <Loading />
   const docs = data.pages.flatMap((page) => page.items)
-  if (docs.length === 0) return <p className="text-ink/70">{t.stockHistory.empty}</p>
+  if (docs.length === 0) return <p className="text-muted">{t.stockHistory.empty}</p>
 
   return (
     <>
-      <ul aria-label={t.stockHistory.title} className="w-full divide-y divide-ink/10 border-y border-ink/10">
+      <ul aria-label={t.stockHistory.title} className="w-full divide-y divide-line border-y border-line">
         {docs.map((doc) => (
           <DocRow
             key={doc.id}
@@ -155,13 +155,13 @@ export function StockDocHistory() {
   const nameOf = (id: string) => warehouses.data?.find((w) => w.id === id)?.name ?? id
 
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold tracking-tight">{t.stockHistory.title}</h1>
-      <Link href="/inventory-docs/" className="inline-flex min-h-11 items-center self-start underline">
-        {t.stockHistory.backToDocs}
-      </Link>
+    <>
+      <PageHeader
+        title={t.stockHistory.title}
+        parent={{ href: '/inventory-docs/', label: t.stockHistory.backToDocs }}
+      />
       <Filters value={filters} onChange={setFilters} warehouses={visible} />
       <Results filters={filters} nameOf={nameOf} />
-    </div>
+    </>
   )
 }

@@ -56,7 +56,7 @@ export function OpeningStockResult({ file, onHold, onAbandon }: Readonly<Opening
       {invalid.length > 0 && (
         <div className="flex flex-col gap-1 text-sm">
           <p className="font-medium">{title}</p>
-          <ul aria-label={title} className="max-h-48 overflow-y-auto border-l-4 border-accent pl-3">
+          <ul aria-label={title} className="max-h-48 overflow-y-auto border-l-4 border-danger pl-3">
             {invalid.map(({ line, problems }) => (
               <li key={line}>{t.openingStock.line(line, problems.map(problemText).join('; '))}</li>
             ))}
@@ -87,7 +87,7 @@ export function OpeningStockResult({ file, onHold, onAbandon }: Readonly<Opening
           </Button>
         )
       )}
-      {(isPending || error) && <p className="text-sm text-ink/70">{t.openingStock.held}</p>}
+      {(isPending || error) && <p className="text-sm text-muted">{t.openingStock.held}</p>}
       {error && (
         <Button variant="outline" onClick={onAbandon}>
           {t.openingStock.abandon}

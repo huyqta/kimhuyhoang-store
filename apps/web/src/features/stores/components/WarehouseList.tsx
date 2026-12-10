@@ -63,7 +63,7 @@ function WarehouseRow({ warehouse }: Readonly<{ warehouse: Warehouse }>) {
     <li className="flex min-h-14 items-center gap-2 py-1">
       <div className="min-w-0 flex-1 break-words">
         <p className="font-medium">{warehouse.name}</p>
-        {notes.length > 0 && <p className="text-sm text-ink/70">{notes.join(' · ')}</p>}
+        {notes.length > 0 && <p className="text-sm text-muted">{notes.join(' · ')}</p>}
       </div>
       <WarehouseActions warehouse={warehouse} />
     </li>
@@ -82,9 +82,9 @@ export function WarehouseList({ label, storeId, warehouses, canAdd }: Readonly<W
   return (
     <div className="flex flex-col items-start gap-2">
       {warehouses.length === 0 ? (
-        <p className="text-sm text-ink/70">{t.warehouses.empty}</p>
+        <p className="text-sm text-muted">{t.warehouses.empty}</p>
       ) : (
-        <ul aria-label={label} className="w-full divide-y divide-ink/10 border-y border-ink/10">
+        <ul aria-label={label} className="w-full divide-y divide-line border-y border-line">
           {warehouses.map((warehouse) => (
             <WarehouseRow key={warehouse.id} warehouse={warehouse} />
           ))}

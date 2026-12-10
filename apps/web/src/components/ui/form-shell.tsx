@@ -6,6 +6,7 @@ import { t } from '../../i18n/vi'
 import { errorMessage } from '../../lib/api/errors'
 import { Button } from './button'
 import { ErrorAlert } from './error-alert'
+import { notifySuccess } from './toast'
 
 interface FormShellProps<Values extends FieldValues> {
   form: UseFormReturn<Values>
@@ -35,13 +36,18 @@ export function FormShell<Values extends FieldValues>({
         className="flex flex-col gap-4"
         onSubmit={(event) => {
           void form.handleSubmit((values) => {
-            save.mutate(values, { onSuccess: onDone })
+            save.mutate(values, {
+              onSuccess: () => {
+                notifySuccess(t.common.savedToast)
+                onDone()
+              },
+            })
           })(event)
         }}
       >
         {children}
         {save.error && <ErrorAlert message={errorMessage(save.error)} />}
-        <Button type="submit" disabled={save.isPending}>
+        <Button type="submit" disabled={save.isPending} className="self-end">
           {save.isPending ? t.common.saving : submitLabel}
         </Button>
       </form>

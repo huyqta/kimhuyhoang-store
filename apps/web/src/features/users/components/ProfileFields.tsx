@@ -19,12 +19,12 @@ function StoreCheckboxes() {
   return (
     <fieldset className="flex flex-col gap-1">
       <legend className="text-sm font-medium">{t.users.stores}</legend>
-      {data.items.length === 0 && <p className="text-sm text-ink/70">{t.users.noStoreToAssign}</p>}
+      {data.items.length === 0 && <p className="text-sm text-muted">{t.users.noStoreToAssign}</p>}
       {data.items.map((store) => (
         <label key={store.id} className="flex min-h-11 items-center gap-3">
           <input
             type="checkbox"
-            className="size-5 accent-accent"
+            className="size-5 accent-brand"
             checked={selected.includes(store.id)}
             onChange={(event) => {
               field.onChange(
@@ -58,7 +58,7 @@ export function ProfileFields({ isSelf = false }: Readonly<{ isSelf?: boolean }>
           <option value="ADMIN">{t.auth.roles.ADMIN}</option>
         </SelectField>
       )}
-      {role === 'ADMIN' ? <p className="text-sm text-ink/70">{t.users.adminSeesAll}</p> : <StoreCheckboxes />}
+      {role === 'ADMIN' ? <p className="text-sm text-muted">{t.users.adminSeesAll}</p> : <StoreCheckboxes />}
     </>
   )
 }

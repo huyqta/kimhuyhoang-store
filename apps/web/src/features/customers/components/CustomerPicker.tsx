@@ -28,7 +28,7 @@ function Selected({ customer, onClear }: Readonly<{ customer: Customer; onClear:
     <div className="flex items-center gap-3">
       <div className="min-w-0 flex-1 break-words">
         <p className="font-medium">{customer.name}</p>
-        <p className="text-sm text-ink/70">{details.join(' · ')}</p>
+        <p className="text-sm text-muted">{details.join(' · ')}</p>
       </div>
       <Button variant="outline" onClick={onClear}>
         {t.customers.clear}
@@ -51,7 +51,7 @@ function Search({ onPick }: Readonly<{ onPick: (customer: Customer) => void }>) 
 
   return (
     <div className="flex flex-col items-start gap-2">
-      <p className="text-sm text-ink/70">{t.customers.walkIn}</p>
+      <p className="text-sm text-muted">{t.customers.walkIn}</p>
       <div className="w-full">
         <CustomerSearchField
           value={text}
@@ -68,20 +68,20 @@ function Search({ onPick }: Readonly<{ onPick: (customer: Customer) => void }>) 
       {error && <LoadError error={error} onRetry={() => void refetch()} />}
       {q !== '' && !data && !error && <Loading />}
       {q !== '' && data && (
-        <ul aria-label={t.customers.list} className="w-full divide-y divide-ink/10 border-y border-ink/10">
-          {found.length === 0 && <li className="py-2 text-sm text-ink/70">{t.customers.noResults}</li>}
+        <ul aria-label={t.customers.list} className="w-full divide-y divide-line border-y border-line">
+          {found.length === 0 && <li className="py-2 text-sm text-muted">{t.customers.noResults}</li>}
           {found.map((customer) => (
             <li key={customer.id}>
               <button
                 type="button"
                 aria-label={t.customers.pick(customer.name)}
-                className="flex min-h-11 w-full items-baseline gap-3 py-2 text-left hover:bg-ink/5"
+                className="flex min-h-11 w-full items-baseline gap-3 py-2 text-left hover:bg-fill"
                 onClick={() => {
                   onPick(customer)
                 }}
               >
                 <span className="font-medium">{customer.name}</span>
-                <span className="text-sm text-ink/70">{customer.phone}</span>
+                <span className="text-sm text-muted">{customer.phone}</span>
               </button>
             </li>
           ))}

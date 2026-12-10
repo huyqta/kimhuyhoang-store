@@ -3,7 +3,7 @@
 import type { ImportDocQuery } from '@kimhuyhoang/shared'
 import Link from 'next/link'
 import { useState } from 'react'
-import { Button } from '../../../components/ui/button'
+import { Button, buttonClass } from '../../../components/ui/button'
 import { LoadError } from '../../../components/ui/load-error'
 import { Loading } from '../../../components/ui/loading'
 import { SelectField } from '../../../components/ui/select-field'
@@ -20,11 +20,11 @@ function Results({ status }: Readonly<{ status: ImportDocQuery['status'] }>) {
 
   if (!data) return error ? <LoadError error={error} onRetry={() => void refetch()} /> : <Loading />
   const docs = data.pages.flatMap((page) => page.items)
-  if (docs.length === 0) return <p className="text-ink/70">{t.importDocs.empty}</p>
+  if (docs.length === 0) return <p className="text-muted">{t.importDocs.empty}</p>
 
   return (
     <>
-      <ul aria-label={t.importDocs.title} className="w-full divide-y divide-ink/10 border-y border-ink/10">
+      <ul aria-label={t.importDocs.title} className="w-full divide-y divide-line border-y border-line">
         {docs.map((doc) => (
           <DocRow
             key={doc.id}
@@ -51,10 +51,7 @@ export function ImportDocList() {
   const [filter, setFilter] = useState<StatusFilter>('ALL')
   return (
     <div className="flex max-w-2xl flex-col items-start gap-3">
-      <Link
-        href="/inventory-docs/import/"
-        className="inline-flex min-h-11 items-center rounded-md bg-accent px-4 text-sm font-medium text-white"
-      >
+      <Link href="/inventory-docs/import/" className={buttonClass()}>
         {t.importDocs.add}
       </Link>
       <Link href="/inventory-docs/opening-stock/" className="inline-flex min-h-11 items-center underline">

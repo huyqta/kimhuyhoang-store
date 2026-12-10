@@ -1,6 +1,7 @@
 'use client'
 
 import type { StoreChoices, User } from '@kimhuyhoang/shared'
+import { Badge } from '../../../components/ui/badge'
 import { Button } from '../../../components/ui/button'
 import { FormDialog } from '../../../components/ui/form-dialog'
 import { LoadError } from '../../../components/ui/load-error'
@@ -30,9 +31,9 @@ function UserRow({ user, stores, isSelf }: Readonly<UserRowProps>) {
       <div className="min-w-0 flex-1 break-words">
         <p className="font-medium">
           {user.fullName}
-          {!user.isActive && <span className="ml-2 text-sm text-accent">{t.users.locked}</span>}
+          {!user.isActive && <Badge className="ml-2">{t.users.locked}</Badge>}
         </p>
-        <p className="text-sm text-ink/70">
+        <p className="text-sm text-muted">
           {user.username} · {t.auth.roles[user.role]} · {describeStores(user, stores)}
         </p>
       </div>
@@ -54,7 +55,7 @@ export function UserList() {
       <FormDialog title={t.users.addTitle} trigger={<Button>{t.users.add}</Button>}>
         {(close) => <CreateUserForm onDone={close} />}
       </FormDialog>
-      <ul aria-label={t.users.title} className="w-full divide-y divide-ink/10 border-y border-ink/10">
+      <ul aria-label={t.users.title} className="w-full divide-y divide-line border-y border-line">
         {data.map((user) => (
           <UserRow key={user.id} user={user} stores={stores} isSelf={user.id === currentUserId} />
         ))}

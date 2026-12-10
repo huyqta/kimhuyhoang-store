@@ -54,9 +54,9 @@ export function CategoryList() {
         />
       )}
       {rows.length === 0 ? (
-        <p className="text-ink/70">{t.categories.empty}</p>
+        <p className="text-muted">{t.categories.empty}</p>
       ) : (
-        <ul aria-label={t.categories.title} className="w-full divide-y divide-ink/10 border-y border-ink/10">
+        <ul aria-label={t.categories.title} className="w-full divide-y divide-line border-y border-line">
           {rows.map((row) => (
             <li key={row.id} aria-level={row.depth + 1} className="flex min-h-12 items-center gap-2">
               <span

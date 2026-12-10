@@ -5,18 +5,19 @@ import { logIn, pickStore, submitLogin } from './session'
 
 const LOGIN_URL = /\/login\/$/
 
+// Thứ tự theo nhóm nghiệp vụ trong features/shell/nav.ts.
 const ADMIN_MENU = [
   t.nav.dashboard,
-  t.nav.products,
-  t.nav.stores,
-  t.nav.inventoryDocs,
   t.nav.pos,
   t.nav.sales,
   t.nav.customers,
+  t.nav.products,
+  t.nav.inventoryDocs,
   t.nav.reports,
+  t.nav.stores,
   t.nav.settings,
 ]
-const USER_MENU = [t.nav.dashboard, t.nav.products, t.nav.pos, t.nav.sales, t.nav.customers]
+const USER_MENU = [t.nav.dashboard, t.nav.pos, t.nav.sales, t.nav.customers, t.nav.products]
 
 const menuLinks = (page: Page) => page.getByRole('navigation', { name: t.nav.label }).getByRole('link')
 const heading = (page: Page, name: string) => page.getByRole('heading', { level: 1, name })
@@ -163,4 +164,42 @@ test('màn hình điện thoại: menu trượt mở được, chọn mục thì
   await expect(heading(page, t.nav.pos)).toBeVisible()
   // Trang không bị cuộn ngang.
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+})
+
+test('Ctrl+K: gõ tên không dấu, chọn bằng phím rồi Enter thì mở chức năng', async ({ page }) => {
+  await logIn(page, ACCOUNTS.oneStore.username)
+  await expect(heading(page, t.nav.dashboard)).toBeVisible()
+
+  await page.keyboard.press('Control+k')
+  const input = page.getByRole('combobox', { name: t.nav.paletteInput })
+  await input.fill('khach hang')
+  await expect(page.getByRole('option')).toHaveText([new RegExp(t.nav.customers)])
+  await input.press('Enter')
+
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(heading(page, t.nav.customers)).toBeVisible()
+
+  // Mở lại thì bắt đầu từ danh sách đầy đủ; mũi tên lên vòng xuống mục cuối.
+  await page.keyboard.press('Control+k')
+  await expect(input).toHaveValue('')
+  await input.press('ArrowUp')
+  const selected = page.getByRole('option', { selected: true })
+  await expect(selected).toContainText(t.nav.products)
+  await expect(selected).toBeInViewport()
+})
+
+test('thu gọn thanh bên: menu vẫn dùng được, lựa chọn còn sau khi tải lại', async ({ page }) => {
+  await logIn(page, ACCOUNTS.oneStore.username)
+  await expect(heading(page, t.nav.dashboard)).toBeVisible()
+
+  await page.getByRole('button', { name: t.nav.collapse }).click()
+  await page.reload()
+
+  await expect(page.getByRole('button', { name: t.nav.expand })).toBeVisible()
+  await expect(menuLinks(page)).toHaveText(USER_MENU)
+  await menuLinks(page).filter({ hasText: t.nav.products }).click()
+  await expect(heading(page, t.nav.products)).toBeVisible()
+
+  await page.getByRole('button', { name: t.nav.expand }).click()
+  await expect(page.getByRole('button', { name: t.nav.collapse })).toBeVisible()
 })

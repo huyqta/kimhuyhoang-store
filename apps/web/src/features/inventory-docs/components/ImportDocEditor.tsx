@@ -19,12 +19,12 @@ function ReadOnlyDoc({ doc }: Readonly<{ doc: ImportDoc }>) {
       </p>
       {doc.supplierName && <p>{`${t.importDocs.supplier}: ${doc.supplierName}`}</p>}
       {doc.note && <p>{`${t.importDocs.note}: ${doc.note}`}</p>}
-      <ul aria-label={t.importDocs.lines} className="divide-y divide-ink/10 border-y border-ink/10">
+      <ul aria-label={t.importDocs.lines} className="divide-y divide-line border-y border-line">
         {doc.items.map((item) => (
           <li key={item.productId} className="flex flex-wrap items-baseline gap-x-4 py-2">
             <span className="font-medium">{item.productName}</span>
-            <span className="text-sm">{`${formatQuantity(item.quantity)} ${item.unit}`}</span>
-            <span className="text-sm text-ink/70">{formatMoney(item.unitPrice)}</span>
+            <span className="text-sm tabular-nums">{`${formatQuantity(item.quantity)} ${item.unit}`}</span>
+            <span className="text-sm text-muted tabular-nums">{formatMoney(item.unitPrice)}</span>
           </li>
         ))}
       </ul>

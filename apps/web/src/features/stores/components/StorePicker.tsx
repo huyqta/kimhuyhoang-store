@@ -26,7 +26,7 @@ export function StorePicker({ stores }: Readonly<{ stores: StoreChoices['items']
               }}
             >
               <span>{store.name}</span>
-              <span className="text-ink/60">{store.code}</span>
+              <span className="text-muted">{store.code}</span>
             </Button>
           </li>
         ))}

@@ -15,7 +15,7 @@ export function ApiStatus() {
   }
   if (isError) {
     return (
-      <p role="alert" className="mt-8 w-fit border-l-4 border-accent pl-3 text-sm font-medium">
+      <p role="alert" className="mt-8 w-fit border-l-4 border-danger pl-3 text-sm font-medium">
         {t.apiStatus.error}
       </p>
     )

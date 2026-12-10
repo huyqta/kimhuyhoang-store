@@ -145,7 +145,7 @@ export function ImportDocForm({ warehouses, draft }: Readonly<ImportDocFormProps
       </DocLines>
       {errors.warehouseId && <ErrorAlert message={t.importDocs.warehouseInvalid} />}
       {save.error && <ErrorAlert message={errorMessage(save.error)} />}
-      <p className="text-sm text-ink/70">{t.importDocs.completeNote}</p>
+      <p className="text-sm text-muted">{t.importDocs.completeNote}</p>
       <div className="flex flex-wrap gap-2">
         <Button
           variant="outline"

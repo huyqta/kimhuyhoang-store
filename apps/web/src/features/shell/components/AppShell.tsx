@@ -18,7 +18,7 @@ import { AppFrame } from './AppFrame'
 
 function LoadFailed({ error, onRetry }: Readonly<{ error: unknown; onRetry: () => void }>) {
   return (
-    <CenteredCard title={t.appName}>
+    <CenteredCard>
       <ErrorAlert message={errorMessage(error)} />
       <Button onClick={onRetry}>{t.common.retry}</Button>
     </CenteredCard>
@@ -31,7 +31,7 @@ function LoadFailed({ error, onRetry }: Readonly<{ error: unknown; onRetry: () =
  */
 function Starting() {
   return (
-    <CenteredCard title={t.appName}>
+    <CenteredCard>
       <Loading />
     </CenteredCard>
   )

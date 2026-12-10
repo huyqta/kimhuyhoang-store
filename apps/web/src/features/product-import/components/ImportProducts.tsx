@@ -36,8 +36,8 @@ export function ImportProducts({ categories, onHold }: Readonly<ImportProductsPr
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-sm text-ink/70">{t.productImport.hint}</p>
-      <p className="text-sm text-ink/70">{t.productImport.onlyNew}</p>
+      <p className="text-sm text-muted">{t.productImport.hint}</p>
+      <p className="text-sm text-muted">{t.productImport.onlyNew}</p>
       <Button
         variant="outline"
         disabled={template.isPending}
@@ -57,7 +57,7 @@ export function ImportProducts({ categories, onHold }: Readonly<ImportProductsPr
           type="file"
           accept=".xlsx,.xls"
           disabled={read.isPending || held}
-          className="w-full text-sm file:mr-2 file:min-h-11 file:rounded-md file:border file:border-ink/20 file:bg-white file:px-3"
+          className="w-full text-sm file:mr-2 file:min-h-11 file:rounded-md file:border file:border-line-strong file:bg-surface file:px-3"
           onChange={(event) => {
             const [file] = event.target.files ?? []
             // Xoá lựa chọn để chọn lại đúng file đó (đã sửa) vẫn chạy.
