@@ -7,9 +7,10 @@ import { currentUserKey } from '../auth/queries'
 
 const usersKey = ['users'] as const
 
-export function useUsers() {
+export function useUsers({ enabled = true } = {}) {
   return useQuery({
     queryKey: usersKey,
+    enabled,
     // Một gia đình chỉ có vài chục tài khoản.
     queryFn: () =>
       fetchAllPages(async (cursor) =>

@@ -216,3 +216,67 @@ test('R13: mất mạng sau khi máy chủ đã lưu, gửi lại chỉ có mộ
   expect(sent[1]).toBe(sent[0])
   expect(await stockOf(page, RULER.code)).toBe(before - 1000)
 })
+
+const historyRow = (page: Page, invoiceNo: string) => page.getByRole('row').filter({ hasText: invoiceNo })
+
+const openHistory = (page: Page) =>
+  page.getByRole('navigation', { name: t.nav.label }).getByRole('link', { name: t.nav.sales }).click()
+
+test('lịch sử bán hàng: lọc, xem chi tiết, in lại; Admin lọc theo người bán', async ({ page, browser }) => {
+  await openPos(page)
+  await scan(page, RULER.code)
+  await page.keyboard.press('F9')
+  await expect(savedNotice(page)).toContainText('7.000đ')
+  const invoiceNo = /HD-CH01-[\d-]+\d/.exec(await savedNotice(page).innerText())?.[0] ?? ''
+  // Chuỗi rỗng sẽ khớp mọi dòng của bảng.
+  expect(invoiceNo).not.toBe('')
+
+  await openHistory(page)
+  await expect(historyRow(page, invoiceNo)).toContainText('7.000đ')
+  await expect(historyRow(page, invoiceNo)).toContainText(t.customers.walkIn)
+  await expect(page.getByLabel(t.salesHistory.seller)).toHaveCount(0)
+
+  const status = page.getByLabel(t.table.status, { exact: true })
+  await status.selectOption('CANCELLED')
+  await expect(page.getByText(t.salesHistory.emptyFiltered)).toBeVisible()
+  await status.selectOption('')
+  await page.getByLabel(t.salesHistory.customer, { exact: true }).selectOption({ label: DEBTOR.name })
+  await expect(historyRow(page, invoiceNo)).toHaveCount(0)
+  // Bộ lọc nằm trên URL nên tải lại vẫn còn.
+  await page.reload()
+  await expect(
+    page.getByLabel(t.salesHistory.customer, { exact: true }).locator('option:checked'),
+  ).toHaveText(DEBTOR.name)
+  await page.getByLabel(t.salesHistory.customer, { exact: true }).selectOption('')
+
+  await page.getByRole('button', { name: t.salesHistory.open(invoiceNo) }).click()
+  const detail = page.getByRole('dialog', { name: t.salesHistory.detailTitle(invoiceNo) })
+  await expect(detail.getByRole('row').filter({ hasText: RULER.name })).toContainText('7.000đ')
+
+  const opening = page.waitForEvent('popup')
+  await detail.getByRole('link', { name: t.salesHistory.reprint }).click()
+  const printPage = await opening
+  await expect(printPage.getByRole('button', { name: t.print.print })).toBeVisible()
+  await expect(printPage.getByRole('article')).toContainText(invoiceNo)
+
+  // Không tải được danh sách khách để lọc thì báo lỗi, bấm thử lại thì hết.
+  await page.route('**/api/v1/customers?*', (route) => route.abort())
+  await page.reload()
+  const retry = page.getByRole('button', { name: t.common.retry })
+  await expect(retry).toBeVisible({ timeout: 15_000 })
+  await page.unroute('**/api/v1/customers?*')
+  await retry.click()
+  await expect(retry).toHaveCount(0)
+
+  // Admin thấy đơn của nhân viên và lọc được theo người bán.
+  const adminPage = await browser.newPage()
+  await logIn(adminPage, ACCOUNTS.admin.username)
+  await pickStore(adminPage, STORES.first.name)
+  await openHistory(adminPage)
+  await expect(historyRow(adminPage, invoiceNo)).toBeVisible()
+  await adminPage
+    .getByLabel(t.salesHistory.seller, { exact: true })
+    .selectOption({ label: ACCOUNTS.admin.fullName })
+  await expect(historyRow(adminPage, invoiceNo)).toHaveCount(0)
+  await adminPage.close()
+})

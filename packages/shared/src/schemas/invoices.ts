@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { DocLineView } from './doc-lines'
 import { Id } from './id'
+import { dateRangeFields, dateRangeOrder, PageNumberQuery, pagedOf } from './pagination'
 import { Amount } from './products'
 import { Store } from './stores'
 
@@ -49,12 +50,47 @@ export const CreateInvoiceInput = z
 
 export type CreateInvoiceInput = z.infer<typeof CreateInvoiceInput>
 
+export const InvoiceStatus = z.enum(['DONE', 'CANCELLED'])
+
+/** Cột được sắp xếp của lịch sử bán hàng: mỗi cột phải có index (ADR 0008). */
+export const InvoiceSort = z.enum(['soldAt'])
+
+export type InvoiceSort = z.infer<typeof InvoiceSort>
+
+/** F6: lọc lịch sử bán hàng. `from`/`to` tính theo ngày bán; cửa hàng lấy từ phiên (R12). */
+export const InvoiceListQuery = PageNumberQuery.extend({
+  ...dateRangeFields,
+  sort: InvoiceSort.default('soldAt'),
+  status: InvoiceStatus.optional(),
+  customerId: Id.optional(),
+  /** Người nhập hoá đơn. R12: chỉ có tác dụng với Admin. */
+  createdBy: Id.optional(),
+}).refine(...dateRangeOrder)
+
+export type InvoiceListQuery = z.infer<typeof InvoiceListQuery>
+
+const InvoiceSummary = z.object({
+  id: z.string(),
+  invoiceNo: z.string(),
+  status: InvoiceStatus,
+  soldAt: z.number().int(),
+  total: z.number().int(),
+  debtAmount: z.number().int(),
+  /** `null`: khách lẻ. */
+  customerName: z.string().nullable(),
+  sellerName: z.string(),
+})
+
+export const InvoiceList = pagedOf(InvoiceSummary).meta({ id: 'InvoiceList' })
+
+export type InvoiceList = z.infer<typeof InvoiceList>
+
 // R12: không có giá vốn.
 export const Invoice = z
   .object({
     id: z.string(),
     invoiceNo: z.string(),
-    status: z.enum(['DONE', 'CANCELLED']),
+    status: InvoiceStatus,
     warehouseId: z.string(),
     customerId: z.string().nullable(),
     subtotal: z.number().int(),
