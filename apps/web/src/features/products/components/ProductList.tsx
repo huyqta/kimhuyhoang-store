@@ -6,6 +6,7 @@ import { Button } from '../../../components/ui/button'
 import { FormDialog } from '../../../components/ui/form-dialog'
 import { LoadError } from '../../../components/ui/load-error'
 import { Loading } from '../../../components/ui/loading'
+import { MoreResults } from '../../../components/ui/more-results'
 import { t } from '../../../i18n/vi'
 import { useDebounced } from '../../../lib/use-debounced'
 import { useCurrentUser } from '../../auth/queries'
@@ -23,7 +24,8 @@ const ImportProducts = lazy(async () => ({
 const NO_FILTERS: ProductFilters = { q: '', categoryId: '', status: 'active', lowStock: false }
 
 function Results({ filters, categories }: Readonly<{ filters: ProductFilters; categories: CategoryRow[] }>) {
-  const { data, error, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useProducts(filters)
+  const query = useProducts(filters)
+  const { data, error, refetch } = query
 
   if (!data) return error ? <LoadError error={error} onRetry={() => void refetch()} /> : <Loading />
   const products = data.pages.flatMap((page) => page.items)
@@ -36,12 +38,7 @@ function Results({ filters, categories }: Readonly<{ filters: ProductFilters; ca
           <ProductRow key={product.id} product={product} categories={categories} />
         ))}
       </ul>
-      {error && <LoadError error={error} onRetry={() => void refetch()} />}
-      {hasNextPage && (
-        <Button variant="outline" disabled={isFetchingNextPage} onClick={() => void fetchNextPage()}>
-          {isFetchingNextPage ? t.common.loading : t.products.more}
-        </Button>
-      )}
+      <MoreResults query={query} label={t.products.more} />
     </>
   )
 }

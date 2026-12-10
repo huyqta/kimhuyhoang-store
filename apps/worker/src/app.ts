@@ -2,6 +2,7 @@ import { createApp } from './create-app'
 import { attachDeps } from './middleware/db'
 import { registerAuthRoutes } from './routes/auth'
 import { registerCategoryRoutes } from './routes/categories'
+import { registerCustomerRoutes } from './routes/customers'
 import { registerDocsRoutes } from './routes/docs'
 import { registerExportDocRoutes } from './routes/export-docs'
 import { registerImportDocRoutes } from './routes/import-docs'
@@ -10,6 +11,7 @@ import { registerProductRoutes } from './routes/products'
 import { registerProductImageRoutes } from './routes/products/image'
 import { registerProductImportRoutes } from './routes/products/import'
 import { registerStorePriceRoutes } from './routes/products/store-prices'
+import { registerSettingsRoutes } from './routes/settings'
 import { registerStockCardRoutes } from './routes/stock-card'
 import { registerStoreRoutes } from './routes/stores'
 import { registerSystemRoutes } from './routes/system'
@@ -38,3 +40,5 @@ registerExportDocRoutes(app)
 registerTransferDocRoutes(app)
 registerInventoryDocRoutes(app)
 registerStockCardRoutes(app)
+registerCustomerRoutes(app)
+registerSettingsRoutes(app)

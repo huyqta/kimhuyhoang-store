@@ -21,6 +21,8 @@ export const ErrorCode = {
   WarehouseHasStock: 'WAREHOUSE_HAS_STOCK',
   DefaultWarehouseRequired: 'DEFAULT_WAREHOUSE_REQUIRED',
   WarehouseNotEligible: 'WAREHOUSE_NOT_ELIGIBLE',
+  DuplicateCustomerPhone: 'DUPLICATE_CUSTOMER_PHONE',
+  CustomerInUse: 'CUSTOMER_IN_USE',
   RateLimited: 'RATE_LIMITED',
   InternalError: 'INTERNAL_ERROR',
 } as const

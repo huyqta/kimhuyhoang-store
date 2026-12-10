@@ -139,6 +139,17 @@ export {
   readOpeningStockSheet,
   unknownOpeningStockHeadings,
 } from './opening-stock-import'
+export {
+  CreateCustomerInput,
+  Customer,
+  CustomerEditForm,
+  CustomerList,
+  CustomerProfile,
+  CustomerQuery,
+  normalizePhone,
+  UpdateCustomerInput,
+} from './schemas/customers'
+export { Settings } from './schemas/settings'
 export { DbCheck, Health } from './schemas/system'
 export { normalizeVietnamese } from './text'
 export { newUuid } from './uuid'
