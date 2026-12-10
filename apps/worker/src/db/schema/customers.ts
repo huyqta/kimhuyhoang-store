@@ -11,6 +11,8 @@ export const customers = sqliteTable(
     id: text('id').primaryKey(),
     code: text('code').notNull().unique(),
     name: text('name').notNull(),
+    /** Tên bỏ dấu, chữ thường: để tìm và sắp xếp. */
+    nameUnaccent: text('name_unaccent').notNull().default(''),
     /** Không bắt buộc, nhưng khách phải có số mới được ghi nợ (service bán hàng kiểm tra). */
     phone: text('phone'),
     address: text('address'),
@@ -23,6 +25,7 @@ export const customers = sqliteTable(
   },
   (table) => [
     uniqueIndex('customers_phone').on(table.phone),
+    index('customers_by_name').on(table.nameUnaccent, table.id),
     // Khách không có số điện thoại lưu NULL: chuỗi rỗng sẽ đụng UNIQUE.
     check('customers_phone_not_empty', sql`${bare(table.phone)} <> ''`),
     isNonNegativeInteger('customers_debt_limit_valid', table.debtLimit),

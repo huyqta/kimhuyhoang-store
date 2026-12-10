@@ -71,6 +71,10 @@
 ## F8. Công nợ khách hàng
 
 - Danh mục khách hàng: mã, tên, số điện thoại (không trùng), địa chỉ, nhóm khách, hạn mức nợ, ghi chú; dùng chung cho tất cả cửa hàng.
+  - Mã tự sinh `KH000001`, `KH000002`… Số điện thoại không bắt buộc, gồm 8–15 chữ số; khoảng trắng, dấu chấm, gạch nối được bỏ và `+84` đổi thành `0` trước khi lưu.
+  - Mọi người đã đăng nhập thêm và sửa được thông tin khách. Chỉ Admin đặt hạn mức nợ và xoá khách; chỉ xoá được khách chưa có giao dịch.
+  - Khách mới nhận hạn mức nợ mặc định trong Cài đặt (ban đầu 0đ), trừ khi Admin nhập hạn mức riêng. Đổi mặc định không ảnh hưởng khách đã có.
+  - Tìm theo tên (không cần dấu), một phần số điện thoại, hoặc đúng mã khách. Thêm nhanh được ngay trên màn hình bán.
 - Ghi nợ phát sinh tự động từ hoá đơn bán thiếu tiền.
 - Phiếu thu nợ: chọn khách, số tiền, hình thức (tiền mặt / chuyển khoản), cửa hàng thu; tự phân bổ vào các hoá đơn nợ cũ nhất trước, hoặc chọn hoá đơn cụ thể. Không thu vượt dư nợ.
 - Sổ công nợ từng khách: từng dòng phát sinh nợ, thu nợ, điều chỉnh, kèm dư nợ sau mỗi dòng.
