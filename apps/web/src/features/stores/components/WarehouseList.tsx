@@ -1,7 +1,9 @@
 'use client'
 
 import type { Warehouse } from '@kimhuyhoang/shared'
-import { Pencil, Star } from 'lucide-react'
+import { Pencil, Plus, Star } from 'lucide-react'
+import { type DataColumn, DataTable } from '../../../components/layout/data-table'
+import { Badge } from '../../../components/ui/badge'
 import { Button } from '../../../components/ui/button'
 import { Confirm } from '../../../components/ui/confirm'
 import { FormDialog } from '../../../components/ui/form-dialog'
@@ -25,7 +27,7 @@ function SetDefaultConfirm({ warehouse, onDone }: Readonly<{ warehouse: Warehous
 function WarehouseActions({ warehouse }: Readonly<{ warehouse: Warehouse }>) {
   const { name, isActive, isDefaultForStore, storeId } = warehouse
   return (
-    <div className="flex shrink-0">
+    <div className="flex justify-end">
       <FormDialog
         title={t.warehouses.editTitle}
         trigger={<IconButton icon={Pencil} aria-label={t.warehouses.edit(name)} />}
@@ -52,23 +54,33 @@ function WarehouseActions({ warehouse }: Readonly<{ warehouse: Warehouse }>) {
   )
 }
 
-function WarehouseRow({ warehouse }: Readonly<{ warehouse: Warehouse }>) {
-  const notes = [
-    warehouse.isDefaultForStore && t.warehouses.isDefault,
-    warehouse.allowNegativeStock && t.warehouses.negativeAllowed,
-    !warehouse.isActive && t.stores.inactive,
-    warehouse.address,
-  ].filter(Boolean)
+function WarehouseStatus({ warehouse }: Readonly<{ warehouse: Warehouse }>) {
   return (
-    <li className="flex min-h-14 items-center gap-2 py-1">
-      <div className="min-w-0 flex-1 break-words">
-        <p className="font-medium">{warehouse.name}</p>
-        {notes.length > 0 && <p className="text-sm text-muted">{notes.join(' · ')}</p>}
-      </div>
-      <WarehouseActions warehouse={warehouse} />
-    </li>
+    <div className="flex flex-wrap gap-1">
+      {warehouse.isDefaultForStore && <Badge tone="brand">{t.warehouses.isDefault}</Badge>}
+      {warehouse.allowNegativeStock && <Badge tone="warning">{t.warehouses.negativeAllowed}</Badge>}
+      {!warehouse.isActive && <Badge>{t.stores.inactive}</Badge>}
+    </div>
   )
 }
+
+const COLUMNS: DataColumn<Warehouse>[] = [
+  {
+    id: 'name',
+    header: t.warehouses.name,
+    cell: (warehouse) => <span className="font-medium break-words">{warehouse.name}</span>,
+    fixed: true,
+    priority: true,
+  },
+  { id: 'status', header: t.table.status, cell: (warehouse) => <WarehouseStatus warehouse={warehouse} /> },
+  { id: 'address', header: t.table.address, cell: (warehouse) => warehouse.address },
+  {
+    id: 'actions',
+    header: t.table.actions,
+    cell: (warehouse) => <WarehouseActions warehouse={warehouse} />,
+    fixed: true,
+  },
+]
 
 interface WarehouseListProps {
   label: string
@@ -80,24 +92,27 @@ interface WarehouseListProps {
 
 export function WarehouseList({ label, storeId, warehouses, canAdd }: Readonly<WarehouseListProps>) {
   return (
-    <div className="flex flex-col items-start gap-2">
-      {warehouses.length === 0 ? (
-        <p className="text-sm text-muted">{t.warehouses.empty}</p>
-      ) : (
-        <ul aria-label={label} className="w-full divide-y divide-line border-y border-line">
-          {warehouses.map((warehouse) => (
-            <WarehouseRow key={warehouse.id} warehouse={warehouse} />
-          ))}
-        </ul>
-      )}
-      {canAdd && (
-        <FormDialog
-          title={t.warehouses.addTitle}
-          trigger={<Button variant="outline">{storeId ? t.warehouses.add : t.warehouses.addShared}</Button>}
-        >
-          {(close) => <CreateWarehouseForm storeId={storeId} onDone={close} />}
-        </FormDialog>
-      )}
-    </div>
+    <DataTable
+      label={label}
+      columns={COLUMNS}
+      rows={warehouses}
+      getRowId={(warehouse) => warehouse.id}
+      emptyText={t.warehouses.empty}
+      toolbar={
+        canAdd && (
+          <FormDialog
+            title={t.warehouses.addTitle}
+            trigger={
+              <Button variant="outline">
+                <Plus aria-hidden className="size-4" />
+                {storeId ? t.warehouses.add : t.warehouses.addShared}
+              </Button>
+            }
+          >
+            {(close) => <CreateWarehouseForm storeId={storeId} onDone={close} />}
+          </FormDialog>
+        )
+      }
+    />
   )
 }

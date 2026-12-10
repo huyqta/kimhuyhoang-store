@@ -63,7 +63,7 @@ test('Admin xem lịch sử phiếu kho có lọc và thẻ kho khớp tồn hi�
   const { productId, importNo } = await seedMovements(page)
 
   await page.goto('/inventory-docs/history/')
-  const list = page.getByRole('list', { name: t.stockHistory.title })
+  const list = page.getByRole('table', { name: t.stockHistory.title })
   await expect(list.getByRole('link', { name: t.stockHistory.open(importNo) })).toBeVisible()
   await page.getByLabel(t.stockHistory.type).selectOption('EXPORT')
   await expect(list.getByRole('link', { name: t.stockHistory.open(importNo) })).toHaveCount(0)

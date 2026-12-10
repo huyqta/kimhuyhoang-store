@@ -8,7 +8,9 @@ const menu = (page: Page, name: string) =>
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const dialog = (page: Page) => page.getByRole('dialog')
 const picker = (page: Page) => page.getByRole('region', { name: t.customers.selected })
+// Danh sách gợi ý của ô chọn khách (màn hình Bán hàng).
 const list = (page: Page) => page.getByRole('list', { name: t.customers.list })
+const table = (page: Page) => page.getByRole('table', { name: t.customers.list })
 
 test('nhân viên thêm nhanh khách ở màn hình bán rồi tìm lại được', async ({ page }) => {
   await logIn(page, ACCOUNTS.oneStore.username)
@@ -88,13 +90,13 @@ test('Admin đặt hạn mức mặc định, thêm, sửa, xoá khách; nhân v
   await button(page, t.customers.add).click()
   await dialog(page).getByLabel(t.customers.name).fill('Lê Văn Sỹ')
   await dialog(page).getByRole('button', { name: t.common.save }).click()
-  const row = list(page).getByRole('listitem').filter({ hasText: 'Lê Văn Sỹ' })
-  await expect(row).toContainText(t.customers.debtLimitOf('500.000đ'))
+  const row = table(page).getByRole('row').filter({ hasText: 'Lê Văn Sỹ' })
+  await expect(row).toContainText('500.000đ')
 
   await button(page, t.customers.edit('Lê Văn Sỹ')).click()
   await dialog(page).getByLabel(t.customers.debtLimit).fill('2000000')
   await dialog(page).getByRole('button', { name: t.common.save }).click()
-  await expect(row).toContainText(t.customers.debtLimitOf('2.000.000đ'))
+  await expect(row).toContainText('2.000.000đ')
 
   const staff = await browser.newPage()
   await logIn(staff, ACCOUNTS.oneStore.username)
@@ -104,11 +106,11 @@ test('Admin đặt hạn mức mặc định, thêm, sửa, xoá khách; nhân v
   await expect(dialog(staff).getByLabel(t.customers.debtLimit)).toHaveCount(0)
   await dialog(staff).getByLabel(t.customers.address).fill('Quận 3')
   await dialog(staff).getByRole('button', { name: t.common.save }).click()
-  await expect(list(staff)).toContainText('Quận 3')
+  await expect(table(staff)).toContainText('Quận 3')
   await staff.close()
 
   await page.reload()
-  await expect(row).toContainText(t.customers.debtLimitOf('2.000.000đ'))
+  await expect(row).toContainText('2.000.000đ')
   await button(page, t.customers.remove('Lê Văn Sỹ')).click()
   await dialog(page).getByRole('button', { name: t.common.delete }).click()
   await expect(row).toHaveCount(0)

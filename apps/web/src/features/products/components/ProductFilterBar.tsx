@@ -18,8 +18,8 @@ export function ProductFilterBar({ filters, categories, onChange }: Readonly<Pro
     onChange({ ...filters, ...change })
   }
   return (
-    <div role="search" className="grid w-full gap-3 sm:grid-cols-2">
-      <div className="sm:col-span-2">
+    <div role="search" className="grid w-full gap-3 sm:grid-cols-2 xl:flex xl:flex-wrap xl:items-end">
+      <div className="sm:col-span-2 xl:w-80">
         <TextField
           label={t.products.search}
           type="search"
@@ -32,6 +32,7 @@ export function ProductFilterBar({ filters, categories, onChange }: Readonly<Pro
         />
       </div>
       <SelectField
+        className="xl:w-52"
         label={t.products.category}
         value={filters.categoryId}
         onChange={(event) => {
@@ -42,6 +43,7 @@ export function ProductFilterBar({ filters, categories, onChange }: Readonly<Pro
         <CategoryOptions rows={categories} />
       </SelectField>
       <SelectField
+        className="xl:w-44"
         label={t.products.status}
         value={filters.status}
         onChange={(event) => {
@@ -52,10 +54,10 @@ export function ProductFilterBar({ filters, categories, onChange }: Readonly<Pro
         <option value="inactive">{t.products.statuses.inactive}</option>
         <option value="all">{t.products.statuses.all}</option>
       </SelectField>
-      <label className="flex min-h-11 items-center gap-3">
+      <label className="flex h-9 items-center gap-2 text-sm touch:h-11">
         <input
           type="checkbox"
-          className="size-5 accent-brand"
+          className="size-4 accent-brand touch:size-5"
           checked={filters.lowStock}
           onChange={(event) => {
             set({ lowStock: event.target.checked })

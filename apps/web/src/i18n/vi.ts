@@ -15,6 +15,14 @@ export const t = {
     savedToast: 'Đã lưu thay đổi',
     doneToast: 'Đã thực hiện xong',
   },
+  table: {
+    columns: 'Cột',
+    columnsMenu: 'Chọn cột hiển thị',
+    actions: 'Thao tác',
+    status: 'Trạng thái',
+    address: 'Địa chỉ',
+    sortBy: (column: string) => `Sắp xếp theo ${column}`,
+  },
   errors: {
     network: 'Không kết nối được máy chủ. Hãy kiểm tra mạng rồi thử lại.',
     unexpected: 'Có lỗi xảy ra. Hãy thử lại.',
@@ -129,7 +137,6 @@ export const t = {
     more: 'Tải thêm',
     open: (docNo: string) => `Mở phiếu ${docNo}`,
     transfer: (from: string, to: string) => `${from} → ${to}`,
-    lineCount: (count: number) => `${String(count)} dòng`,
   },
   stockCard: {
     title: 'Thẻ kho',
@@ -227,6 +234,13 @@ export const t = {
       NOT_FOUND: 'Nhóm hàng không còn',
     },
   },
+  docTable: {
+    docNo: 'Số phiếu',
+    reason: 'Lý do',
+    lines: 'Số dòng',
+    createdAt: 'Ngày tạo',
+    route: 'Chuyển kho',
+  },
   importDocs: {
     title: 'Phiếu nhập kho',
     add: 'Tạo phiếu nhập',
@@ -268,7 +282,6 @@ export const t = {
     noWarehouse: 'Cửa hàng chưa có kho nào dùng được.',
     pickStore: 'Hãy chọn cửa hàng trước khi lập phiếu nhập.',
     notFound: 'Không tìm thấy phiếu nhập.',
-    lineCount: (count: number) => `${String(count)} dòng`,
     openingStock: 'Nhập tồn đầu kỳ từ Excel',
   },
   exportDocs: {
@@ -300,7 +313,6 @@ export const t = {
     warehouseInvalid: 'Chọn kho xuất.',
     noWarehouse: 'Cửa hàng chưa có kho nào dùng được.',
     pickStore: 'Hãy chọn cửa hàng trước khi lập phiếu xuất.',
-    lineCount: (count: number) => `${String(count)} dòng`,
   },
   cancelDoc: {
     title: 'Huỷ phiếu',
@@ -331,7 +343,6 @@ export const t = {
     lines: 'Dòng hàng',
     noWarehouse: 'Cửa hàng chưa có kho nào dùng được.',
     pickStore: 'Hãy chọn cửa hàng trước khi lập phiếu chuyển kho.',
-    lineCount: (count: number) => `${String(count)} dòng`,
   },
   openingStock: {
     title: 'Nhập tồn đầu kỳ từ Excel',
@@ -376,6 +387,7 @@ export const t = {
     },
   },
   products: {
+    columns: { product: 'Hàng hoá', salePrice: 'Giá bán', costPrice: 'Giá vốn' },
     search: 'Tìm theo mã, tên, mã vạch',
     status: 'Trạng thái',
     statuses: { active: 'Đang kinh doanh', inactive: 'Ngừng kinh doanh', all: 'Tất cả' },
@@ -420,8 +432,6 @@ export const t = {
     moneyInvalid: 'Nhập số tiền nguyên, tối đa 1.000.000.000. Ví dụ: 25.000.',
     quantityInvalid: 'Nhập số lượng, tối đa 3 chữ số sau dấu phẩy và không quá 1.000.000. Ví dụ: 1,5.',
     costPriceFixed: (price: string) => `Giá vốn ${price}, chỉ thay đổi qua phiếu nhập.`,
-    salePriceOf: (price: string, unit: string) => `Giá bán ${price}/${unit}`,
-    costPriceOf: (price: string) => `Giá vốn ${price}`,
     basePriceOf: (price: string) => `Giá chung ${price}`,
     editTabs: 'Phần cần sửa',
     infoTab: 'Thông tin',
@@ -429,7 +439,6 @@ export const t = {
     storePricesHint: (price: string) => `Để trống ô nào thì cửa hàng đó bán theo giá chung ${price}.`,
     priceAt: (store: string) => `Giá ở ${store} (đồng)`,
     noStores: 'Chưa có cửa hàng nào đang hoạt động.',
-    minStockOf: (quantity: string, unit: string) => `Tối thiểu ${quantity} ${unit}`,
   },
   account: {
     title: 'Tài khoản của tôi',
@@ -442,6 +451,8 @@ export const t = {
   },
   users: {
     title: 'Tài khoản',
+    empty: 'Chưa có tài khoản nào.',
+    columns: { account: 'Tài khoản', role: 'Vai trò', stores: 'Cửa hàng' },
     backToSettings: 'Về trang Cài đặt',
     add: 'Thêm tài khoản',
     addTitle: 'Thêm tài khoản',
@@ -472,6 +483,8 @@ export const t = {
     unassigned: 'Chưa gán cửa hàng',
   },
   customers: {
+    columns: { customer: 'Khách hàng', phone: 'Điện thoại', debt: 'Đang nợ', debtLimit: 'Hạn mức nợ' },
+    overLimit: 'Vượt hạn mức',
     list: 'Danh sách khách hàng',
     add: 'Thêm khách hàng',
     addTitle: 'Thêm khách hàng',

@@ -6,8 +6,8 @@ import { t } from '../src/i18n/vi'
 import { ACCOUNTS, STORES } from './accounts'
 import { logIn, pickStore } from './session'
 
-const list = (page: Page) => page.getByRole('list', { name: t.nav.products })
-const row = (page: Page, name: string) => list(page).getByRole('listitem').filter({ hasText: name })
+const table = (page: Page) => page.getByRole('table', { name: t.nav.products })
+const row = (page: Page, name: string) => table(page).getByRole('row').filter({ hasText: name })
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const dialog = (page: Page) => page.getByRole('dialog')
 
@@ -133,9 +133,10 @@ test('Admin nhập 1.000 hàng từ file Excel; dòng lỗi được báo theo s
   await dialog(page).getByRole('button', { name: t.common.close }).click()
 
   await page.getByLabel(t.products.search).fill('nhap mau 0999')
-  await expect(list(page).getByRole('listitem')).toHaveCount(1)
-  await expect(row(page, `${IMPORTED} 0999`)).toContainText(t.products.salePriceOf('12.000đ', 'cái'))
-  await expect(row(page, `${IMPORTED} 0999`)).toContainText(t.products.minStockOf('2,5', 'cái'))
+  // Một dòng tiêu đề và một dòng hàng.
+  await expect(table(page).getByRole('row')).toHaveCount(2)
+  await expect(row(page, `${IMPORTED} 0999`)).toContainText('12.000đ/cái')
+  await expect(row(page, `${IMPORTED} 0999`)).toContainText('2,5 cái')
 
   const stored = await readItems(page, `/products?limit=200&q=${encodeURIComponent(`${IMPORTED} 00`)}`)
   expect(stored).toHaveLength(100)

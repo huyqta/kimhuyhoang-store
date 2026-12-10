@@ -1,76 +1,77 @@
 'use client'
 
-import type { ImportDocQuery } from '@kimhuyhoang/shared'
+import type { ImportDocList as ImportDocPage, ImportDocQuery } from '@kimhuyhoang/shared'
+import { FileSpreadsheet, Plus } from 'lucide-react'
 import Link from 'next/link'
-import { useState } from 'react'
-import { Button, buttonClass } from '../../../components/ui/button'
-import { LoadError } from '../../../components/ui/load-error'
-import { Loading } from '../../../components/ui/loading'
+import { useMemo, useState } from 'react'
+import { DataTable } from '../../../components/layout/data-table'
+import { buttonClass } from '../../../components/ui/button'
+import { MoreResults } from '../../../components/ui/more-results'
 import { SelectField } from '../../../components/ui/select-field'
 import { t } from '../../../i18n/vi'
 import { useImportDocs } from '../queries'
-import { DocRow } from './DocRow'
+import { docColumns } from './DocColumns'
 
 type StatusFilter = NonNullable<ImportDocQuery['status']> | 'ALL'
 
 const STATUS_FILTERS: StatusFilter[] = ['ALL', 'DRAFT', 'DONE', 'CANCELLED']
 
-function Results({ status }: Readonly<{ status: ImportDocQuery['status'] }>) {
-  const { data, error, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useImportDocs(status)
+type ImportDocItem = ImportDocPage['items'][number]
 
-  if (!data) return error ? <LoadError error={error} onRetry={() => void refetch()} /> : <Loading />
-  const docs = data.pages.flatMap((page) => page.items)
-  if (docs.length === 0) return <p className="text-muted">{t.importDocs.empty}</p>
-
-  return (
-    <>
-      <ul aria-label={t.importDocs.title} className="w-full divide-y divide-line border-y border-line">
-        {docs.map((doc) => (
-          <DocRow
-            key={doc.id}
-            href={`/inventory-docs/import/?id=${doc.id}`}
-            label={t.importDocs.open(doc.docNo)}
-            docNo={doc.docNo}
-            status={t.importDocs.statuses[doc.status]}
-            summary={`${t.importDocs.reasons[doc.reason]} · ${t.importDocs.lineCount(doc.itemCount)}${doc.supplierName && ` · ${doc.supplierName}`}`}
-            createdAt={doc.createdAt}
-          />
-        ))}
-      </ul>
-      {hasNextPage && (
-        <Button variant="outline" disabled={isFetchingNextPage} onClick={() => void fetchNextPage()}>
-          {isFetchingNextPage ? t.common.loading : t.importDocs.more}
-        </Button>
-      )}
-    </>
-  )
-}
+const COLUMNS = docColumns<ImportDocItem>({
+  hrefOf: (doc) => `/inventory-docs/import/?id=${doc.id}`,
+  openLabel: t.importDocs.open,
+  extra: [
+    { id: 'reason', header: t.docTable.reason, cell: (doc) => t.importDocs.reasons[doc.reason] },
+    { id: 'supplier', header: t.importDocs.supplier, cell: (doc) => doc.supplierName },
+  ],
+})
 
 /** F3: danh sách phiếu nhập của cửa hàng đang làm việc; chỉ Admin vào được màn này. */
 export function ImportDocList() {
   const [filter, setFilter] = useState<StatusFilter>('ALL')
+  const query = useImportDocs(filter === 'ALL' ? undefined : filter)
+  const { data, error, refetch } = query
+  const rows = useMemo(() => data?.pages.flatMap((page) => page.items), [data])
+
   return (
-    <div className="flex max-w-2xl flex-col items-start gap-3">
-      <Link href="/inventory-docs/import/" className={buttonClass()}>
-        {t.importDocs.add}
-      </Link>
-      <Link href="/inventory-docs/opening-stock/" className="inline-flex min-h-11 items-center underline">
-        {t.importDocs.openingStock}
-      </Link>
-      <SelectField
-        label={t.importDocs.statusFilter}
-        value={filter}
-        onChange={(event) => {
-          setFilter(event.target.value as StatusFilter)
-        }}
-      >
-        {STATUS_FILTERS.map((status) => (
-          <option key={status} value={status}>
-            {t.importDocs.statuses[status]}
-          </option>
-        ))}
-      </SelectField>
-      <Results status={filter === 'ALL' ? undefined : filter} />
-    </div>
+    <DataTable
+      title={t.importDocs.title}
+      label={t.importDocs.title}
+      columns={COLUMNS}
+      rows={rows}
+      getRowId={(doc) => doc.id}
+      error={error}
+      onRetry={() => void refetch()}
+      emptyText={t.importDocs.empty}
+      toolbar={
+        <>
+          <SelectField
+            label={t.importDocs.statusFilter}
+            value={filter}
+            onChange={(event) => {
+              setFilter(event.target.value as StatusFilter)
+            }}
+          >
+            {STATUS_FILTERS.map((status) => (
+              <option key={status} value={status}>
+                {t.importDocs.statuses[status]}
+              </option>
+            ))}
+          </SelectField>
+          <Link href="/inventory-docs/opening-stock/" className={buttonClass('outline')}>
+            <FileSpreadsheet aria-hidden className="size-4" />
+            {t.importDocs.openingStock}
+          </Link>
+          <Link href="/inventory-docs/import/" className={buttonClass()}>
+            <Plus aria-hidden className="size-4" />
+            {t.importDocs.add}
+          </Link>
+        </>
+      }
+      footer={
+        query.hasNextPage || query.error ? <MoreResults query={query} label={t.importDocs.more} /> : null
+      }
+    />
   )
 }

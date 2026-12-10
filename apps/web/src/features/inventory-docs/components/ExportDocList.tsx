@@ -1,55 +1,49 @@
 'use client'
 
+import type { ExportDocList as ExportDocPage } from '@kimhuyhoang/shared'
+import { Plus } from 'lucide-react'
 import Link from 'next/link'
-import { LoadError } from '../../../components/ui/load-error'
-import { Loading } from '../../../components/ui/loading'
+import { useMemo } from 'react'
+import { DataTable } from '../../../components/layout/data-table'
+import { buttonClass } from '../../../components/ui/button'
+import { MoreResults } from '../../../components/ui/more-results'
 import { t } from '../../../i18n/vi'
 import { useExportDocs } from '../export-queries'
-import { DocRow } from './DocRow'
-import { MoreButton } from './SettledDocParts'
-import { buttonClass } from '../../../components/ui/button'
+import { docColumns } from './DocColumns'
 
-function Results() {
-  const { data, error, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useExportDocs()
+type ExportDocItem = ExportDocPage['items'][number]
 
-  if (!data) return error ? <LoadError error={error} onRetry={() => void refetch()} /> : <Loading />
-  const docs = data.pages.flatMap((page) => page.items)
-  if (docs.length === 0) return <p className="text-muted">{t.exportDocs.empty}</p>
-
-  return (
-    <>
-      <ul aria-label={t.exportDocs.title} className="w-full divide-y divide-line border-y border-line">
-        {docs.map((doc) => (
-          <DocRow
-            key={doc.id}
-            href={`/inventory-docs/export/?id=${doc.id}`}
-            label={t.exportDocs.open(doc.docNo)}
-            docNo={doc.docNo}
-            status={t.exportDocs.statuses[doc.status]}
-            summary={`${t.exportDocs.reasons[doc.reason]} · ${t.exportDocs.lineCount(doc.itemCount)}`}
-            createdAt={doc.createdAt}
-          />
-        ))}
-      </ul>
-      <MoreButton
-        show={hasNextPage}
-        loading={isFetchingNextPage}
-        label={t.exportDocs.more}
-        onClick={() => void fetchNextPage()}
-      />
-    </>
-  )
-}
+const COLUMNS = docColumns<ExportDocItem>({
+  hrefOf: (doc) => `/inventory-docs/export/?id=${doc.id}`,
+  openLabel: t.exportDocs.open,
+  extra: [{ id: 'reason', header: t.docTable.reason, cell: (doc) => t.exportDocs.reasons[doc.reason] }],
+})
 
 /** F4: danh sách phiếu xuất của cửa hàng đang làm việc; chỉ Admin vào được màn này. */
 export function ExportDocList() {
+  const query = useExportDocs()
+  const { data, error, refetch } = query
+  const rows = useMemo(() => data?.pages.flatMap((page) => page.items), [data])
+
   return (
-    <section className="flex max-w-2xl flex-col items-start gap-3">
-      <h2 className="text-xl font-semibold">{t.exportDocs.title}</h2>
-      <Link href="/inventory-docs/export/" className={buttonClass()}>
-        {t.exportDocs.add}
-      </Link>
-      <Results />
-    </section>
+    <DataTable
+      title={t.exportDocs.title}
+      label={t.exportDocs.title}
+      columns={COLUMNS}
+      rows={rows}
+      getRowId={(doc) => doc.id}
+      error={error}
+      onRetry={() => void refetch()}
+      emptyText={t.exportDocs.empty}
+      toolbar={
+        <Link href="/inventory-docs/export/" className={buttonClass()}>
+          <Plus aria-hidden className="size-4" />
+          {t.exportDocs.add}
+        </Link>
+      }
+      footer={
+        query.hasNextPage || query.error ? <MoreResults query={query} label={t.exportDocs.more} /> : null
+      }
+    />
   )
 }

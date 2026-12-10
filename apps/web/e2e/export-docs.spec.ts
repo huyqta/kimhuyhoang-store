@@ -82,8 +82,13 @@ test('Admin xuất kho: xuất vượt tồn bị chặn, sửa lại số lư�
   await line.getByLabel(`${t.exportDocs.quantity} (cây)`).fill('4')
   await button(page, t.exportDocs.complete).click()
 
-  const docs = page.getByRole('list', { name: t.exportDocs.title })
-  await expect(docs.getByRole('listitem').first()).toContainText(t.exportDocs.reasons.DISPOSAL)
+  const docs = page.getByRole('table', { name: t.exportDocs.title })
+  await expect(
+    docs
+      .getByRole('row')
+      .filter({ has: page.getByRole('cell') })
+      .first(),
+  ).toContainText(t.exportDocs.reasons.DISPOSAL)
   await docs.getByRole('link').first().click()
   await expect(page.getByRole('list', { name: t.exportDocs.lines })).toContainText(PRODUCT)
   await retireProduct(page, productId)

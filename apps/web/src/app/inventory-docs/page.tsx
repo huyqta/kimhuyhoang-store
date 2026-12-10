@@ -19,9 +19,11 @@ export default function InventoryDocsPage() {
           </Link>
         }
       />
-      <ImportDocList />
-      <ExportDocList />
-      <TransferDocList />
+      <div className="flex flex-col gap-6">
+        <ImportDocList />
+        <ExportDocList />
+        <TransferDocList />
+      </div>
     </>
   )
 }
