@@ -28,6 +28,7 @@
                   "NOT_FOUND",
                   "INSUFFICIENT_STOCK",
                   "DEBT_LIMIT_EXCEEDED",
+                  "DEBT_CUSTOMER_REQUIRED",
                   "DOCUMENT_COMPLETED",
                   "DUPLICATE_BARCODE",
                   "CANNOT_DEACTIVATE_SELF",
@@ -2205,6 +2206,202 @@
         },
         "required": [
           "defaultDebtLimit"
+        ]
+      },
+      "Invoice": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "invoiceNo": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DONE",
+              "CANCELLED"
+            ]
+          },
+          "warehouseId": {
+            "type": "string"
+          },
+          "customerId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subtotal": {
+            "type": "integer"
+          },
+          "discount": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "paidCash": {
+            "type": "integer"
+          },
+          "paidTransfer": {
+            "type": "integer"
+          },
+          "debtAmount": {
+            "type": "integer"
+          },
+          "soldAt": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "integer"
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "productId": {
+                  "type": "string"
+                },
+                "productCode": {
+                  "type": "string"
+                },
+                "productName": {
+                  "type": "string"
+                },
+                "unit": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "integer"
+                },
+                "unitPrice": {
+                  "type": "integer"
+                },
+                "discount": {
+                  "type": "integer"
+                },
+                "lineTotal": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "productId",
+                "productCode",
+                "productName",
+                "unit",
+                "quantity",
+                "unitPrice",
+                "discount",
+                "lineTotal"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "invoiceNo",
+          "status",
+          "warehouseId",
+          "customerId",
+          "subtotal",
+          "discount",
+          "total",
+          "paidCash",
+          "paidTransfer",
+          "debtAmount",
+          "soldAt",
+          "createdAt",
+          "createdBy",
+          "items"
+        ]
+      },
+      "CreateInvoiceInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "customerId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "soldDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "productId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000000000
+                },
+                "unitPrice": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                },
+                "discount": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000000
+                }
+              },
+              "required": [
+                "productId",
+                "quantity",
+                "unitPrice",
+                "discount"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 100
+          },
+          "discount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000000
+          },
+          "paidCash": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000000
+          },
+          "paidTransfer": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000000
+          },
+          "allowOverLimit": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "customerId",
+          "items",
+          "discount",
+          "paidCash",
+          "paidTransfer"
         ]
       }
     },
@@ -7960,6 +8157,107 @@
           },
           "403": {
             "description": "Không có quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi hệ thống",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/invoices": {
+      "post": {
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInvoiceInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Hoá đơn đã được lưu từ lần gửi trước",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Invoice"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Hoá đơn",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Invoice"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy hàng hoặc khách",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Không đủ tồn (R3), vượt hạn mức nợ, hoặc khách không được ghi nợ",
             "content": {
               "application/json": {
                 "schema": {

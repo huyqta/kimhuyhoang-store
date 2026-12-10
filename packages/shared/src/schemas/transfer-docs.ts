@@ -5,7 +5,7 @@ import { dateRangeOrder, DocListQuery, pagedOf } from './pagination'
 import { Amount } from './products'
 import { FreeText } from './text-fields'
 
-// Một batch D1 chứa hai câu lệnh ghi sổ cho mỗi dòng hàng và mỗi kho (trừ nguồn, cộng đích).
+// Giới hạn cỡ một chứng từ: CPU và số dòng ghi D1 của một request.
 export const TRANSFER_MAX_ITEMS = 50
 const NOTE_MAX_LENGTH = 500
 

@@ -34,6 +34,8 @@ export const invoices = sqliteTable(
     /** Phần ghi nợ; ở phiếu trả là phần trừ vào nợ. */
     debtAmount: integer('debt_amount').notNull().default(0),
     status: text('status', { enum: ['DONE', 'CANCELLED'] }).notNull(),
+    /** Thời điểm bán do người nhập chọn ngày; `created_at` là lúc nhập vào hệ thống. */
+    soldAt: integer('sold_at').notNull().default(0),
     createdBy: text('created_by')
       .notNull()
       .references(() => users.id),

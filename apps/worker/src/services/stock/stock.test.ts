@@ -174,6 +174,23 @@ describe('buildStockMovements', () => {
     expect(await ledgerOf(productId, warehouseId)).toEqual([{ change: -1500, after: -1500 }])
   })
 
+  it('ADR 0001: số câu lệnh không tăng theo số dòng; 100 dòng vẫn ghi đủ', async () => {
+    const { warehouseId, userId } = await setup()
+    const productIds = await Promise.all(Array.from({ length: 100 }, () => createProduct()))
+
+    const statements = moveStock(
+      productIds.map((productId) => ({ productId, warehouseId, quantityChange: 1000 })),
+      userId,
+    )
+    await runBatch(db, statements)
+
+    expect(statements).toHaveLength(2)
+    expect(await db.select().from(stock).where(eq(stock.warehouseId, warehouseId))).toHaveLength(100)
+    expect(
+      await db.select().from(stockMovements).where(eq(stockMovements.warehouseId, warehouseId)),
+    ).toHaveLength(100)
+  })
+
   it('R9: từ chối số lượng không phải số nguyên khác 0, hoặc danh sách rỗng', async () => {
     const { productId, warehouseId, userId } = await setup()
 

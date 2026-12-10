@@ -1,0 +1,73 @@
+import { newUuid } from '@kimhuyhoang/shared'
+import { describe, expect, it } from 'vitest'
+import { changeStock, createProduct } from '../factories/catalog'
+import { createDebtor } from '../factories/customers'
+import { adminInStore, call, cookieFor } from '../factories/http'
+import { assignStores, createUser } from '../factories/users'
+
+/** Cửa hàng có kho bán, một nhân viên đang đăng nhập và một món còn 5 cái. */
+async function setup() {
+  const { storeId, warehouseId } = await adminInStore({ isDefaultForStore: true })
+  const staff = await createUser()
+  await assignStores(staff.id, storeId)
+  const cookie = await cookieFor(staff.username)
+  await call('POST', '/auth/current-store', { cookie, body: { storeId } })
+  const productId = await createProduct({ costPrice: 7000 })
+  await changeStock(productId, warehouseId, 5000).run()
+  const body = {
+    id: newUuid(),
+    customerId: null as string | null,
+    items: [{ productId, quantity: 1000, unitPrice: 10_000, discount: 0 }],
+    discount: 0,
+    paidCash: 10_000,
+    paidTransfer: 0,
+  }
+  return { cookie, body }
+}
+
+describe('POST /invoices', () => {
+  it('R13: nhân viên lưu hoá đơn được 201, gửi lại được 200 với cùng hoá đơn', async () => {
+    const { cookie, body } = await setup()
+
+    const first = await call('POST', '/invoices', { cookie, body })
+    const second = await call('POST', '/invoices', { cookie, body })
+
+    expect([first.status, second.status]).toEqual([201, 200])
+    expect(await second.json()).toEqual(await first.json())
+  })
+
+  it('R12: response không có giá vốn', async () => {
+    const { cookie, body } = await setup()
+
+    const response = await call('POST', '/invoices', { cookie, body })
+
+    expect(await response.text()).not.toMatch(/cost|7000/i)
+  })
+
+  it('dữ liệu sai được 400', async () => {
+    const { cookie, body } = await setup()
+
+    const response = await call('POST', '/invoices', { cookie, body: { ...body, items: [] } })
+
+    expect(response.status).toBe(400)
+    expect(await response.json()).toMatchObject({ error: { code: 'VALIDATION_ERROR' } })
+  })
+
+  it.each([
+    ['INSUFFICIENT_STOCK', { quantity: 6000, paidCash: 60_000, debtor: false }],
+    ['DEBT_CUSTOMER_REQUIRED', { quantity: 1000, paidCash: 0, debtor: false }],
+    ['DEBT_LIMIT_EXCEEDED', { quantity: 1000, paidCash: 0, debtor: true }],
+  ])('%s được 409', async (code, { quantity, paidCash, debtor }) => {
+    const { cookie, body } = await setup()
+    const customerId = debtor ? await createDebtor(0) : null
+    const items = body.items.map((item) => ({ ...item, quantity }))
+
+    const response = await call('POST', '/invoices', {
+      cookie,
+      body: { ...body, items, paidCash, customerId },
+    })
+
+    expect(response.status).toBe(409)
+    expect(await response.json()).toMatchObject({ error: { code } })
+  })
+})

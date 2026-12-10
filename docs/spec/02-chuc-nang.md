@@ -45,11 +45,14 @@
 
 ## F5. Bán hàng
 
-- Chọn cửa hàng đang làm việc (nếu được gán nhiều cửa hàng); quét mã vạch hoặc gõ tên để thêm hàng; sửa số lượng; giảm giá theo dòng hoặc cả đơn.
+- Người dùng màn hình này là nhân viên bán hàng: họ bán trực tiếp cho khách rồi nhập đơn vào hệ thống, ngay lúc đó hoặc sau.
+- Chọn cửa hàng đang làm việc (nếu được gán nhiều cửa hàng); quét mã vạch hoặc gõ tên để thêm hàng; sửa số lượng; giảm giá theo dòng hoặc cả đơn (bằng số tiền).
+- Giá bán không cố định: giá của cửa hàng được điền sẵn, nhân viên sửa theo giá thực bán.
+- Chọn được ngày bán: mặc định hôm nay, lùi tối đa 30 ngày, không chọn ngày sau hôm nay. Tồn và công nợ vẫn ghi sổ theo thời điểm nhập.
 - Khi mở màn hình, trình duyệt tải một lần danh mục hàng đang kinh doanh kèm giá của cửa hàng (và làm mới định kỳ). Tìm và quét mã chạy trên trình duyệt, không gọi API mỗi lần gõ phím. Tồn vẫn được kiểm tra lại khi lưu (R3).
 - Hiện tồn hiện tại ở kho bán hàng cạnh mỗi dòng; cảnh báo nếu bán vượt tồn.
 - Thanh toán: tiền mặt, chuyển khoản, hoặc trả một phần; phần thiếu ghi nợ cho khách. Tính tiền thừa trả khách.
-- Ghi nợ bắt buộc chọn khách hàng có tên và số điện thoại; không ghi nợ cho "Khách lẻ". Vượt hạn mức nợ: chỉ Admin được cho vượt.
+- Ghi nợ bắt buộc chọn khách hàng có tên và số điện thoại; không ghi nợ cho "Khách lẻ". Vượt hạn mức nợ: chỉ Admin được cho vượt (Admin nhập đơn và xác nhận, có ghi `audit_logs`).
 - Mỗi giỏ hàng có sẵn mã hoá đơn (UUID v7) sinh trên trình duyệt; bấm Thanh toán hai lần hoặc mạng gửi lại cũng chỉ tạo một hoá đơn (R13).
 - Lưu hoá đơn → tự trừ tồn ngay, cộng công nợ nếu có; in hoá đơn khổ K80 hoặc A5, hiện nợ cũ và nợ mới.
 - Trả hàng: phiếu trả gắn với hoá đơn gốc, cộng lại tồn; nếu hoá đơn gốc còn nợ thì trừ vào nợ trước, sau đó mới hoàn tiền.

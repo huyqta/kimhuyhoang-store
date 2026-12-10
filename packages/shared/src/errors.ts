@@ -6,6 +6,7 @@ export const ErrorCode = {
   NotFound: 'NOT_FOUND',
   InsufficientStock: 'INSUFFICIENT_STOCK',
   DebtLimitExceeded: 'DEBT_LIMIT_EXCEEDED',
+  DebtCustomerRequired: 'DEBT_CUSTOMER_REQUIRED',
   DocumentCompleted: 'DOCUMENT_COMPLETED',
   DuplicateBarcode: 'DUPLICATE_BARCODE',
   CannotDeactivateSelf: 'CANNOT_DEACTIVATE_SELF',

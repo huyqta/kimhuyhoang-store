@@ -224,6 +224,7 @@ describe('schema khách hàng, hoá đơn, công nợ', () => {
       'total = 0, subtotal = 0, paid_cash = 0',
       "invoice_no = 'khac'",
       'customer_id = NULL, created_at = 9',
+      'sold_at = 9',
     ])('R5: lệnh huỷ không được sửa kèm dữ liệu khác: %s', async (change) => {
       const id = await insertInvoice({ customer_id: await insertCustomer() })
 
