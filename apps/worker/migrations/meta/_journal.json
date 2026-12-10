@@ -99,6 +99,13 @@
       "when": 1796791595512,
       "tag": "0013_lock_completed_inventory_docs",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "6",
+      "when": 1796868345739,
+      "tag": "0014_drop_spike_sale_tables",
+      "breakpoints": true
     }
   ]
 }
