@@ -4,45 +4,34 @@ import type {
   ProductQuery,
   UpdateStorePricesInput,
 } from '@kimhuyhoang/shared'
-import {
-  keepPreviousData,
-  useInfiniteQuery,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../lib/api/client'
+import { fetchAllPages } from '../../lib/api/fetch-all'
 import { unwrap } from '../../lib/api/errors'
 import { resizeImage } from '../../lib/resize-image'
 
+/** Lọc ở server; tìm, nhóm hàng, sắp xếp làm trên trình duyệt sau khi tải hết. */
 export interface ProductFilters {
-  q: string
-  /** Chuỗi rỗng: mọi nhóm. */
-  categoryId: string
   status: ProductQuery['status']
   lowStock: boolean
 }
 
 const productsKey = ['products'] as const
 
-export function useProducts({ q, categoryId, status, lowStock }: ProductFilters) {
-  const query = {
-    status,
-    ...(q && { q }),
-    ...(categoryId && { categoryId }),
-    ...(lowStock && { lowStock: 'true' as const }),
-  }
-  return useInfiniteQuery({
-    queryKey: [...productsKey, query],
-    queryFn: async ({ pageParam }) =>
-      unwrap(
-        await api.GET('/api/v1/products', {
-          params: { query: { ...query, ...(pageParam && { cursor: pageParam }) } },
-        }),
+/** Toàn bộ hàng hoá khớp bộ lọc server: danh mục của cửa hàng gia đình chỉ vài trăm dòng. */
+export function useAllProducts({ status, lowStock }: ProductFilters) {
+  const query = { status, ...(lowStock && { lowStock: 'true' as const }) }
+  return useQuery({
+    queryKey: [...productsKey, 'all', query],
+    queryFn: () =>
+      fetchAllPages(async (cursor, limit) =>
+        unwrap(
+          await api.GET('/api/v1/products', {
+            params: { query: { ...query, limit, ...(cursor && { cursor }) } },
+          }),
+        ),
       ),
-    initialPageParam: null as string | null,
-    getNextPageParam: (page) => page.nextCursor,
-    // Giữ kết quả cũ trong lúc gõ tiếp, để màn hình không nháy.
+    // Giữ danh sách cũ trong lúc đổi bộ lọc, để bảng không nháy.
     placeholderData: keepPreviousData,
   })
 }

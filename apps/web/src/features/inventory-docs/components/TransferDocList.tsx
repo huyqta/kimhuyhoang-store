@@ -37,6 +37,7 @@ export function TransferDocList() {
 
   return (
     <DataTable
+      storageKey="transfer-docs"
       title={t.transferDocs.title}
       label={t.transferDocs.title}
       columns={columns}

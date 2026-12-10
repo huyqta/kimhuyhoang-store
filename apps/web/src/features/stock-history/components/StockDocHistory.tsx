@@ -130,6 +130,7 @@ function Results({
 
   return (
     <DataTable
+      storageKey="stock-docs"
       label={t.stockHistory.title}
       columns={columns}
       rows={rows}

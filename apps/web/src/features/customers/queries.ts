@@ -1,7 +1,14 @@
 import type { CreateCustomerInput, CustomerEditForm, CustomerProfile } from '@kimhuyhoang/shared'
-import { keepPreviousData, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import { api } from '../../lib/api/client'
 import { unwrap } from '../../lib/api/errors'
+import { fetchAllPages } from '../../lib/api/fetch-all'
 
 const customersKey = ['customers'] as const
 
@@ -19,6 +26,21 @@ export function useCustomers(q: string, { enabled = true } = {}) {
     // Giữ kết quả cũ trong lúc gõ tiếp, để màn hình không nháy.
     placeholderData: keepPreviousData,
     enabled,
+  })
+}
+
+/** Toàn bộ khách của cửa hàng, để tìm, nhóm, sắp xếp trên trình duyệt. */
+export function useAllCustomers() {
+  return useQuery({
+    queryKey: [...customersKey, 'all'],
+    queryFn: () =>
+      fetchAllPages(async (cursor, limit) =>
+        unwrap(
+          await api.GET('/api/v1/customers', {
+            params: { query: { limit, ...(cursor && { cursor }) } },
+          }),
+        ),
+      ),
   })
 }
 

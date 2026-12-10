@@ -40,7 +40,7 @@ function userColumns(stores: StoreChoices['items'], currentUserId: string | unde
       id: 'role',
       header: t.users.columns.role,
       cell: (user) => t.auth.roles[user.role],
-      sortValue: (user) => t.auth.roles[user.role],
+      facet: (user) => t.auth.roles[user.role],
     },
     { id: 'stores', header: t.users.columns.stores, cell: (user) => describeStores(user, stores) },
     {
@@ -83,6 +83,7 @@ export function UserList() {
         }
       />
       <DataTable
+        storageKey="users"
         label={t.users.title}
         columns={columns}
         rows={data}
@@ -90,7 +91,7 @@ export function UserList() {
         error={error}
         onRetry={() => void refetch()}
         emptyText={t.users.empty}
-        sortable
+        complete
       />
     </>
   )

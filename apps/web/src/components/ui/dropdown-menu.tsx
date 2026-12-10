@@ -1,8 +1,11 @@
 'use client'
 
 import * as Radix from '@radix-ui/react-dropdown-menu'
-import { Check } from 'lucide-react'
+import { Check, Circle } from 'lucide-react'
 import type { ReactElement, ReactNode } from 'react'
+
+const ITEM =
+  'flex h-8 cursor-pointer items-center gap-2 rounded-md pr-3 pl-2 text-sm outline-none select-none data-highlighted:bg-fill touch:h-11'
 
 interface DropdownMenuProps {
   trigger: ReactElement
@@ -45,7 +48,7 @@ export function DropdownCheckItem({ checked, onCheckedChange, children }: Readon
       onSelect={(event) => {
         event.preventDefault()
       }}
-      className="flex h-8 cursor-pointer items-center gap-2 rounded-md pr-3 pl-2 text-sm outline-none select-none data-highlighted:bg-fill touch:h-11"
+      className={ITEM}
     >
       <span className="flex size-4 items-center justify-center">
         <Radix.ItemIndicator>
@@ -54,5 +57,32 @@ export function DropdownCheckItem({ checked, onCheckedChange, children }: Readon
       </span>
       {children}
     </Radix.CheckboxItem>
+  )
+}
+
+interface RadioGroupProps {
+  value: string
+  onValueChange: (value: string) => void
+  children: ReactNode
+}
+
+export function DropdownRadioGroup({ value, onValueChange, children }: Readonly<RadioGroupProps>) {
+  return (
+    <Radix.RadioGroup value={value} onValueChange={onValueChange}>
+      {children}
+    </Radix.RadioGroup>
+  )
+}
+
+export function DropdownRadioItem({ value, children }: Readonly<{ value: string; children: ReactNode }>) {
+  return (
+    <Radix.RadioItem value={value} className={ITEM}>
+      <span className="flex size-4 items-center justify-center">
+        <Radix.ItemIndicator>
+          <Circle aria-hidden className="size-2 fill-brand text-brand" />
+        </Radix.ItemIndicator>
+      </span>
+      {children}
+    </Radix.RadioItem>
   )
 }

@@ -11,6 +11,9 @@ import { t } from '../../../i18n/vi'
 import { useDeleteCustomer } from '../queries'
 import { EditCustomerForm } from './CustomerForms'
 
+const totalDebt = (customers: Customer[]) =>
+  formatMoney(customers.reduce((sum, customer) => sum + customer.debtBalance, 0))
+
 function DeleteConfirm({ customer, onDone }: Readonly<{ customer: Customer; onDone: () => void }>) {
   const remove = useDeleteCustomer(customer.id)
   return (
@@ -57,11 +60,17 @@ export function customerColumns(canDelete: boolean): DataColumn<Customer>[] {
           <p className="text-xs text-muted">{customer.code}</p>
         </div>
       ),
+      sortValue: (customer) => customer.name,
       fixed: true,
       priority: true,
     },
     { id: 'phone', header: t.customers.columns.phone, cell: (customer) => customer.phone },
-    { id: 'group', header: t.customers.group, cell: (customer) => customer.groupName },
+    {
+      id: 'group',
+      header: t.customers.group,
+      cell: (customer) => customer.groupName,
+      facet: (customer) => customer.groupName,
+    },
     { id: 'address', header: t.customers.address, cell: (customer) => customer.address },
     {
       id: 'debt',
@@ -83,12 +92,16 @@ export function customerColumns(canDelete: boolean): DataColumn<Customer>[] {
           </span>
         )
       },
+      sortValue: (customer) => customer.debtBalance,
+      // R11: tổng nợ của nhóm cộng từ số dư từng khách (số nguyên VNĐ).
+      aggregate: totalDebt,
       numeric: true,
     },
     {
       id: 'debtLimit',
       header: t.customers.columns.debtLimit,
       cell: (customer) => formatMoney(customer.debtLimit),
+      sortValue: (customer) => customer.debtLimit,
       numeric: true,
     },
     { id: 'note', header: t.customers.note, cell: (customer) => customer.note, hidden: true },

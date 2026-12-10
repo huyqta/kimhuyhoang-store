@@ -36,6 +36,7 @@ export function ImportDocList() {
 
   return (
     <DataTable
+      storageKey="import-docs"
       title={t.importDocs.title}
       label={t.importDocs.title}
       columns={COLUMNS}

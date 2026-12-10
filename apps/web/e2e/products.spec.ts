@@ -156,7 +156,13 @@ test('Admin thêm, tìm, sửa, ngừng, xoá hàng hoá; nhân viên chỉ xem,
   await expect(row(staff, NAME)).not.toContainText('18.000đ')
   await expectLoaded(staff, NAME)
   await expect(button(staff, t.products.add)).toHaveCount(0)
-  await expect(table(staff).getByRole('button')).toHaveCount(0)
+  // Không có nút thao tác trên dòng hàng; nút sắp xếp ở tiêu đề cột thì ai cũng dùng được.
+  await expect(
+    table(staff)
+      .getByRole('row')
+      .filter({ has: staff.getByRole('cell') })
+      .getByRole('button'),
+  ).toHaveCount(0)
   await staff.close()
 
   // Bỏ trống thì quay về giá chung. Chỉ ô đã sửa được gửi đi, nên giá người khác vừa đổi còn nguyên.

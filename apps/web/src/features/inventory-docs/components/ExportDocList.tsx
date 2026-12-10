@@ -27,6 +27,7 @@ export function ExportDocList() {
 
   return (
     <DataTable
+      storageKey="export-docs"
       title={t.exportDocs.title}
       label={t.exportDocs.title}
       columns={COLUMNS}

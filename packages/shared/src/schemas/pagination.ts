@@ -1,7 +1,8 @@
 import { z } from 'zod'
 
 const PAGE_LIMIT_DEFAULT = 50
-const PAGE_LIMIT_MAX = 200
+/** Cỡ trang lớn nhất của API danh sách. */
+export const PAGE_LIMIT_MAX = 200
 
 export const PageQuery = z.object({
   limit: z.coerce.number().int().min(1).max(PAGE_LIMIT_MAX).default(PAGE_LIMIT_DEFAULT),

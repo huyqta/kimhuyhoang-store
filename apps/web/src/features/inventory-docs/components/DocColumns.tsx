@@ -43,7 +43,7 @@ export function docColumns<Row extends DocListItem>({
         <Link
           href={hrefOf(doc)}
           aria-label={openLabel(doc.docNo)}
-          className="font-medium text-brand underline-offset-2 hover:underline"
+          className="font-medium text-brand underline-offset-2 after:absolute after:inset-0 after:rounded-md hover:underline focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-brand"
         >
           {doc.docNo}
         </Link>

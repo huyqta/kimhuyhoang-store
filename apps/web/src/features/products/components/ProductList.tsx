@@ -1,6 +1,6 @@
 'use client'
 
-import { type CategoryRow, flattenCategoryTree } from '@kimhuyhoang/shared'
+import { type CategoryRow, flattenCategoryTree, type Product } from '@kimhuyhoang/shared'
 import { FileSpreadsheet, FolderTree, Plus } from 'lucide-react'
 import Link from 'next/link'
 import { lazy, Suspense, useMemo, useState } from 'react'
@@ -10,12 +10,10 @@ import { Button, buttonClass } from '../../../components/ui/button'
 import { FormDialog } from '../../../components/ui/form-dialog'
 import { LoadError } from '../../../components/ui/load-error'
 import { Loading } from '../../../components/ui/loading'
-import { MoreResults } from '../../../components/ui/more-results'
 import { t } from '../../../i18n/vi'
-import { useDebounced } from '../../../lib/use-debounced'
 import { useCurrentUser } from '../../auth/queries'
 import { useCategories } from '../../categories/queries'
-import { type ProductFilters, useProducts } from '../queries'
+import { type ProductFilters, useAllProducts } from '../queries'
 import { productColumns } from './ProductColumns'
 import { ProductFilterBar } from './ProductFilterBar'
 import { CreateProductForm } from './ProductForms'
@@ -25,7 +23,9 @@ const ImportProducts = lazy(async () => ({
   default: (await import('../../product-import/components/ImportProducts')).ImportProducts,
 }))
 
-const NO_FILTERS: ProductFilters = { q: '', categoryId: '', status: 'active', lowStock: false }
+const NO_FILTERS: ProductFilters = { status: 'active', lowStock: false }
+
+const searchTextOf = (product: Product) => `${product.code} ${product.barcode} ${product.name}`
 
 function Actions({ categories }: Readonly<{ categories: CategoryRow[] }>) {
   return (
@@ -62,23 +62,22 @@ function Actions({ categories }: Readonly<{ categories: CategoryRow[] }>) {
 
 function ProductTable({ categories, canEdit }: Readonly<{ categories: CategoryRow[]; canEdit: boolean }>) {
   const [filters, setFilters] = useState(NO_FILTERS)
-  const q = useDebounced(filters.q.trim())
-  const query = useProducts({ ...filters, q })
-  const { data, error, refetch } = query
+  const { data, error, refetch } = useAllProducts(filters)
   const columns = useMemo(() => productColumns(categories, canEdit), [categories, canEdit])
-  const rows = useMemo(() => data?.pages.flatMap((page) => page.items), [data])
 
   return (
     <DataTable
+      storageKey="products"
       label={t.nav.products}
       columns={columns}
-      rows={rows}
+      rows={data}
       getRowId={(product) => product.id}
       error={error}
       onRetry={() => void refetch()}
       emptyText={t.products.empty}
-      toolbar={<ProductFilterBar filters={filters} categories={categories} onChange={setFilters} />}
-      footer={query.hasNextPage || query.error ? <MoreResults query={query} label={t.products.more} /> : null}
+      complete
+      search={{ label: t.products.search, text: searchTextOf }}
+      toolbar={<ProductFilterBar filters={filters} onChange={setFilters} />}
     />
   )
 }
