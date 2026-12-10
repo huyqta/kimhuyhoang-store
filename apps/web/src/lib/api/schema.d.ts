@@ -5190,6 +5190,108 @@ export interface paths {
         };
         trace?: never;
     };
+    "/api/v1/invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateInvoiceInput"];
+                };
+            };
+            responses: {
+                /** @description Hoá đơn đã được lưu từ lần gửi trước */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Invoice"];
+                    };
+                };
+                /** @description Hoá đơn */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Invoice"];
+                    };
+                };
+                /** @description Dữ liệu không hợp lệ */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Chưa đăng nhập */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Không có quyền */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Không tìm thấy hàng hoặc khách */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Không đủ tồn (R3), vượt hạn mức nợ, hoặc khách không được ghi nợ */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Lỗi hệ thống */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -5197,7 +5299,7 @@ export interface components {
         ErrorResponse: {
             error: {
                 /** @enum {string} */
-                code: "VALIDATION_ERROR" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "INSUFFICIENT_STOCK" | "DEBT_LIMIT_EXCEEDED" | "DOCUMENT_COMPLETED" | "DUPLICATE_BARCODE" | "CANNOT_DEACTIVATE_SELF" | "CANNOT_MODIFY_SELF" | "DUPLICATE_USERNAME" | "WRONG_CURRENT_PASSWORD" | "DUPLICATE_CATEGORY_NAME" | "CATEGORY_IN_USE" | "CATEGORY_CYCLE" | "DUPLICATE_PRODUCT_CODE" | "PRODUCT_IN_USE" | "DUPLICATE_STORE_CODE" | "WAREHOUSE_HAS_STOCK" | "DEFAULT_WAREHOUSE_REQUIRED" | "WAREHOUSE_NOT_ELIGIBLE" | "DUPLICATE_CUSTOMER_PHONE" | "CUSTOMER_IN_USE" | "RATE_LIMITED" | "INTERNAL_ERROR";
+                code: "VALIDATION_ERROR" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "INSUFFICIENT_STOCK" | "DEBT_LIMIT_EXCEEDED" | "DEBT_CUSTOMER_REQUIRED" | "DOCUMENT_COMPLETED" | "DUPLICATE_BARCODE" | "CANNOT_DEACTIVATE_SELF" | "CANNOT_MODIFY_SELF" | "DUPLICATE_USERNAME" | "WRONG_CURRENT_PASSWORD" | "DUPLICATE_CATEGORY_NAME" | "CATEGORY_IN_USE" | "CATEGORY_CYCLE" | "DUPLICATE_PRODUCT_CODE" | "PRODUCT_IN_USE" | "DUPLICATE_STORE_CODE" | "WAREHOUSE_HAS_STOCK" | "DEFAULT_WAREHOUSE_REQUIRED" | "WAREHOUSE_NOT_ELIGIBLE" | "DUPLICATE_CUSTOMER_PHONE" | "CUSTOMER_IN_USE" | "RATE_LIMITED" | "INTERNAL_ERROR";
                 message: string;
                 details?: unknown;
             };
@@ -5665,6 +5767,50 @@ export interface components {
         };
         Settings: {
             defaultDebtLimit: number;
+        };
+        Invoice: {
+            id: string;
+            invoiceNo: string;
+            /** @enum {string} */
+            status: "DONE" | "CANCELLED";
+            warehouseId: string;
+            customerId: string | null;
+            subtotal: number;
+            discount: number;
+            total: number;
+            paidCash: number;
+            paidTransfer: number;
+            debtAmount: number;
+            soldAt: number;
+            createdAt: number;
+            createdBy: string;
+            items: {
+                productId: string;
+                productCode: string;
+                productName: string;
+                unit: string;
+                quantity: number;
+                unitPrice: number;
+                discount: number;
+                lineTotal: number;
+            }[];
+        };
+        CreateInvoiceInput: {
+            /** Format: uuid */
+            id: string;
+            customerId: string | null;
+            /** Format: date */
+            soldDate?: string;
+            items: {
+                productId: string;
+                quantity: number;
+                unitPrice: number;
+                discount: number;
+            }[];
+            discount: number;
+            paidCash: number;
+            paidTransfer: number;
+            allowOverLimit?: boolean;
         };
     };
     responses: never;

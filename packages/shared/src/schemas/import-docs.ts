@@ -14,7 +14,7 @@ export type ImportReason = z.infer<typeof ImportReason>
 /** R6: chỉ nhập mua và tồn đầu kỳ có đơn giá thật nên mới đổi giá vốn bình quân. */
 export const COSTED_IMPORT_REASONS: readonly ImportReason[] = ['PURCHASE', 'OPENING_STOCK']
 
-// Một batch D1 chứa hai câu lệnh ghi sổ cho mỗi dòng hàng.
+// Giới hạn cỡ một chứng từ: CPU và số dòng ghi D1 của một request.
 export const IMPORT_MAX_ITEMS = 100
 const SUPPLIER_MAX_LENGTH = 100
 const NOTE_MAX_LENGTH = 500

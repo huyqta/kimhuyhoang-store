@@ -37,9 +37,9 @@ export async function cookieFor(username: string) {
 }
 
 /** Admin đã đăng nhập và đang làm việc ở một cửa hàng mới có sẵn một kho. */
-export async function adminInStore() {
+export async function adminInStore(warehouse: Parameters<typeof createWarehouse>[0] = {}) {
   const storeId = await createStore({ code: `S${newUuid().slice(-8)}` })
-  const warehouseId = await createWarehouse({ storeId })
+  const warehouseId = await createWarehouse({ storeId, ...warehouse })
   const cookie = await cookieFor((await createUser({ role: 'ADMIN' })).username)
   const selected = await call('POST', '/auth/current-store', { cookie, body: { storeId } })
   if (selected.status !== 204) throw new Error(`Chọn cửa hàng thất bại: ${String(selected.status)}`)

@@ -23,44 +23,47 @@ export interface StockMovementsInput {
 }
 
 /**
- * Câu lệnh ghi sổ kho (R1) cho mọi chứng từ: với mỗi dòng, upsert `stock` rồi thêm một dòng
- * `stock_movements`. Chỉ dựng câu lệnh; service cấp cao nhất đưa vào batch của chứng từ (R2).
- * Tồn sau biến động đọc bằng SQL ngay sau upsert nên đúng cả khi một hàng xuất hiện nhiều lần
- * hoặc hai request chạy gần nhau (R4). Vượt tồn thì trigger trên `stock` huỷ cả batch (R3),
- * `runBatch` đổi thành `INSUFFICIENT_STOCK`.
+ * Câu lệnh ghi sổ kho (R1) cho mọi chứng từ: upsert `stock` theo từng (hàng, kho) rồi thêm một
+ * dòng `stock_movements` cho mỗi dòng. Luôn là hai câu lệnh, các dòng đi qua một tham số JSON, để
+ * chi phí CPU không tăng theo số dòng (ADR 0001). Chỉ dựng câu lệnh; service cấp cao nhất đưa vào
+ * batch của chứng từ (R2). Tồn sau biến động tính bằng SQL từ tồn vừa cập nhật trừ các dòng đứng
+ * sau cùng (hàng, kho), nên đúng cả khi hai request chạy gần nhau (R4). Vượt tồn thì trigger trên
+ * `stock` huỷ cả batch (R3), `runBatch` đổi thành `INSUFFICIENT_STOCK`.
  */
 export function buildStockMovements(db: Database, input: StockMovementsInput): Statements {
   const { lines, refType, refId, createdBy, now, newId } = input
-  const statements = lines.flatMap(({ productId, warehouseId, quantityChange }) => {
-    // R9: số lượng là số nguyên; 0 là dòng vô nghĩa và bị CHECK của sổ từ chối.
-    if (!Number.isSafeInteger(quantityChange) || quantityChange === 0) {
-      throw invalid('Số lượng biến động phải là số nguyên khác 0')
-    }
-    return [
-      db
-        .insert(stock)
-        .values({ productId, warehouseId, quantity: quantityChange, updatedAt: now })
-        .onConflictDoUpdate({
-          target: [stock.productId, stock.warehouseId],
-          set: { quantity: sql`${stock.quantity} + ${quantityChange}`, updatedAt: now },
-        }),
-      db.insert(stockMovements).values({
-        id: newId(),
-        productId,
-        warehouseId,
-        quantityChange,
-        quantityAfter: sql`(SELECT ${stock.quantity} FROM ${stock}
-          WHERE ${stock.productId} = ${productId} AND ${stock.warehouseId} = ${warehouseId})`,
-        refType,
-        refId,
-        createdBy,
-        createdAt: now,
+  if (lines.length === 0) throw invalid('Chứng từ phải có ít nhất một dòng hàng')
+  // R9: số lượng là số nguyên; 0 là dòng vô nghĩa và bị CHECK của sổ từ chối.
+  if (lines.some((line) => !Number.isSafeInteger(line.quantityChange) || line.quantityChange === 0)) {
+    throw invalid('Số lượng biến động phải là số nguyên khác 0')
+  }
+  const json = JSON.stringify(lines.map((line) => ({ id: newId(), ...line })))
+  return [
+    db
+      .insert(stock)
+      // `insert().select(sql)` ghi theo thứ tự cột khai báo trong schema. `WHERE true` để SQLite
+      // không hiểu nhầm `ON CONFLICT` là điều kiện join.
+      .select(
+        sql`SELECT value ->> 'productId', value ->> 'warehouseId', sum(value ->> 'quantityChange'), ${now}
+          FROM json_each(${json}) WHERE true GROUP BY 1, 2`,
+      )
+      .onConflictDoUpdate({
+        target: [stock.productId, stock.warehouseId],
+        set: { quantity: sql`${stock.quantity} + excluded.quantity`, updatedAt: now },
       }),
-    ]
-  })
-  const [first, ...rest] = statements
-  if (!first) throw invalid('Chứng từ phải có ít nhất một dòng hàng')
-  return [first, ...rest]
+    db.insert(stockMovements).select(
+      sql`SELECT line.value ->> 'id', line.value ->> 'productId', line.value ->> 'warehouseId',
+          line.value ->> 'quantityChange',
+          current.quantity - coalesce(sum(line.value ->> 'quantityChange') OVER (
+            PARTITION BY line.value ->> 'productId', line.value ->> 'warehouseId'
+            ORDER BY line.key ROWS BETWEEN 1 FOLLOWING AND UNBOUNDED FOLLOWING), 0),
+          ${refType}, ${refId}, ${createdBy}, ${now}
+        FROM json_each(${json}) AS line
+        JOIN stock AS current ON current.product_id = line.value ->> 'productId'
+          AND current.warehouse_id = line.value ->> 'warehouseId'
+        ORDER BY line.key`,
+    ),
+  ]
 }
 
 const invalid = (message: string) => new DomainError(ErrorCode.ValidationError, message)

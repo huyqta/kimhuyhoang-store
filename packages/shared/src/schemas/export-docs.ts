@@ -16,7 +16,7 @@ export const EXPORT_REASONS = [
 export const ExportReason = z.enum(EXPORT_REASONS)
 export type ExportReason = z.infer<typeof ExportReason>
 
-// Một batch D1 chứa hai câu lệnh ghi sổ cho mỗi dòng hàng.
+// Giới hạn cỡ một chứng từ: CPU và số dòng ghi D1 của một request.
 export const EXPORT_MAX_ITEMS = 100
 const NOTE_MAX_LENGTH = 500
 

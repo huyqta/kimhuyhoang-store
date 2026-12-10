@@ -1,0 +1,1 @@
+ALTER TABLE `invoices` ADD `sold_at` integer DEFAULT 0 NOT NULL;
