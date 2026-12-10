@@ -4,6 +4,8 @@ const PORT = 8787
 
 export default defineConfig({
   testDir: './e2e',
+  // Mọi spec dùng chung một D1 và có spec đòi danh sách trống hoặc đọc phiếu mới nhất: chạy tuần tự.
+  workers: 1,
   forbidOnly: Boolean(process.env.CI),
   reporter: [['list'], ['html', { open: 'never' }]],
   use: { baseURL: `http://localhost:${String(PORT)}`, trace: 'retain-on-failure' },

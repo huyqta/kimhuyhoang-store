@@ -73,7 +73,7 @@ test('Admin xem lịch sử phiếu kho có lọc và thẻ kho khớp tồn hi�
 
   const card = new URLSearchParams({ productId, name: PRODUCT, unit: 'cái' })
   await page.goto(`/products/stock-card/?${card}`)
-  await page.getByLabel(t.stockCard.warehouse).selectOption({ label: WAREHOUSE })
+  await page.getByLabel(t.stockCard.warehouse, { exact: true }).selectOption({ label: WAREHOUSE })
   await expect(page.getByText(t.stockCard.current('3', 'cái'))).toBeVisible()
   const rows = page.getByRole('table', { name: t.stockCard.table }).getByRole('row')
   // Tiêu đề + phiếu xuất (tồn sau 3) + phiếu nhập (tồn sau 5), mới nhất trước.

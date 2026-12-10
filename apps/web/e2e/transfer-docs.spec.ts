@@ -75,7 +75,7 @@ test('Admin chuyển kho: vượt tồn bị chặn, sửa lại số lượng t
   const line = page.getByRole('listitem', { name: PRODUCT })
   await line.getByLabel(`${t.transferDocs.quantity} (cái)`).fill('11')
   await button(page, t.transferDocs.complete).click()
-  await expect(page.getByRole('alert')).toBeVisible()
+  await expect(page.getByRole('alert').filter({ hasText: 'Không đủ tồn kho' })).toBeVisible()
 
   await line.getByLabel(`${t.transferDocs.quantity} (cái)`).fill('4')
   await button(page, t.transferDocs.complete).click()

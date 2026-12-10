@@ -77,7 +77,7 @@ test('Admin xuất kho: xuất vượt tồn bị chặn, sửa lại số lư�
   const line = page.getByRole('listitem', { name: PRODUCT })
   await line.getByLabel(`${t.exportDocs.quantity} (cây)`).fill('11')
   await button(page, t.exportDocs.complete).click()
-  await expect(page.getByRole('alert')).toBeVisible()
+  await expect(page.getByRole('alert').filter({ hasText: 'Không đủ tồn kho' })).toBeVisible()
 
   await line.getByLabel(`${t.exportDocs.quantity} (cây)`).fill('4')
   await button(page, t.exportDocs.complete).click()
