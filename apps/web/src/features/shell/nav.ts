@@ -37,7 +37,8 @@ const NAV_ITEMS: NavItem[] = [
     adminOnly: true,
     group: 'inventory',
   },
-  { href: '/reports', label: t.nav.reports, icon: ChartColumn, adminOnly: true, group: 'admin' },
+  // F7: nhân viên xem được tồn kho của cửa hàng mình; báo cáo cần giá vốn tự chặn theo vai trò.
+  { href: '/reports', label: t.nav.reports, icon: ChartColumn, adminOnly: false, group: 'inventory' },
   { href: '/stores', label: t.nav.stores, icon: Store, adminOnly: true, group: 'admin' },
   { href: '/settings', label: t.nav.settings, icon: Settings, adminOnly: true, group: 'admin' },
 ]

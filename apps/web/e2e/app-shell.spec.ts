@@ -17,7 +17,7 @@ const ADMIN_MENU = [
   t.nav.stores,
   t.nav.settings,
 ]
-const USER_MENU = [t.nav.dashboard, t.nav.pos, t.nav.sales, t.nav.customers, t.nav.products]
+const USER_MENU = [t.nav.dashboard, t.nav.pos, t.nav.sales, t.nav.customers, t.nav.products, t.nav.reports]
 
 const menuLinks = (page: Page) => page.getByRole('navigation', { name: t.nav.label }).getByRole('link')
 const heading = (page: Page, name: string) => page.getByRole('heading', { level: 1, name })
@@ -184,7 +184,7 @@ test('Ctrl+K: gõ tên không dấu, chọn bằng phím rồi Enter thì mở c
   await expect(input).toHaveValue('')
   await input.press('ArrowUp')
   const selected = page.getByRole('option', { selected: true })
-  await expect(selected).toContainText(t.nav.products)
+  await expect(selected).toContainText(t.nav.reports)
   await expect(selected).toBeInViewport()
 })
 

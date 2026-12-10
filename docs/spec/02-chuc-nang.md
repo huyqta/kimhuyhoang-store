@@ -71,10 +71,13 @@
 
 ## F7. Tồn kho và báo cáo
 
-- Bảng tồn hiện tại theo kho: số lượng, giá vốn, giá trị tồn (User không thấy giá vốn).
+- Bảng tồn hiện tại theo kho: số lượng, giá vốn, giá trị tồn (User không thấy giá vốn và giá trị tồn).
+  - Mọi người đã đăng nhập xem được. User chỉ thấy các kho của cửa hàng đang làm việc (không gồm kho tổng); Admin thấy mọi kho và lọc được theo cửa hàng.
+  - Lọc theo kho và nhóm hàng (gồm cả nhóm con). Chỉ liệt kê dòng có tồn khác 0, gồm cả hàng ngừng kinh doanh.
+  - Giá trị tồn = số lượng × giá vốn hiện tại, làm tròn về đồng ở từng dòng; tổng là cộng các dòng.
 - Báo cáo xuất – nhập – tồn theo kỳ: tồn đầu kỳ, tổng nhập, tổng xuất, tồn cuối kỳ cho từng mặt hàng.
 - Báo cáo bán hàng: doanh thu, giá vốn, lãi gộp theo ngày / tháng / cửa hàng; top hàng bán chạy.
-- Danh sách hàng dưới mức tồn tối thiểu.
+- Danh sách hàng dưới mức tồn tối thiểu: hàng đang kinh doanh có tổng tồn của các kho đang lọc thấp hơn tồn tối thiểu.
 - Xuất các báo cáo ra Excel (tạo file trên trình duyệt).
 
 ## F8. Công nợ khách hàng
