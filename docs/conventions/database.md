@@ -43,7 +43,7 @@ await runBatch(db, statements) // map lỗi: INSUFFICIENT_STOCK, UNIQUE(id) → 
 ## Đọc dữ liệu
 
 - Luôn lọc theo `store_id` của actor khi actor là User (R12) – dùng helper `scopeToActorStores(actor)`.
-- Danh sách luôn có `LIMIT` và phân trang cursor; không `SELECT *` trên bảng lớn không điều kiện.
+- Danh sách luôn có `LIMIT`; không `SELECT *` trên bảng lớn không điều kiện. Danh mục phân trang cursor, chứng từ phân trang theo trang (`LIMIT … OFFSET` + `COUNT(*)` trong một batch chỉ đọc) – xem ADR 0008 và api.md.
 - Mọi truy vấn lọc/sắp xếp theo cột phải có index tương ứng. Test hiệu năng kiểm tra `meta.rows_read` cho truy vấn quan trọng (xem testing.md).
 - Truy vấn báo cáo dùng aggregate trong SQL (`SUM`, `GROUP BY`), không kéo dữ liệu thô về rồi cộng bằng JS.
 
