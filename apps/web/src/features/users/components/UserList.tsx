@@ -1,11 +1,13 @@
 'use client'
 
 import type { StoreChoices, User } from '@kimhuyhoang/shared'
+import { Plus } from 'lucide-react'
+import { useMemo } from 'react'
+import { type DataColumn, DataTable } from '../../../components/layout/data-table'
+import { PageHeader } from '../../../components/layout/page-header'
 import { Badge } from '../../../components/ui/badge'
 import { Button } from '../../../components/ui/button'
 import { FormDialog } from '../../../components/ui/form-dialog'
-import { LoadError } from '../../../components/ui/load-error'
-import { Loading } from '../../../components/ui/loading'
 import { t } from '../../../i18n/vi'
 import { useCurrentUser } from '../../auth/queries'
 import { useStoreChoices } from '../../stores/queries'
@@ -19,47 +21,77 @@ function describeStores(user: User, stores: StoreChoices['items']) {
   return names.length > 0 ? names.join(', ') : t.users.unassigned
 }
 
-interface UserRowProps {
-  user: User
-  stores: StoreChoices['items']
-  isSelf: boolean
-}
-
-function UserRow({ user, stores, isSelf }: Readonly<UserRowProps>) {
-  return (
-    <li className="flex min-h-16 items-center gap-2 py-2">
-      <div className="min-w-0 flex-1 break-words">
-        <p className="font-medium">
-          {user.fullName}
-          {!user.isActive && <Badge className="ml-2">{t.users.locked}</Badge>}
-        </p>
-        <p className="text-sm text-muted">
-          {user.username} · {t.auth.roles[user.role]} · {describeStores(user, stores)}
-        </p>
-      </div>
-      <UserActions user={user} isSelf={isSelf} />
-    </li>
-  )
+function userColumns(stores: StoreChoices['items'], currentUserId: string | undefined): DataColumn<User>[] {
+  return [
+    {
+      id: 'account',
+      header: t.users.columns.account,
+      cell: (user) => (
+        <div className="min-w-40">
+          <p className="font-medium break-words">{user.fullName}</p>
+          <p className="text-xs text-muted">{user.username}</p>
+        </div>
+      ),
+      sortValue: (user) => user.fullName,
+      fixed: true,
+      priority: true,
+    },
+    {
+      id: 'role',
+      header: t.users.columns.role,
+      cell: (user) => t.auth.roles[user.role],
+      sortValue: (user) => t.auth.roles[user.role],
+    },
+    { id: 'stores', header: t.users.columns.stores, cell: (user) => describeStores(user, stores) },
+    {
+      id: 'status',
+      header: t.table.status,
+      cell: (user) => (user.isActive ? null : <Badge>{t.users.locked}</Badge>),
+    },
+    {
+      id: 'actions',
+      header: t.table.actions,
+      cell: (user) => <UserActions user={user} isSelf={user.id === currentUserId} />,
+      fixed: true,
+    },
+  ]
 }
 
 export function UserList() {
   const { data, error, refetch } = useUsers()
-  const stores = useStoreChoices().data?.items ?? []
+  const stores = useStoreChoices().data?.items
   const currentUserId = useCurrentUser().data?.id
+  const columns = useMemo(() => userColumns(stores ?? [], currentUserId), [stores, currentUserId])
 
-  if (!data) return error ? <LoadError error={error} onRetry={() => void refetch()} /> : <Loading />
-
-  // Luôn có ít nhất tài khoản đang xem, nên không có trạng thái rỗng.
   return (
-    <div className="flex max-w-2xl flex-col items-start gap-3">
-      <FormDialog title={t.users.addTitle} trigger={<Button>{t.users.add}</Button>}>
-        {(close) => <CreateUserForm onDone={close} />}
-      </FormDialog>
-      <ul aria-label={t.users.title} className="w-full divide-y divide-line border-y border-line">
-        {data.map((user) => (
-          <UserRow key={user.id} user={user} stores={stores} isSelf={user.id === currentUserId} />
-        ))}
-      </ul>
-    </div>
+    <>
+      <PageHeader
+        title={t.users.title}
+        parent={{ href: '/settings/', label: t.users.backToSettings }}
+        actions={
+          <FormDialog
+            title={t.users.addTitle}
+            trigger={
+              <Button>
+                <Plus aria-hidden className="size-4" />
+                {t.users.add}
+              </Button>
+            }
+          >
+            {(close) => <CreateUserForm onDone={close} />}
+          </FormDialog>
+        }
+      />
+      <DataTable
+        label={t.users.title}
+        columns={columns}
+        rows={data}
+        getRowId={(user) => user.id}
+        error={error}
+        onRetry={() => void refetch()}
+        emptyText={t.users.empty}
+        sortable
+      />
+    </>
   )
 }

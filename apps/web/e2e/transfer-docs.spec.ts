@@ -80,8 +80,13 @@ test('Admin chuyển kho: vượt tồn bị chặn, sửa lại số lượng t
   await line.getByLabel(`${t.transferDocs.quantity} (cái)`).fill('4')
   await button(page, t.transferDocs.complete).click()
 
-  const docs = page.getByRole('list', { name: t.transferDocs.title })
-  await expect(docs.getByRole('listitem').first()).toContainText(t.transferDocs.route(FROM, TO))
+  const docs = page.getByRole('table', { name: t.transferDocs.title })
+  await expect(
+    docs
+      .getByRole('row')
+      .filter({ has: page.getByRole('cell') })
+      .first(),
+  ).toContainText(t.transferDocs.route(FROM, TO))
   await docs.getByRole('link').first().click()
   await expect(page.getByRole('list', { name: t.transferDocs.lines })).toContainText(PRODUCT)
   await retireProduct(page, productId)

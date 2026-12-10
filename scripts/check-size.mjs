@@ -7,8 +7,10 @@ import { gzipSync } from 'node:zlib'
 const KB = 1024
 const WORKER_MAX = 1024 * KB
 const WORKER_WARN = 700 * KB
-// Ngân sách đặt cho trang Bán hàng; áp cho mọi trang để không phải liệt kê từng trang.
-const PAGE_JS_MAX = 260 * KB
+// Trang Bán hàng dùng trên máy yếu ở quầy nên giữ chặt; trang quản trị có bảng dữ liệu (ADR 0007) được rộng hơn.
+const POS_PAGE = path.join('pos', 'index.html')
+const POS_JS_MAX = 260 * KB
+const PAGE_JS_MAX = 300 * KB
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const workerDir = path.join(root, 'apps/worker/dist')
@@ -47,9 +49,9 @@ for (const page of pages) {
     0,
   )
   largest = Math.max(largest, size)
-  if (size > PAGE_JS_MAX) {
-    errors.push(`${path.relative(webDir, page)}: JS ban đầu ${kb(size)} vượt ${kb(PAGE_JS_MAX)}`)
-  }
+  const name = path.relative(webDir, page)
+  const max = name === POS_PAGE ? POS_JS_MAX : PAGE_JS_MAX
+  if (size > max) errors.push(`${name}: JS ban đầu ${kb(size)} vượt ${kb(max)}`)
 }
 // Đo được 0 nghĩa là không nhận ra thẻ script nào, không phải trang không có JS.
 if (largest === 0) errors.push('không đo được JS của trang nào')

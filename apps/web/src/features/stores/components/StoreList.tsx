@@ -1,8 +1,10 @@
 'use client'
 
 import type { Store, Warehouse } from '@kimhuyhoang/shared'
-import { Pencil } from 'lucide-react'
+import { Pencil, Plus } from 'lucide-react'
 import { useId } from 'react'
+import { PageHeader } from '../../../components/layout/page-header'
+import { Badge } from '../../../components/ui/badge'
 import { Button } from '../../../components/ui/button'
 import { FormDialog } from '../../../components/ui/form-dialog'
 import { IconButton } from '../../../components/ui/icon-button'
@@ -17,14 +19,15 @@ import { WarehouseList } from './WarehouseList'
 function StoreSection({ store, warehouses }: Readonly<{ store: Store; warehouses: Warehouse[] }>) {
   const headingId = useId()
   const { name, code, isActive } = store
-  const details = [code, !isActive && t.stores.inactive, store.address, store.phone].filter(Boolean)
+  const details = [code, store.address, store.phone].filter(Boolean)
 
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-2">
+    <section aria-labelledby={headingId} className="flex flex-col gap-3">
       <div className="flex items-center gap-2">
         <div className="min-w-0 flex-1 break-words">
-          <h2 id={headingId} className="text-lg font-bold">
+          <h2 id={headingId} className="flex flex-wrap items-center gap-2 text-base font-semibold">
             {name}
+            {!isActive && <Badge>{t.stores.inactive}</Badge>}
           </h2>
           <p className="text-sm text-muted">{details.join(' · ')}</p>
         </div>
@@ -51,7 +54,7 @@ function StoreSection({ store, warehouses }: Readonly<{ store: Store; warehouses
   )
 }
 
-export function StoreList() {
+function Stores() {
   const stores = useStores()
   const warehouses = useWarehouses()
 
@@ -64,20 +67,39 @@ export function StoreList() {
   const warehousesOf = (storeId: string | null) => warehouses.data.filter((w) => w.storeId === storeId)
 
   return (
-    <div className="flex max-w-2xl flex-col items-start gap-6">
-      <FormDialog title={t.stores.addTitle} trigger={<Button>{t.stores.add}</Button>}>
-        {(close) => <CreateStoreForm onDone={close} />}
-      </FormDialog>
-      {stores.data.length === 0 && <p>{t.stores.empty}</p>}
-      <div className="flex w-full flex-col gap-6">
-        {stores.data.map((store) => (
-          <StoreSection key={store.id} store={store} warehouses={warehousesOf(store.id)} />
-        ))}
-        <section className="flex flex-col gap-2">
-          <h2 className="text-lg font-bold">{t.warehouses.shared}</h2>
-          <WarehouseList label={t.warehouses.shared} storeId={null} warehouses={warehousesOf(null)} canAdd />
-        </section>
-      </div>
+    <div className="flex flex-col gap-8">
+      {stores.data.length === 0 && <p className="text-muted">{t.stores.empty}</p>}
+      {stores.data.map((store) => (
+        <StoreSection key={store.id} store={store} warehouses={warehousesOf(store.id)} />
+      ))}
+      <section className="flex flex-col gap-3">
+        <h2 className="text-base font-semibold">{t.warehouses.shared}</h2>
+        <WarehouseList label={t.warehouses.shared} storeId={null} warehouses={warehousesOf(null)} canAdd />
+      </section>
     </div>
+  )
+}
+
+export function StoreList() {
+  return (
+    <>
+      <PageHeader
+        title={t.nav.stores}
+        actions={
+          <FormDialog
+            title={t.stores.addTitle}
+            trigger={
+              <Button>
+                <Plus aria-hidden className="size-4" />
+                {t.stores.add}
+              </Button>
+            }
+          >
+            {(close) => <CreateStoreForm onDone={close} />}
+          </FormDialog>
+        }
+      />
+      <Stores />
+    </>
   )
 }

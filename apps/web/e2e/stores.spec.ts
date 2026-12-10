@@ -11,8 +11,8 @@ const button = (page: Page, name: string) => page.getByRole('button', { name, ex
 const dialog = (page: Page) => page.getByRole('dialog')
 const warehouse = (page: Page, name: string) =>
   page
-    .getByRole('list', { name: t.warehouses.of(STORE) })
-    .getByRole('listitem')
+    .getByRole('table', { name: t.warehouses.of(STORE) })
+    .getByRole('row')
     .filter({ hasText: name })
 
 async function openStores(page: Page) {

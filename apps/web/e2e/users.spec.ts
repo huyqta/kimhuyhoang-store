@@ -12,7 +12,7 @@ const LOGIN_URL = /\/login\/$/
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const dialog = (page: Page) => page.getByRole('dialog')
 const row = (page: Page) =>
-  page.getByRole('list', { name: t.users.title }).getByRole('listitem').filter({ hasText: USERNAME })
+  page.getByRole('table', { name: t.users.title }).getByRole('row').filter({ hasText: USERNAME })
 
 async function openUsers(page: Page) {
   await logIn(page, ACCOUNTS.admin.username)

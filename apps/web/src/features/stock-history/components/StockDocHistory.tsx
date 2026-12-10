@@ -1,17 +1,16 @@
 'use client'
 
 import type { StockDocList } from '@kimhuyhoang/shared'
-import { useState } from 'react'
-import { LoadError } from '../../../components/ui/load-error'
-import { Loading } from '../../../components/ui/loading'
+import { type ReactNode, useCallback, useMemo, useState } from 'react'
+import { DataTable } from '../../../components/layout/data-table'
+import { PageHeader } from '../../../components/layout/page-header'
+import { MoreResults } from '../../../components/ui/more-results'
 import { SelectField } from '../../../components/ui/select-field'
 import { TextField } from '../../../components/ui/text-field'
 import { t } from '../../../i18n/vi'
-import { DocRow } from '../../inventory-docs/components/DocRow'
-import { MoreButton } from '../../inventory-docs/components/SettledDocParts'
+import { docColumns } from '../../inventory-docs/components/DocColumns'
 import { useStoreChoices, useWarehouses } from '../../stores/queries'
 import { type StockDocFilters, useStockDocs } from '../queries'
-import { PageHeader } from '../../../components/layout/page-header'
 
 type Doc = StockDocList['items'][number]
 
@@ -35,7 +34,7 @@ function Filters({
   return (
     <form
       aria-label={t.stockHistory.title}
-      className="grid max-w-3xl grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
+      className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5"
       onSubmit={(event) => {
         event.preventDefault()
       }}
@@ -102,46 +101,47 @@ function Filters({
   )
 }
 
-function summaryOf(doc: Doc, nameOf: (id: string) => string) {
-  const place =
-    doc.type === 'TRANSFER' && doc.toWarehouseId
-      ? t.stockHistory.transfer(nameOf(doc.warehouseId), nameOf(doc.toWarehouseId))
-      : nameOf(doc.warehouseId)
-  return `${t.stockHistory.types[doc.type]} · ${place} · ${t.stockHistory.lineCount(doc.itemCount)}`
+function placeOf(doc: Doc, nameOf: (id: string) => string) {
+  return doc.type === 'TRANSFER' && doc.toWarehouseId
+    ? t.stockHistory.transfer(nameOf(doc.warehouseId), nameOf(doc.toWarehouseId))
+    : nameOf(doc.warehouseId)
 }
 
 function Results({
   filters,
   nameOf,
-}: Readonly<{ filters: StockDocFilters; nameOf: (id: string) => string }>) {
-  const { data, error, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useStockDocs(filters)
-
-  if (!data) return error ? <LoadError error={error} onRetry={() => void refetch()} /> : <Loading />
-  const docs = data.pages.flatMap((page) => page.items)
-  if (docs.length === 0) return <p className="text-muted">{t.stockHistory.empty}</p>
+  toolbar,
+}: Readonly<{ filters: StockDocFilters; nameOf: (id: string) => string; toolbar: ReactNode }>) {
+  const query = useStockDocs(filters)
+  const { data, error, refetch } = query
+  const rows = useMemo(() => data?.pages.flatMap((page) => page.items), [data])
+  const columns = useMemo(
+    () =>
+      docColumns<Doc>({
+        hrefOf: (doc) => `/inventory-docs/${detailPath[doc.type]}/?id=${doc.id}`,
+        openLabel: t.stockHistory.open,
+        extra: [
+          { id: 'type', header: t.stockHistory.type, cell: (doc) => t.stockHistory.types[doc.type] },
+          { id: 'warehouse', header: t.stockHistory.warehouse, cell: (doc) => placeOf(doc, nameOf) },
+        ],
+      }),
+    [nameOf],
+  )
 
   return (
-    <>
-      <ul aria-label={t.stockHistory.title} className="w-full divide-y divide-line border-y border-line">
-        {docs.map((doc) => (
-          <DocRow
-            key={doc.id}
-            href={`/inventory-docs/${detailPath[doc.type]}/?id=${doc.id}`}
-            label={t.stockHistory.open(doc.docNo)}
-            docNo={doc.docNo}
-            status={t.stockHistory.statuses[doc.status]}
-            summary={summaryOf(doc, nameOf)}
-            createdAt={doc.createdAt}
-          />
-        ))}
-      </ul>
-      <MoreButton
-        show={hasNextPage}
-        loading={isFetchingNextPage}
-        label={t.stockHistory.more}
-        onClick={() => void fetchNextPage()}
-      />
-    </>
+    <DataTable
+      label={t.stockHistory.title}
+      columns={columns}
+      rows={rows}
+      getRowId={(doc) => doc.id}
+      error={error}
+      onRetry={() => void refetch()}
+      emptyText={t.stockHistory.empty}
+      toolbar={toolbar}
+      footer={
+        query.hasNextPage || query.error ? <MoreResults query={query} label={t.stockHistory.more} /> : null
+      }
+    />
   )
 }
 
@@ -152,7 +152,10 @@ export function StockDocHistory() {
   const warehouses = useWarehouses()
   const storeId = choices.data?.currentStoreId ?? null
   const visible = (warehouses.data ?? []).filter((w) => w.storeId === null || w.storeId === storeId)
-  const nameOf = (id: string) => warehouses.data?.find((w) => w.id === id)?.name ?? id
+  const nameOf = useCallback(
+    (id: string) => warehouses.data?.find((w) => w.id === id)?.name ?? id,
+    [warehouses.data],
+  )
 
   return (
     <>
@@ -160,8 +163,11 @@ export function StockDocHistory() {
         title={t.stockHistory.title}
         parent={{ href: '/inventory-docs/', label: t.stockHistory.backToDocs }}
       />
-      <Filters value={filters} onChange={setFilters} warehouses={visible} />
-      <Results filters={filters} nameOf={nameOf} />
+      <Results
+        filters={filters}
+        nameOf={nameOf}
+        toolbar={<Filters value={filters} onChange={setFilters} warehouses={visible} />}
+      />
     </>
   )
 }

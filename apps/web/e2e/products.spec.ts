@@ -5,8 +5,8 @@ import { logIn, pickStore } from './session'
 
 const NAME = 'Cà phê rang xay'
 
-const list = (page: Page) => page.getByRole('list', { name: t.nav.products })
-const row = (page: Page, name: string) => list(page).getByRole('listitem').filter({ hasText: name })
+const table = (page: Page) => page.getByRole('table', { name: t.nav.products })
+const row = (page: Page, name: string) => table(page).getByRole('row').filter({ hasText: name })
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 const dialog = (page: Page) => page.getByRole('dialog')
 const save = (page: Page) => dialog(page).getByRole('button', { name: t.common.save }).click()
@@ -76,9 +76,9 @@ test('Admin thêm, tìm, sửa, ngừng, xoá hàng hoá; nhân viên chỉ xem,
     [t.products.minStock, '2,5'],
   ])
   await expect(row(page, NAME)).toContainText('SP000001')
-  await expect(row(page, NAME)).toContainText(t.products.salePriceOf('25.000đ', 'gói'))
-  await expect(row(page, NAME)).toContainText(t.products.costPriceOf('18.000đ'))
-  await expect(row(page, NAME)).toContainText(t.products.minStockOf('2,5', 'gói'))
+  await expect(row(page, NAME)).toContainText('25.000đ/gói')
+  await expect(row(page, NAME)).toContainText('18.000đ')
+  await expect(row(page, NAME)).toContainText('2,5 gói')
 
   // Trùng mã: báo lỗi và giữ hộp thoại.
   await addProduct(page, 'Trà sen', [
@@ -106,7 +106,7 @@ test('Admin thêm, tìm, sửa, ngừng, xoá hàng hoá; nhân viên chỉ xem,
   await expect(dialog(page).getByLabel(t.products.initialCostPrice)).toHaveCount(0)
   await dialog(page).getByLabel(t.products.salePrice).fill('27.000')
   await save(page)
-  await expect(row(page, NAME)).toContainText(t.products.salePriceOf('27.000đ', 'gói'))
+  await expect(row(page, NAME)).toContainText('27.000đ/gói')
 
   await button(page, t.products.edit(NAME)).click()
   await pickImage(page, 'hong.png', Buffer.from('khong phai anh'))
@@ -138,25 +138,25 @@ test('Admin thêm, tìm, sửa, ngừng, xoá hàng hoá; nhân viên chỉ xem,
   await priceAt(STORES.first.name).fill('29.000')
   await priceAt(STORES.second.name).fill('31.000')
   await save(page)
-  await expect(row(page, NAME)).toContainText(t.products.salePriceOf('29.000đ', 'gói'))
+  await expect(row(page, NAME)).toContainText('29.000đ/gói')
   await expect(row(page, NAME)).toContainText(t.products.basePriceOf('27.000đ'))
 
   const other = await browser.newPage()
   await logIn(other, ACCOUNTS.twoStores.username)
   await pickStore(other, STORES.second.name)
   await openProducts(other)
-  await expect(row(other, NAME)).toContainText(t.products.salePriceOf('31.000đ', 'gói'))
+  await expect(row(other, NAME)).toContainText('31.000đ/gói')
   await other.close()
 
   const staff = await browser.newPage()
   await logIn(staff, ACCOUNTS.oneStore.username)
   await openProducts(staff)
-  await expect(row(staff, NAME)).toContainText(t.products.salePriceOf('29.000đ', 'gói'))
+  await expect(row(staff, NAME)).toContainText('29.000đ/gói')
   await expect(row(staff, NAME)).not.toContainText('31.000đ')
   await expect(row(staff, NAME)).not.toContainText('18.000đ')
   await expectLoaded(staff, NAME)
   await expect(button(staff, t.products.add)).toHaveCount(0)
-  await expect(list(staff).getByRole('button')).toHaveCount(0)
+  await expect(table(staff).getByRole('button')).toHaveCount(0)
   await staff.close()
 
   // Bỏ trống thì quay về giá chung. Chỉ ô đã sửa được gửi đi, nên giá người khác vừa đổi còn nguyên.
@@ -165,7 +165,7 @@ test('Admin thêm, tìm, sửa, ngừng, xoá hàng hoá; nhân viên chỉ xem,
   await changeElsewhere(page, STORES.second.name, 33_000)
   await priceAt(STORES.first.name).fill('')
   await save(page)
-  await expect(row(page, NAME)).toContainText(t.products.salePriceOf('27.000đ', 'gói'))
+  await expect(row(page, NAME)).toContainText('27.000đ/gói')
   await expect(row(page, NAME)).not.toContainText(t.products.basePriceOf('27.000đ'))
 
   await openStorePrices()

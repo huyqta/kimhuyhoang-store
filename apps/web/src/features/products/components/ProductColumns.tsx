@@ -7,9 +7,11 @@ import {
   type Product,
   type ProductForAdmin,
 } from '@kimhuyhoang/shared'
+import type { DataColumn } from '../../../components/layout/data-table'
 import { Pencil, ScrollText, Trash2 } from 'lucide-react'
 import Link from 'next/link'
 import { Badge } from '../../../components/ui/badge'
+import { buttonClass } from '../../../components/ui/button'
 import { Confirm } from '../../../components/ui/confirm'
 import { FormDialog } from '../../../components/ui/form-dialog'
 import { IconButton } from '../../../components/ui/icon-button'
@@ -40,13 +42,13 @@ function RowActions({
 }: Readonly<{ product: ProductForAdmin; categories: CategoryRow[] }>) {
   const { name, isActive } = product
   return (
-    <div className="flex shrink-0">
+    <div className="flex justify-end">
       <Link
         href={`/products/stock-card/?${new URLSearchParams({ productId: product.id, name, unit: product.unit })}`}
         aria-label={t.stockCard.open(name)}
-        className="inline-flex size-11 items-center justify-center rounded-md hover:bg-fill"
+        className={buttonClass('ghost', 'icon')}
       >
-        <ScrollText aria-hidden className="size-5" />
+        <ScrollText aria-hidden className="size-4.5" />
       </Link>
       <FormDialog
         title={t.products.editTitle}
@@ -89,40 +91,81 @@ function RowActions({
   )
 }
 
-export function ProductRow({
-  product,
-  categories,
-}: Readonly<{ product: Product; categories: CategoryRow[] }>) {
-  const category = categories.find((row) => row.id === product.categoryId)
-  // R12: API chỉ gửi giá vốn cho Admin, nên có trường này nghĩa là được sửa.
-  const forAdmin = 'costPrice' in product ? product : null
-  const details = [
-    product.code,
-    product.barcode,
-    category?.name,
-    product.minStock > 0 && t.products.minStockOf(formatQuantity(product.minStock), product.unit),
-  ].filter(Boolean)
-  const prices = [
-    t.products.salePriceOf(formatMoney(product.storeSalePrice), product.unit),
-    forAdmin &&
-      product.storeSalePrice !== product.salePrice &&
-      t.products.basePriceOf(formatMoney(product.salePrice)),
-    forAdmin && t.products.costPriceOf(formatMoney(forAdmin.costPrice)),
-  ].filter(Boolean)
+// R12: API chỉ gửi giá vốn cho Admin, nên có trường này nghĩa là được sửa.
+const adminView = (product: Product) => ('costPrice' in product ? product : null)
 
+function NameCell({ product }: Readonly<{ product: Product }>) {
   return (
-    <li className="flex min-h-16 items-center gap-2 py-2">
-      <ProductImage product={product} />
-      <div className="min-w-0 flex-1 break-words">
-        <p className="font-medium">
+    <div className="flex min-w-52 items-center gap-3">
+      <ProductImage product={product} className="size-10" />
+      <div className="min-w-0">
+        <p className="font-medium break-words">
           {product.name}
           {!product.isActive && <Badge className="ml-2">{t.products.inactive}</Badge>}
         </p>
-        <p className="text-sm text-muted">{details.join(' · ')}</p>
-        <p className="text-sm">{prices.join(' · ')}</p>
-        {product.note && <p className="text-sm text-muted">{product.note}</p>}
+        <p className="text-xs text-muted">{product.code}</p>
       </div>
-      {forAdmin && <RowActions product={forAdmin} categories={categories} />}
-    </li>
+    </div>
   )
+}
+
+function PriceCell({ product }: Readonly<{ product: Product }>) {
+  const differs = adminView(product) && product.storeSalePrice !== product.salePrice
+  return (
+    <>
+      <span className="font-medium">{formatMoney(product.storeSalePrice)}</span>
+      <span className="text-muted">/{product.unit}</span>
+      {differs && (
+        <p className="text-xs text-muted">{t.products.basePriceOf(formatMoney(product.salePrice))}</p>
+      )}
+    </>
+  )
+}
+
+/** Cột của bảng Hàng hoá. Nhân viên không có cột giá vốn và cột thao tác (R12). */
+export function productColumns(categories: CategoryRow[], canEdit: boolean): DataColumn<Product>[] {
+  const categoryOf = (product: Product) => categories.find((row) => row.id === product.categoryId)?.name ?? ''
+  const columns: (DataColumn<Product> | false)[] = [
+    {
+      id: 'name',
+      header: t.products.columns.product,
+      cell: (product) => <NameCell product={product} />,
+      fixed: true,
+      priority: true,
+    },
+    { id: 'barcode', header: t.products.barcode, cell: (product) => product.barcode, hidden: true },
+    { id: 'category', header: t.products.category, cell: categoryOf },
+    {
+      id: 'salePrice',
+      header: t.products.columns.salePrice,
+      cell: (product) => <PriceCell product={product} />,
+      numeric: true,
+    },
+    canEdit && {
+      id: 'costPrice',
+      header: t.products.columns.costPrice,
+      cell: (product) => {
+        const forAdmin = adminView(product)
+        return forAdmin ? formatMoney(forAdmin.costPrice) : ''
+      },
+      numeric: true,
+    },
+    {
+      id: 'minStock',
+      header: t.products.minStock,
+      cell: (product) => (product.minStock > 0 ? `${formatQuantity(product.minStock)} ${product.unit}` : ''),
+      numeric: true,
+    },
+    { id: 'note', header: t.products.note, cell: (product) => product.note, hidden: true },
+    canEdit && {
+      id: 'actions',
+      header: t.table.actions,
+      cell: (product) => {
+        const forAdmin = adminView(product)
+        return forAdmin && <RowActions product={forAdmin} categories={categories} />
+      },
+      fixed: true,
+    },
+  ]
+  return columns.filter((column) => column !== false)
 }

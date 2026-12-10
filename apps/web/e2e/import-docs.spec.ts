@@ -59,13 +59,18 @@ test('Admin lập phiếu nhập: lưu nháp, mở lại sửa rồi hoàn thàn
   await line.getByLabel(t.importDocs.unitPrice).fill('3.000')
   await button(page, t.importDocs.saveDraft).click()
 
-  const docs = page.getByRole('list', { name: t.importDocs.title })
+  const docs = page.getByRole('table', { name: t.importDocs.title })
   await expect(docs).toContainText(t.importDocs.statuses.DRAFT)
   await docs.getByRole('link').first().click()
   await expect(page.getByLabel(t.importDocs.supplier)).toHaveValue('Nhà cung cấp E2E')
   await button(page, t.importDocs.complete).click()
 
-  await expect(docs.getByRole('listitem').first()).toContainText(t.importDocs.statuses.DONE)
+  await expect(
+    docs
+      .getByRole('row')
+      .filter({ has: page.getByRole('cell') })
+      .first(),
+  ).toContainText(t.importDocs.statuses.DONE)
   await docs.getByRole('link').first().click()
   await expect(page.getByRole('list', { name: t.importDocs.lines })).toContainText(PRODUCT)
   await expect(button(page, t.importDocs.complete)).toHaveCount(0)
