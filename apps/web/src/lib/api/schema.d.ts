@@ -3639,8 +3639,12 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    limit?: number;
-                    cursor?: string;
+                    page?: number;
+                    pageSize?: number;
+                    order?: "asc" | "desc";
+                    from?: string;
+                    to?: string;
+                    sort?: "createdAt" | "docNo";
                     status?: "DRAFT" | "DONE" | "CANCELLED";
                 };
                 header?: never;
@@ -3961,8 +3965,12 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    limit?: number;
-                    cursor?: string;
+                    page?: number;
+                    pageSize?: number;
+                    order?: "asc" | "desc";
+                    from?: string;
+                    to?: string;
+                    sort?: "createdAt" | "docNo";
                 };
                 header?: never;
                 path?: never;
@@ -4203,8 +4211,12 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    limit?: number;
-                    cursor?: string;
+                    page?: number;
+                    pageSize?: number;
+                    order?: "asc" | "desc";
+                    from?: string;
+                    to?: string;
+                    sort?: "createdAt" | "docNo";
                 };
                 header?: never;
                 path?: never;
@@ -4445,10 +4457,12 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    limit?: number;
-                    cursor?: string;
+                    page?: number;
+                    pageSize?: number;
+                    order?: "asc" | "desc";
                     from?: string;
                     to?: string;
+                    sort?: "createdAt" | "docNo";
                     warehouseId?: string;
                     type?: "IMPORT" | "EXPORT" | "TRANSFER";
                     status?: "DRAFT" | "DONE" | "CANCELLED";
@@ -5430,7 +5444,9 @@ export interface components {
                 createdAt: number;
                 itemCount: number;
             }[];
-            nextCursor: string | null;
+            total: number;
+            page: number;
+            pageSize: number;
         };
         ImportDoc: {
             id: string;
@@ -5494,7 +5510,9 @@ export interface components {
                 /** @enum {string} */
                 reason: "DISPOSAL" | "INTERNAL_USE" | "RETURN_TO_SUPPLIER" | "STOCKTAKE_SHORTAGE";
             }[];
-            nextCursor: string | null;
+            total: number;
+            page: number;
+            pageSize: number;
         };
         ExportDoc: {
             id: string;
@@ -5537,7 +5555,9 @@ export interface components {
                 itemCount: number;
                 toWarehouseId: string;
             }[];
-            nextCursor: string | null;
+            total: number;
+            page: number;
+            pageSize: number;
         };
         TransferDoc: {
             id: string;
@@ -5581,7 +5601,9 @@ export interface components {
                 createdAt: number;
                 itemCount: number;
             }[];
-            nextCursor: string | null;
+            total: number;
+            page: number;
+            pageSize: number;
         };
         CancelledDoc: {
             id: string;

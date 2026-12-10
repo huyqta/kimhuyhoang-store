@@ -34,7 +34,11 @@ export const inventoryDocs = sqliteTable(
     cancelledAt: integer('cancelled_at'),
   },
   (table) => [
-    index('inventory_docs_by_store').on(table.storeId, table.createdAt),
+    // ADR 0008: mỗi cách sắp xếp của danh sách (có và không lọc loại) cần một index, kết thúc bằng `id`.
+    index('inventory_docs_by_store').on(table.storeId, table.createdAt, table.id),
+    index('inventory_docs_by_store_type_time').on(table.storeId, table.type, table.createdAt, table.id),
+    index('inventory_docs_by_store_doc_no').on(table.storeId, table.docNo, table.id),
+    index('inventory_docs_by_store_type_doc_no').on(table.storeId, table.type, table.docNo, table.id),
     check('inventory_docs_type_valid', sql`${bare(table.type)} IN ('IMPORT', 'EXPORT', 'TRANSFER')`),
     check('inventory_docs_status_valid', sql`${bare(table.status)} IN ('DRAFT', 'DONE', 'CANCELLED')`),
     check(

@@ -1,13 +1,12 @@
 import { z } from 'zod'
 import { Id } from './id'
-import { dateRangeFields, dateRangeOrder, PageQuery, pageOf } from './pagination'
+import { dateRangeFields, dateRangeOrder, DocListQuery, PageQuery, pagedOf, pageOf } from './pagination'
 
 export const StockDocType = z.enum(['IMPORT', 'EXPORT', 'TRANSFER'])
 export const StockDocStatus = z.enum(['DRAFT', 'DONE', 'CANCELLED'])
 
 /** F6: lọc lịch sử phiếu kho. `warehouseId` khớp kho chính hoặc kho đích của phiếu chuyển. */
-export const StockDocQuery = PageQuery.extend({
-  ...dateRangeFields,
+export const StockDocQuery = DocListQuery.extend({
   warehouseId: Id.optional(),
   type: StockDocType.optional(),
   status: StockDocStatus.optional(),
@@ -29,7 +28,7 @@ const StockDocSummary = z.object({
   itemCount: z.number().int(),
 })
 
-export const StockDocList = pageOf(StockDocSummary).meta({ id: 'StockDocList' })
+export const StockDocList = pagedOf(StockDocSummary).meta({ id: 'StockDocList' })
 
 export type StockDocList = z.infer<typeof StockDocList>
 

@@ -47,7 +47,7 @@ export async function listTransferDocs(
   actor: Actor,
   query: TransferDocQuery,
 ): Promise<TransferDocList> {
-  const page = await readDocPage(db, workingStore(actor), 'TRANSFER', query)
+  const page = await readDocPage(db, { ...query, storeId: workingStore(actor), type: 'TRANSFER' })
   return {
     ...page,
     items: page.items.flatMap((row) =>

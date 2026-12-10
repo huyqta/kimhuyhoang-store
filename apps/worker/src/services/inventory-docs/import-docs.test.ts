@@ -1,4 +1,4 @@
-import { type ImportDocContent, newUuid } from '@kimhuyhoang/shared'
+import { type ImportDocContent, ImportDocQuery, newUuid } from '@kimhuyhoang/shared'
 import { env } from 'cloudflare:workers'
 import { eq, sql } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -280,7 +280,7 @@ describe('phiếu nhập', () => {
     await expect(
       updateImportDoc(deps, outsider, doc.id, content([{ productId, quantity: 1000, unitPrice: 1 }])),
     ).rejects.toMatchObject({ code: 'NOT_FOUND' })
-    expect((await listImportDocs(deps, outsider, { limit: 50 })).items).toEqual([])
+    expect((await listImportDocs(deps, outsider, ImportDocQuery.parse({}))).items).toEqual([])
   })
 
   it('R12: kho của cửa hàng khác bị từ chối; kho tổng thì được', async () => {
@@ -302,14 +302,14 @@ describe('phiếu nhập', () => {
     const items = [{ productId, quantity: 1000, unitPrice: 1 }]
     for (const status of ['DRAFT', 'DONE', 'DRAFT'] as const) await save(content(items, { status }))
 
-    const first = await listImportDocs(deps, admin, { limit: 2 })
-    const rest = await listImportDocs(deps, admin, { limit: 2, cursor: first.nextCursor ?? '' })
-    const drafts = await listImportDocs(deps, admin, { limit: 50, status: 'DRAFT' })
+    const first = await listImportDocs(deps, admin, ImportDocQuery.parse({ pageSize: 2 }))
+    const rest = await listImportDocs(deps, admin, ImportDocQuery.parse({ pageSize: 2, page: 2 }))
+    const drafts = await listImportDocs(deps, admin, ImportDocQuery.parse({ status: 'DRAFT' }))
 
     expect(first.items).toHaveLength(2)
-    expect(first.nextCursor).not.toBeNull()
+    expect(first.total).toBe(3)
     expect(rest.items).toHaveLength(1)
-    expect(rest.nextCursor).toBeNull()
+    expect(drafts.total).toBe(2)
     expect(drafts.items.map((d) => d.status)).toEqual(['DRAFT', 'DRAFT'])
     expect(first.items[0]?.itemCount).toBe(1)
   })

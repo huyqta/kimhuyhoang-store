@@ -46,7 +46,7 @@ export async function listExportDocs(
   actor: Actor,
   query: ExportDocQuery,
 ): Promise<ExportDocList> {
-  const page = await readDocPage(db, workingStore(actor), 'EXPORT', query)
+  const page = await readDocPage(db, { ...query, storeId: workingStore(actor), type: 'EXPORT' })
   return {
     ...page,
     items: page.items.map((row) => ({

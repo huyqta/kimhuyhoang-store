@@ -1,4 +1,11 @@
-import { type CreateTransferDocInput, DomainError, ErrorCode, newUuid } from '@kimhuyhoang/shared'
+import {
+  type CreateTransferDocInput,
+  DomainError,
+  ErrorCode,
+  ExportDocQuery,
+  newUuid,
+  TransferDocQuery,
+} from '@kimhuyhoang/shared'
 import { eq, sql } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { inventoryDocs, stockMovements } from '../../db/schema/inventory'
@@ -309,10 +316,10 @@ describe('phiếu chuyển kho', () => {
     const other = await actorFor(await createStore({ code: `S${newUuid().slice(-8)}` }))
 
     await expectCode(getTransferDoc(deps, other, doc.id), ErrorCode.NotFound)
-    expect((await listTransferDocs(deps, admin, { limit: 50 })).items).toMatchObject([
+    expect((await listTransferDocs(deps, admin, TransferDocQuery.parse({}))).items).toMatchObject([
       { id: doc.id, warehouseId: fromId, toWarehouseId: toId, itemCount: 1 },
     ])
-    expect((await listExportDocs(deps, admin, { limit: 50 })).items).toEqual([])
+    expect((await listExportDocs(deps, admin, ExportDocQuery.parse({}))).items).toEqual([])
   })
 
   it('R5: phiếu chuyển đã hoàn thành, trigger chặn sửa trạng thái ngược về nháp', async () => {

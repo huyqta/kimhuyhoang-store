@@ -1,16 +1,16 @@
 'use client'
 
 import type { StockDocList } from '@kimhuyhoang/shared'
-import { type ReactNode, useCallback, useMemo, useState } from 'react'
-import { DataTable } from '../../../components/layout/data-table'
+import { Suspense, useCallback, useMemo } from 'react'
 import { PageHeader } from '../../../components/layout/page-header'
-import { MoreResults } from '../../../components/ui/more-results'
+import { Loading } from '../../../components/ui/loading'
 import { SelectField } from '../../../components/ui/select-field'
-import { TextField } from '../../../components/ui/text-field'
 import { t } from '../../../i18n/vi'
 import { docColumns } from '../../inventory-docs/components/DocColumns'
+import { DocTable } from '../../inventory-docs/components/DocTable'
+import { type DocList, useDocList } from '../../inventory-docs/use-doc-list'
 import { useStoreChoices, useWarehouses } from '../../stores/queries'
-import { type StockDocFilters, useStockDocs } from '../queries'
+import { useStockDocs } from '../queries'
 
 type Doc = StockDocList['items'][number]
 
@@ -19,47 +19,24 @@ const STATUSES = ['DRAFT', 'DONE', 'CANCELLED'] as const
 
 const detailPath = { IMPORT: 'import', EXPORT: 'export', TRANSFER: 'transfer' } as const
 
-function Filters({
+interface Filters {
+  warehouseId: string | undefined
+  type: (typeof TYPES)[number] | undefined
+  status: (typeof STATUSES)[number] | undefined
+}
+
+function FilterFields({
+  list,
   value,
-  onChange,
   warehouses,
-}: Readonly<{
-  value: StockDocFilters
-  onChange: (next: StockDocFilters) => void
-  warehouses: { id: string; name: string }[]
-}>) {
-  const set = (patch: Partial<StockDocFilters>) => {
-    onChange({ ...value, ...patch })
-  }
+}: Readonly<{ list: DocList; value: Filters; warehouses: { id: string; name: string }[] }>) {
   return (
-    <form
-      aria-label={t.stockHistory.title}
-      className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5"
-      onSubmit={(event) => {
-        event.preventDefault()
-      }}
-    >
-      <TextField
-        type="date"
-        label={t.stockHistory.from}
-        value={value.from ?? ''}
-        onChange={(event) => {
-          set({ from: event.target.value || undefined })
-        }}
-      />
-      <TextField
-        type="date"
-        label={t.stockHistory.to}
-        value={value.to ?? ''}
-        onChange={(event) => {
-          set({ to: event.target.value || undefined })
-        }}
-      />
+    <>
       <SelectField
         label={t.stockHistory.warehouse}
         value={value.warehouseId ?? ''}
         onChange={(event) => {
-          set({ warehouseId: event.target.value || undefined })
+          list.setFilter({ warehouseId: event.target.value || undefined })
         }}
       >
         <option value="">{t.stockHistory.allWarehouses}</option>
@@ -73,7 +50,7 @@ function Filters({
         label={t.stockHistory.type}
         value={value.type ?? ''}
         onChange={(event) => {
-          set({ type: TYPES.find((type) => type === event.target.value) })
+          list.setFilter({ type: event.target.value || undefined })
         }}
       >
         <option value="">{t.stockHistory.allTypes}</option>
@@ -87,7 +64,7 @@ function Filters({
         label={t.stockHistory.status}
         value={value.status ?? ''}
         onChange={(event) => {
-          set({ status: STATUSES.find((status) => status === event.target.value) })
+          list.setFilter({ status: event.target.value || undefined })
         }}
       >
         <option value="">{t.stockHistory.allStatuses}</option>
@@ -97,7 +74,7 @@ function Filters({
           </option>
         ))}
       </SelectField>
-    </form>
+    </>
   )
 }
 
@@ -108,13 +85,22 @@ function placeOf(doc: Doc, nameOf: (id: string) => string) {
 }
 
 function Results({
-  filters,
   nameOf,
-  toolbar,
-}: Readonly<{ filters: StockDocFilters; nameOf: (id: string) => string; toolbar: ReactNode }>) {
-  const query = useStockDocs(filters)
-  const { data, error, refetch } = query
-  const rows = useMemo(() => data?.pages.flatMap((page) => page.items), [data])
+  warehouses,
+}: Readonly<{ nameOf: (id: string) => string; warehouses: { id: string; name: string }[] | undefined }>) {
+  const list = useDocList('stock-docs')
+  const wantedWarehouse = list.filter('warehouseId')
+  const filters: Filters = {
+    // Link cũ hoặc vừa đổi cửa hàng: bỏ qua kho không thuộc danh sách, nếu không ô chọn hiện "Mọi kho"
+    // mà kết quả vẫn bị lọc.
+    warehouseId:
+      warehouses === undefined || warehouses.some((w) => w.id === wantedWarehouse)
+        ? wantedWarehouse
+        : undefined,
+    type: TYPES.find((type) => type === list.filter('type')),
+    status: STATUSES.find((status) => status === list.filter('status')),
+  }
+  const query = useStockDocs({ ...list.params, ...filters })
   const columns = useMemo(
     () =>
       docColumns<Doc>({
@@ -129,30 +115,25 @@ function Results({
   )
 
   return (
-    <DataTable
-      storageKey="stock-docs"
+    <DocTable
+      list={list}
+      query={query}
       label={t.stockHistory.title}
       columns={columns}
-      rows={rows}
-      getRowId={(doc) => doc.id}
-      error={error}
-      onRetry={() => void refetch()}
       emptyText={t.stockHistory.empty}
-      toolbar={toolbar}
-      footer={
-        query.hasNextPage || query.error ? <MoreResults query={query} label={t.stockHistory.more} /> : null
-      }
+      filtered={Object.values(filters).some(Boolean)}
+      toolbar={<FilterFields list={list} value={filters} warehouses={warehouses ?? []} />}
     />
   )
 }
 
 /** F6: lịch sử phiếu nhập / xuất / chuyển của cửa hàng đang làm việc; chỉ Admin vào được màn này. */
 export function StockDocHistory() {
-  const [filters, setFilters] = useState<StockDocFilters>({})
   const choices = useStoreChoices()
   const warehouses = useWarehouses()
   const storeId = choices.data?.currentStoreId ?? null
-  const visible = (warehouses.data ?? []).filter((w) => w.storeId === null || w.storeId === storeId)
+  const visible =
+    storeId === null ? undefined : warehouses.data?.filter((w) => w.storeId === null || w.storeId === storeId)
   const nameOf = useCallback(
     (id: string) => warehouses.data?.find((w) => w.id === id)?.name ?? id,
     [warehouses.data],
@@ -164,11 +145,10 @@ export function StockDocHistory() {
         title={t.stockHistory.title}
         parent={{ href: '/inventory-docs/', label: t.stockHistory.backToDocs }}
       />
-      <Results
-        filters={filters}
-        nameOf={nameOf}
-        toolbar={<Filters value={filters} onChange={setFilters} warehouses={visible} />}
-      />
+      {/* Static export: component đọc query string phải nằm trong Suspense. */}
+      <Suspense fallback={<Loading />}>
+        <Results nameOf={nameOf} warehouses={visible} />
+      </Suspense>
     </>
   )
 }

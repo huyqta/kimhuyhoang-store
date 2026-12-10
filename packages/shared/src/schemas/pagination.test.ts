@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { DateRangeQuery, PageQuery } from './pagination'
+import { ImportDocQuery } from './import-docs'
+import { DateRangeQuery, DocListQuery, PageQuery } from './pagination'
 
 describe('PageQuery', () => {
   it('mặc định 50 dòng, chưa có cursor', () => {
@@ -33,4 +34,29 @@ describe('DateRangeQuery', () => {
       expect(DateRangeQuery.safeParse(query).success).toBe(false)
     },
   )
+})
+
+describe('DocListQuery (ADR 0008)', () => {
+  it('mặc định trang 1, 50 dòng, mới nhất trước', () => {
+    expect(DocListQuery.parse({})).toEqual({ page: 1, pageSize: 50, sort: 'createdAt', order: 'desc' })
+  })
+
+  it('nhận số dạng chuỗi từ URL', () => {
+    expect(DocListQuery.parse({ page: '3', pageSize: '100' })).toMatchObject({ page: 3, pageSize: 100 })
+  })
+
+  it.each([
+    { pageSize: 101 },
+    { pageSize: 0 },
+    { page: 0 },
+    { page: 10_001 },
+    { sort: 'costPrice' },
+    { order: 'random' },
+  ])('từ chối %o', (query) => {
+    expect(DocListQuery.safeParse(query).success).toBe(false)
+  })
+
+  it('query của từng loại phiếu vẫn chặn from sau to', () => {
+    expect(ImportDocQuery.safeParse({ from: '2026-12-02', to: '2026-12-01' }).success).toBe(false)
+  })
 })

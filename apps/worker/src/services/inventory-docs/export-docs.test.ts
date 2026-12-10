@@ -1,4 +1,11 @@
-import { type CreateExportDocInput, DomainError, ErrorCode, newUuid } from '@kimhuyhoang/shared'
+import {
+  type CreateExportDocInput,
+  DomainError,
+  ErrorCode,
+  ExportDocQuery,
+  ImportDocQuery,
+  newUuid,
+} from '@kimhuyhoang/shared'
 import { eq, sql } from 'drizzle-orm'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { docCounters } from '../../db/schema/documents'
@@ -231,8 +238,10 @@ describe('phiếu xuất', () => {
     const other = await actorFor(await createStore({ code: `S${newUuid().slice(-8)}` }))
 
     await expectCode(getExportDoc(deps, other, doc.id), ErrorCode.NotFound)
-    expect((await listExportDocs(deps, admin, { limit: 50 })).items.map((d) => d.id)).toEqual([doc.id])
-    expect((await listImportDocs(deps, admin, { limit: 50 })).items).toHaveLength(1)
+    expect((await listExportDocs(deps, admin, ExportDocQuery.parse({}))).items.map((d) => d.id)).toEqual([
+      doc.id,
+    ])
+    expect((await listImportDocs(deps, admin, ImportDocQuery.parse({}))).items).toHaveLength(1)
   })
 
   it('bất biến: tồn trong stock bằng tổng sổ kho sau chuỗi phiếu xuất', async () => {

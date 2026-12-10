@@ -1,4 +1,4 @@
-import { DomainError, ErrorCode, newUuid } from '@kimhuyhoang/shared'
+import { DomainError, ErrorCode, newUuid, StockDocQuery } from '@kimhuyhoang/shared'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createProduct, createStore, createWarehouse, quantityOf } from '../../../test/factories/catalog'
 import { createUser, testDeps } from '../../../test/factories/users'
@@ -28,6 +28,9 @@ beforeEach(async () => {
     currentStoreId: storeId,
   }
 })
+
+/** Query như route nhận: phần bỏ trống lấy mặc định của schema. */
+const query = (input: Record<string, unknown> = {}) => StockDocQuery.parse(input)
 
 const expectCode = async (promise: Promise<unknown>, code: string) => {
   const error = await promise.then(
@@ -78,15 +81,15 @@ describe('lịch sử phiếu kho', () => {
     const third = await transferDoc(productId, 1000)
     const elsewhere = await createStore({ code: `S${newUuid().slice(-8)}` })
 
-    const page = await listStockDocs(deps, admin, { limit: 50 })
-    const none = await listStockDocs(deps, { ...admin, currentStoreId: elsewhere }, { limit: 50 })
+    const page = await listStockDocs(deps, admin, query())
+    const none = await listStockDocs(deps, { ...admin, currentStoreId: elsewhere }, query())
 
     expect(page.items.map((doc) => doc.id)).toEqual([third.id, second.id, first.id])
     expect(page.items.map((doc) => doc.type)).toEqual(['TRANSFER', 'EXPORT', 'IMPORT'])
     expect(page.items[0]).toMatchObject({ toWarehouseId: otherId, reason: null, itemCount: 1 })
     expect(page.items[2]).toMatchObject({ reason: 'PURCHASE', toWarehouseId: null })
-    expect(page.nextCursor).toBeNull()
-    expect(none.items).toEqual([])
+    expect(page.total).toBe(3)
+    expect(none).toMatchObject({ items: [], total: 0 })
   })
 
   it('R5: lọc theo loại và trạng thái; phiếu nháp và phiếu đã huỷ vẫn xem được', async () => {
@@ -97,9 +100,9 @@ describe('lịch sử phiếu kho', () => {
     await cancelInventoryDoc(deps, admin, cancelled.id, { reason: 'Nhập nhầm' })
     await exportDoc(productId, 1000)
 
-    const imports = await listStockDocs(deps, admin, { limit: 50, type: 'IMPORT' })
-    const drafts = await listStockDocs(deps, admin, { limit: 50, status: 'DRAFT' })
-    const cancels = await listStockDocs(deps, admin, { limit: 50, status: 'CANCELLED' })
+    const imports = await listStockDocs(deps, admin, query({ type: 'IMPORT' }))
+    const drafts = await listStockDocs(deps, admin, query({ status: 'DRAFT' }))
+    const cancels = await listStockDocs(deps, admin, query({ status: 'CANCELLED' }))
 
     expect(imports.items.map((doc) => doc.id).sort()).toEqual([done.id, draft.id, cancelled.id].sort())
     expect(drafts.items.map((doc) => doc.id)).toEqual([draft.id])
@@ -111,8 +114,8 @@ describe('lịch sử phiếu kho', () => {
     const imported = await importDoc(productId, 5000)
     const moved = await transferDoc(productId, 1000)
 
-    const source = await listStockDocs(deps, admin, { limit: 50, warehouseId })
-    const target = await listStockDocs(deps, admin, { limit: 50, warehouseId: otherId })
+    const source = await listStockDocs(deps, admin, query({ warehouseId }))
+    const target = await listStockDocs(deps, admin, query({ warehouseId: otherId }))
 
     expect(source.items.map((doc) => doc.id).sort()).toEqual([imported.id, moved.id].sort())
     expect(target.items.map((doc) => doc.id)).toEqual([moved.id])
@@ -130,36 +133,69 @@ describe('lịch sử phiếu kho', () => {
     clock.now = Date.parse('2027-01-15T17:10:00Z')
     const next = await importDoc(productId, 1000)
 
-    const day = await listStockDocs(deps, admin, { limit: 50, from: '2027-01-15', to: '2027-01-15' })
-    const fromOnly = await listStockDocs(deps, admin, { limit: 50, from: '2027-01-16' })
-    const toOnly = await listStockDocs(deps, admin, { limit: 50, to: '2027-01-15' })
+    const day = await listStockDocs(deps, admin, query({ from: '2027-01-15', to: '2027-01-15' }))
+    const fromOnly = await listStockDocs(deps, admin, query({ from: '2027-01-16' }))
+    const toOnly = await listStockDocs(deps, admin, query({ to: '2027-01-15' }))
 
     expect(day.items.map((doc) => doc.id).sort()).toEqual([early.id, late.id].sort())
     expect(fromOnly.items.map((doc) => doc.id)).toEqual([next.id])
     expect(toOnly.items.map((doc) => doc.id).sort()).toEqual([early.id, late.id].sort())
   })
 
-  it('phân trang bằng cursor không sót, không trùng dòng', async () => {
+  it('phân trang theo trang: tổng số đúng, trang cuối thiếu dòng, quá trang cuối thì rỗng', async () => {
     const productId = await createProduct()
     const ids: string[] = []
     for (let i = 0; i < 5; i += 1) {
+      clock.now += HOUR
       ids.unshift((await importDoc(productId, 1000)).id)
     }
 
-    const first = await listStockDocs(deps, admin, { limit: 2 })
-    const second = await listStockDocs(deps, admin, { limit: 2, cursor: first.nextCursor ?? '' })
-    const third = await listStockDocs(deps, admin, { limit: 2, cursor: second.nextCursor ?? '' })
+    const pages = await Promise.all(
+      [1, 2, 3, 4].map((page) => listStockDocs(deps, admin, query({ page, pageSize: 2 }))),
+    )
 
-    expect(first.nextCursor).not.toBeNull()
-    expect(third.nextCursor).toBeNull()
-    expect([...first.items, ...second.items, ...third.items].map((doc) => doc.id)).toEqual(ids)
+    expect(pages.map((page) => page.items.length)).toEqual([2, 2, 1, 0])
+    expect(pages.map((page) => page.total)).toEqual([5, 5, 5, 5])
+    expect(pages[1]).toMatchObject({ page: 2, pageSize: 2 })
+    expect(pages.flatMap((page) => page.items.map((doc) => doc.id))).toEqual(ids)
+  })
+
+  it('tổng số tính theo bộ lọc, không theo trang', async () => {
+    const productId = await createProduct()
+    await importDoc(productId, 5000)
+    await importDoc(productId, 1000, 'DRAFT')
+    await importDoc(productId, 1000, 'DRAFT')
+    await exportDoc(productId, 1000)
+
+    const drafts = await listStockDocs(deps, admin, query({ status: 'DRAFT', pageSize: 1 }))
+    const exports = await listStockDocs(deps, admin, query({ type: 'EXPORT' }))
+
+    expect(drafts).toMatchObject({ total: 2 })
+    expect(drafts.items).toHaveLength(1)
+    expect(exports).toMatchObject({ total: 1 })
+  })
+
+  it('sắp theo ngày hoặc số phiếu, cả hai chiều', async () => {
+    const productId = await createProduct()
+    clock.now += HOUR
+    const first = await importDoc(productId, 5000)
+    clock.now += HOUR
+    const second = await exportDoc(productId, 1000)
+    clock.now += HOUR
+    const third = await importDoc(productId, 1000)
+    const numbers = [first, second, third].map((doc) => doc.docNo).sort()
+
+    const oldest = await listStockDocs(deps, admin, query({ order: 'asc' }))
+    const byNumber = await listStockDocs(deps, admin, query({ sort: 'docNo', order: 'asc' }))
+    const byNumberDown = await listStockDocs(deps, admin, query({ sort: 'docNo' }))
+
+    expect(oldest.items.map((doc) => doc.id)).toEqual([first.id, second.id, third.id])
+    expect(byNumber.items.map((doc) => doc.docNo)).toEqual(numbers)
+    expect(byNumberDown.items.map((doc) => doc.docNo)).toEqual([...numbers].reverse())
   })
 
   it('R12: chưa chọn cửa hàng thì bị từ chối', async () => {
-    await expectCode(
-      listStockDocs(deps, { ...admin, currentStoreId: null }, { limit: 50 }),
-      ErrorCode.Forbidden,
-    )
+    await expectCode(listStockDocs(deps, { ...admin, currentStoreId: null }, query()), ErrorCode.Forbidden)
   })
 })
 

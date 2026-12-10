@@ -45,14 +45,40 @@ describe('API lịch sử phiếu kho', () => {
     expect(badType.status).toBe(400)
   })
 
+  it('ADR 0008: trả tổng số; tham số phân trang ngoài giới hạn trả 400', async () => {
+    const { warehouseId, cookie } = await admin()
+    await importStock(cookie, warehouseId, await createProduct(), 3000)
+
+    const second = await call('GET', '/inventory-docs?page=2&pageSize=20', { cookie })
+    const rejected = await Promise.all(
+      ['pageSize=101', 'page=0', 'sort=costPrice', 'order=up'].map((param) =>
+        call('GET', `/inventory-docs?${param}`, { cookie }),
+      ),
+    )
+
+    expect(StockDocList.parse(await second.json())).toEqual({ items: [], total: 1, page: 2, pageSize: 20 })
+    expect(rejected.map((response) => response.status)).toEqual([400, 400, 400, 400])
+  })
+
+  it.each(['import-docs', 'export-docs', 'transfer-docs'])(
+    'ADR 0008: /%s chặn pageSize quá 100',
+    async (path) => {
+      const { cookie } = await admin()
+
+      expect((await call('GET', `/${path}?pageSize=101`, { cookie })).status).toBe(400)
+      expect((await call('GET', `/${path}?pageSize=100`, { cookie })).status).toBe(200)
+    },
+  )
+
   it('R12: phiếu của cửa hàng khác không xuất hiện', async () => {
     const mine = await admin()
     const other = await admin()
     await importStock(other.cookie, other.warehouseId, await createProduct(), 3000)
 
-    const response = await call('GET', '/inventory-docs', { cookie: mine.cookie })
+    // Cửa hàng chỉ lấy từ phiên: `storeId` gửi kèm bị bỏ qua.
+    const response = await call('GET', '/inventory-docs?storeId=other', { cookie: mine.cookie })
 
-    expect(StockDocList.parse(await response.json()).items).toEqual([])
+    expect(StockDocList.parse(await response.json())).toMatchObject({ items: [], total: 0 })
   })
 })
 

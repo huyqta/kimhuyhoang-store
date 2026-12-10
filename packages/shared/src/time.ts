@@ -20,3 +20,11 @@ export function formatVnDateTime(timestamp: number): string {
 export function formatVnDate(timestamp: number): string {
   return formatVnDateTime(timestamp).slice(0, 10)
 }
+
+/** Ngày đầu và ngày cuối (`YYYY-MM-DD`) của tháng chứa `now` theo giờ Việt Nam. */
+export function vnMonthRange(now: number): { from: string; to: string } {
+  const month = new Date(now + VN_OFFSET_MS).toISOString().slice(0, 7)
+  // Ngày 0 của tháng sau là ngày cuối của tháng này.
+  const lastDay = new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 0)).getUTCDate()
+  return { from: `${month}-01`, to: `${month}-${String(lastDay)}` }
+}

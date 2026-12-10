@@ -23,3 +23,22 @@ export interface DataColumn<Row> {
   priority?: boolean
   className?: string
 }
+
+export interface TableSort {
+  id: string
+  desc: boolean
+}
+
+/** Phân trang và sắp xếp do server làm (ADR 0008): `rows` chỉ là trang đang xem. */
+export interface ServerPaging {
+  /** Bắt đầu từ 1. */
+  page: number
+  total: number
+  /** `rows` và `total` còn là của query trước, đang chờ trang mới. */
+  stale: boolean
+  sort: TableSort
+  /** `id` các cột server sắp được. */
+  sortable: readonly string[]
+  onPageChange: (page: number) => void
+  onSortChange: (sort: TableSort) => void
+}

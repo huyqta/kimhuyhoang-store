@@ -1200,16 +1200,21 @@
               ]
             }
           },
-          "nextCursor": {
-            "type": [
-              "string",
-              "null"
-            ]
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
           }
         },
         "required": [
           "items",
-          "nextCursor"
+          "total",
+          "page",
+          "pageSize"
         ]
       },
       "ImportDoc": {
@@ -1502,16 +1507,21 @@
               ]
             }
           },
-          "nextCursor": {
-            "type": [
-              "string",
-              "null"
-            ]
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
           }
         },
         "required": [
           "items",
-          "nextCursor"
+          "total",
+          "page",
+          "pageSize"
         ]
       },
       "ExportDoc": {
@@ -1698,16 +1708,21 @@
               ]
             }
           },
-          "nextCursor": {
-            "type": [
-              "string",
-              "null"
-            ]
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
           }
         },
         "required": [
           "items",
-          "nextCursor"
+          "total",
+          "page",
+          "pageSize"
         ]
       },
       "TransferDoc": {
@@ -1904,16 +1919,21 @@
               ]
             }
           },
-          "nextCursor": {
-            "type": [
-              "string",
-              "null"
-            ]
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
           }
         },
         "required": [
           "items",
-          "nextCursor"
+          "total",
+          "page",
+          "pageSize"
         ]
       },
       "CancelledDoc": {
@@ -5986,21 +6006,66 @@
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "maximum": 200,
+              "maximum": 10000,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
               "default": 50
             },
             "required": false,
-            "name": "limit",
+            "name": "pageSize",
             "in": "query"
           },
           {
             "schema": {
               "type": "string",
-              "minLength": 1,
-              "maxLength": 256
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "desc"
             },
             "required": false,
-            "name": "cursor",
+            "name": "order",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false,
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false,
+            "name": "to",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "createdAt",
+                "docNo"
+              ],
+              "default": "createdAt"
+            },
+            "required": false,
+            "name": "sort",
             "in": "query"
           },
           {
@@ -6366,21 +6431,66 @@
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "maximum": 200,
+              "maximum": 10000,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
               "default": 50
             },
             "required": false,
-            "name": "limit",
+            "name": "pageSize",
             "in": "query"
           },
           {
             "schema": {
               "type": "string",
-              "minLength": 1,
-              "maxLength": 256
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "desc"
             },
             "required": false,
-            "name": "cursor",
+            "name": "order",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false,
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false,
+            "name": "to",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "createdAt",
+                "docNo"
+              ],
+              "default": "createdAt"
+            },
+            "required": false,
+            "name": "sort",
             "in": "query"
           }
         ],
@@ -6632,21 +6742,66 @@
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "maximum": 200,
+              "maximum": 10000,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
               "default": 50
             },
             "required": false,
-            "name": "limit",
+            "name": "pageSize",
             "in": "query"
           },
           {
             "schema": {
               "type": "string",
-              "minLength": 1,
-              "maxLength": 256
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "desc"
             },
             "required": false,
-            "name": "cursor",
+            "name": "order",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false,
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false,
+            "name": "to",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "createdAt",
+                "docNo"
+              ],
+              "default": "createdAt"
+            },
+            "required": false,
+            "name": "sort",
             "in": "query"
           }
         ],
@@ -6898,21 +7053,35 @@
             "schema": {
               "type": "integer",
               "minimum": 1,
-              "maximum": 200,
+              "maximum": 10000,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
               "default": 50
             },
             "required": false,
-            "name": "limit",
+            "name": "pageSize",
             "in": "query"
           },
           {
             "schema": {
               "type": "string",
-              "minLength": 1,
-              "maxLength": 256
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "default": "desc"
             },
             "required": false,
-            "name": "cursor",
+            "name": "order",
             "in": "query"
           },
           {
@@ -6931,6 +7100,19 @@
             },
             "required": false,
             "name": "to",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "createdAt",
+                "docNo"
+              ],
+              "default": "createdAt"
+            },
+            "required": false,
+            "name": "sort",
             "in": "query"
           },
           {

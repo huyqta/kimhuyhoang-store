@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatVnDate, formatVnDateTime, vnDayRange } from './time'
+import { formatVnDate, formatVnDateTime, vnDayRange, vnMonthRange } from './time'
 
 describe('vnDayRange', () => {
   it('lấy trọn ngày theo giờ Việt Nam, đầu bao gồm, cuối loại trừ', () => {
@@ -23,5 +23,16 @@ describe('formatVnDate / formatVnDateTime', () => {
   it('thêm giờ và phút hai chữ số, đồng hồ 24 giờ', () => {
     expect(formatVnDateTime(Date.UTC(2026, 2, 5, 1, 7))).toBe('05/03/2026 08:07')
     expect(formatVnDateTime(Date.UTC(2026, 2, 5, 16, 30))).toBe('05/03/2026 23:30')
+  })
+})
+
+describe('vnMonthRange', () => {
+  it.each([
+    ['giữa tháng', '2026-12-10T05:00:00Z', '2026-12-01', '2026-12-31'],
+    // 00:30 ngày 01/03 giờ VN vẫn còn là tháng 2 theo UTC.
+    ['sang tháng mới theo giờ Việt Nam', '2027-02-28T17:30:00Z', '2027-03-01', '2027-03-31'],
+    ['tháng 2 năm nhuận', '2028-02-15T05:00:00Z', '2028-02-01', '2028-02-29'],
+  ])('%s', (_label, now, from, to) => {
+    expect(vnMonthRange(Date.parse(now))).toEqual({ from, to })
   })
 })

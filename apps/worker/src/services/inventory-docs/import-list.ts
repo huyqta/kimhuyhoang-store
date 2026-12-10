@@ -14,9 +14,18 @@ export async function listImportDocs(
   actor: Actor,
   query: ImportDocQuery,
 ): Promise<ImportDocList> {
-  const page = await readDocPage(db, workingStore(actor), 'IMPORT', query)
+  const page = await readDocPage(db, { ...query, storeId: workingStore(actor), type: 'IMPORT' })
   return {
     ...page,
-    items: page.items.map((row) => ({ ...row, reason: row.reason as ImportDoc['reason'] })),
+    items: page.items.map((row) => ({
+      id: row.id,
+      docNo: row.docNo,
+      status: row.status,
+      reason: row.reason as ImportDoc['reason'],
+      warehouseId: row.warehouseId,
+      supplierName: row.supplierName,
+      createdAt: row.createdAt,
+      itemCount: row.itemCount,
+    })),
   }
 }
