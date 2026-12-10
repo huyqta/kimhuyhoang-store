@@ -104,6 +104,8 @@ export const stockMovements = sqliteTable(
   },
   (table) => [
     index('stock_movements_card').on(table.productId, table.warehouseId, table.createdAt),
+    // R5: tìm dòng sổ của một chứng từ khi huỷ, và dòng gốc của nó trên thẻ kho.
+    index('stock_movements_by_ref').on(table.refId, table.productId, table.warehouseId),
     check(
       'stock_movements_change_valid',
       sql`typeof(${bare(table.quantityChange)}) = 'integer' AND ${bare(table.quantityChange)} <> 0`,

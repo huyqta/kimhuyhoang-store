@@ -1,4 +1,6 @@
 import {
+  CancelDocInput,
+  CancelledDoc,
   CreateInvoiceInput,
   IdParams,
   Invoice,
@@ -7,7 +9,7 @@ import {
   InvoiceReceipt,
 } from '@kimhuyhoang/shared'
 import type { App } from '../../create-app'
-import { createInvoice, getInvoiceReceipt, listInvoices } from '../../services/sales'
+import { cancelInvoice, createInvoice, getInvoiceReceipt, listInvoices } from '../../services/sales'
 import { defineRoute } from '../define-route'
 
 const saved = { content: { 'application/json': { schema: Invoice } }, description: 'Hoá đơn' }
@@ -54,6 +56,23 @@ const receiptRoute = defineRoute({
   },
 })
 
+// R5: chỉ Admin huỷ hoá đơn của cửa hàng đang làm việc (R12).
+const cancelRoute = defineRoute({
+  method: 'post',
+  path: '/invoices/{id}/cancel',
+  auth: 'admin',
+  request: {
+    params: IdParams,
+    body: { content: { 'application/json': { schema: CancelDocInput } } },
+  },
+  responses: {
+    200: { content: { 'application/json': { schema: CancelledDoc } }, description: 'Hoá đơn đã huỷ' },
+    403: { description: 'Không phải Admin, hoặc chưa chọn cửa hàng' },
+    404: { description: 'Không tìm thấy hoá đơn' },
+    409: { description: 'Hoá đơn đã huỷ trước đó' },
+  },
+})
+
 export function registerInvoiceRoutes(app: App): void {
   app.openapi(createRoute, async (c) => {
     const { invoice, replayed } = await createInvoice(c.var.deps, c.var.actor, c.req.valid('json'))
@@ -61,6 +80,9 @@ export function registerInvoiceRoutes(app: App): void {
   })
   app.openapi(listRoute, async (c) =>
     c.json(await listInvoices(c.var.deps, c.var.actor, c.req.valid('query')), 200),
+  )
+  app.openapi(cancelRoute, async (c) =>
+    c.json(await cancelInvoice(c.var.deps, c.var.actor, c.req.valid('param').id, c.req.valid('json')), 200),
   )
   app.openapi(receiptRoute, async (c) => {
     return c.json(await getInvoiceReceipt(c.var.deps, c.var.actor, c.req.valid('param').id), 200)

@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 export const CANCEL_REASON_MAX_LENGTH = 200
 
-/** R5: huỷ phiếu kho bắt buộc có lý do. */
+/** R5: huỷ phiếu kho hoặc hoá đơn bắt buộc có lý do. */
 export const CancelDocInput = z
   .object({ reason: z.string().normalize('NFC').trim().min(1).max(CANCEL_REASON_MAX_LENGTH) })
   .meta({ id: 'CancelDocInput' })

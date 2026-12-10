@@ -1,0 +1,1 @@
+CREATE INDEX `stock_movements_by_ref` ON `stock_movements` (`ref_id`,`product_id`,`warehouse_id`);
