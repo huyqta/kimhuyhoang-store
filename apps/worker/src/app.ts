@@ -8,6 +8,7 @@ import { registerExportDocRoutes } from './routes/export-docs'
 import { registerImportDocRoutes } from './routes/import-docs'
 import { registerInventoryDocRoutes } from './routes/inventory-docs'
 import { registerInvoiceRoutes } from './routes/invoices'
+import { registerPosRoutes } from './routes/pos'
 import { registerProductRoutes } from './routes/products'
 import { registerProductImageRoutes } from './routes/products/image'
 import { registerProductImportRoutes } from './routes/products/import'
@@ -44,3 +45,4 @@ registerStockCardRoutes(app)
 registerCustomerRoutes(app)
 registerSettingsRoutes(app)
 registerInvoiceRoutes(app)
+registerPosRoutes(app)

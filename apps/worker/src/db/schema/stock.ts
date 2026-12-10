@@ -21,6 +21,8 @@ export const stock = sqliteTable(
     primaryKey({ columns: [table.productId, table.warehouseId] }),
     // Khoá chính bắt đầu bằng hàng; xem tồn theo kho cần chỉ mục riêng.
     index('stock_by_warehouse').on(table.warehouseId),
+    // Bản cập nhật của danh mục bán hàng: tồn đổi ở kho bán hàng từ một mốc.
+    index('stock_by_warehouse_updated_at').on(table.warehouseId, table.updatedAt),
     isInteger('stock_quantity_integer', table.quantity),
   ],
 )
