@@ -1,6 +1,5 @@
-import { UnderConstruction } from '../../features/shell/components/UnderConstruction'
-import { t } from '../../i18n/vi'
+import { StockReportView } from '../../features/stock-report/components/StockReportView'
 
 export default function ReportsPage() {
-  return <UnderConstruction title={t.nav.reports} />
+  return <StockReportView />
 }

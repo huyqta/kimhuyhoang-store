@@ -9,6 +9,17 @@ export {
   StockDocStatus,
   StockDocType,
 } from './schemas/stock-history'
+export {
+  LowStockList,
+  StockLine,
+  StockLineForAdmin,
+  StockLineForUser,
+  StockReport,
+  StockReportQuery,
+  StockReportWarehouses,
+  StockValue,
+  StockValueQuery,
+} from './schemas/stock-report'
 export { formatMoney, lineAmount, parseMoney } from './money'
 export { formatCount } from './digits'
 export { formatQuantity, parseQuantity } from './quantity'

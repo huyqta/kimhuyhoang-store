@@ -29,7 +29,7 @@ const matches = (match: string | null): SQL =>
     ? sql`false`
     : sql`products.rowid IN (SELECT rowid FROM products_fts WHERE products_fts MATCH ${match})`
 
-const inCategory = (categoryId: string): SQL => sql`products.category_id IN (
+export const inCategory = (categoryId: string): SQL => sql`products.category_id IN (
   WITH RECURSIVE subtree(id) AS (
     VALUES (${categoryId})
     UNION
@@ -37,13 +37,23 @@ const inCategory = (categoryId: string): SQL => sql`products.category_id IN (
   )
   SELECT id FROM subtree)`
 
-const belowMinStock = (storeId: string | undefined): SQL => {
+/** Phạm vi cộng tồn; không có gì thì tính mọi kho. */
+export interface StockScope {
+  storeId?: string | undefined
+  warehouseId?: string | undefined
+}
+
+/** Tổng tồn của hàng ở dòng `products` hiện tại; hàng chưa từng nhập là 0. */
+export const stockOnHand = ({ storeId, warehouseId }: StockScope): SQL<number> => {
   const ofStore = storeId
     ? sql`AND s.warehouse_id IN (SELECT w.id FROM warehouses AS w WHERE w.store_id = ${storeId})`
     : sql``
-  return sql`coalesce((SELECT sum(s.quantity) FROM stock AS s
-    WHERE s.product_id = products.id ${ofStore}), 0) < products.min_stock`
+  const ofWarehouse = warehouseId ? sql`AND s.warehouse_id = ${warehouseId}` : sql``
+  return sql<number>`coalesce((SELECT sum(s.quantity) FROM stock AS s
+    WHERE s.product_id = products.id ${ofStore} ${ofWarehouse}), 0)`
 }
+
+export const belowMinStock = (scope: StockScope): SQL => sql`${stockOnHand(scope)} < products.min_stock`
 
 /** Điều kiện và thứ tự của một trang hàng hoá, sắp theo (tên bỏ dấu, id). */
 export function productListClauses({ match, categoryId, isActive, lowStock, after }: ProductFilter) {
@@ -57,7 +67,7 @@ export function productListClauses({ match, categoryId, isActive, lowStock, afte
       match === undefined ? undefined : matches(match),
       categoryId === undefined ? undefined : inCategory(categoryId),
       isActive === undefined ? undefined : eq(products.isActive, isActive),
-      lowStock && belowMinStock(lowStock.storeId),
+      lowStock && belowMinStock(lowStock),
       after && sql`(${byName}, ${products.id}) > (${after.nameUnaccent}, ${after.id})`,
     ),
     orderBy: [byName, sql`${products.id}`] as const,
