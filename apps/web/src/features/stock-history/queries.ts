@@ -1,25 +1,24 @@
 import type { StockCardQuery, StockDocQuery } from '@kimhuyhoang/shared'
-import { useInfiniteQuery } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { api } from '../../lib/api/client'
 import { unwrap } from '../../lib/api/errors'
+import type { DocListParams } from '../inventory-docs/use-doc-list'
 
-export type StockDocFilters = Omit<StockDocQuery, 'limit' | 'cursor'>
+type StockDocFilters = DocListParams & {
+  [Key in 'warehouseId' | 'type' | 'status']: StockDocQuery[Key] | undefined
+}
 
-/** Bỏ trường rỗng của form lọc để không gửi `from=` lên API. */
-const present = (filters: Record<string, unknown>) =>
-  Object.fromEntries(Object.entries(filters).filter(([, value]) => value !== undefined && value !== ''))
-
-export function useStockDocs(filters: StockDocFilters) {
-  return useInfiniteQuery({
-    queryKey: ['stock-docs', filters],
-    queryFn: async ({ pageParam }) =>
-      unwrap(
-        await api.GET('/api/v1/inventory-docs', {
-          params: { query: { ...present({ ...filters }), ...(pageParam && { cursor: pageParam }) } },
-        }),
-      ),
-    initialPageParam: null as string | null,
-    getNextPageParam: (page) => page.nextCursor,
+export function useStockDocs({ warehouseId, type, status, ...params }: StockDocFilters) {
+  const query = {
+    ...params,
+    ...(warehouseId && { warehouseId }),
+    ...(type && { type }),
+    ...(status && { status }),
+  }
+  return useQuery({
+    queryKey: ['stock-docs', query],
+    queryFn: async () => unwrap(await api.GET('/api/v1/inventory-docs', { params: { query } })),
+    placeholderData: keepPreviousData,
   })
 }
 

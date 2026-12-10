@@ -63,6 +63,7 @@ export const debtPayments = sqliteTable(
     check('debt_payments_method_valid', sql`${bare(table.method)} IN ('CASH', 'TRANSFER')`),
     check('debt_payments_status_valid', sql`${bare(table.status)} IN ('DONE', 'CANCELLED')`),
     cancelInfo('debt_payments_cancel_info', table),
+    index('debt_payments_by_store').on(table.storeId, table.createdAt, table.id),
   ],
 )
 

@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { settledDocFields, settledSummaryFields } from './doc-lines'
 import { Id } from './id'
-import { PageQuery, pageOf } from './pagination'
+import { dateRangeOrder, DocListQuery, pagedOf } from './pagination'
 import { Amount } from './products'
 import { FreeText } from './text-fields'
 
@@ -55,12 +55,12 @@ export const TransferDoc = z
 
 export type TransferDoc = z.infer<typeof TransferDoc>
 
-export const TransferDocQuery = PageQuery
+export const TransferDocQuery = DocListQuery.refine(...dateRangeOrder)
 
 export type TransferDocQuery = z.infer<typeof TransferDocQuery>
 
 const TransferDocSummary = z.object({ ...settledSummaryFields, toWarehouseId: z.string() })
 
-export const TransferDocList = pageOf(TransferDocSummary).meta({ id: 'TransferDocList' })
+export const TransferDocList = pagedOf(TransferDocSummary).meta({ id: 'TransferDocList' })
 
 export type TransferDocList = z.infer<typeof TransferDocList>

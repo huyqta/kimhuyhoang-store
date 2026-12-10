@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { DocLineView } from './doc-lines'
 import { Id } from './id'
-import { PageQuery, pageOf } from './pagination'
+import { dateRangeOrder, DocListQuery, pagedOf } from './pagination'
 import { Amount } from './products'
 import { FreeText } from './text-fields'
 
@@ -78,7 +78,9 @@ export const ImportDoc = z
 
 export type ImportDoc = z.infer<typeof ImportDoc>
 
-export const ImportDocQuery = PageQuery.extend({ status: ImportDocStatus.optional() })
+export const ImportDocQuery = DocListQuery.extend({ status: ImportDocStatus.optional() }).refine(
+  ...dateRangeOrder,
+)
 
 export type ImportDocQuery = z.infer<typeof ImportDocQuery>
 
@@ -93,6 +95,6 @@ const ImportDocSummary = z.object({
   itemCount: z.number().int(),
 })
 
-export const ImportDocList = pageOf(ImportDocSummary).meta({ id: 'ImportDocList' })
+export const ImportDocList = pagedOf(ImportDocSummary).meta({ id: 'ImportDocList' })
 
 export type ImportDocList = z.infer<typeof ImportDocList>

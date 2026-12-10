@@ -1,20 +1,17 @@
 'use client'
 
-import type { ImportDocList as ImportDocPage, ImportDocQuery } from '@kimhuyhoang/shared'
+import type { ImportDocList as ImportDocPage } from '@kimhuyhoang/shared'
 import { FileSpreadsheet, Plus } from 'lucide-react'
 import Link from 'next/link'
-import { useMemo, useState } from 'react'
-import { DataTable } from '../../../components/layout/data-table'
 import { buttonClass } from '../../../components/ui/button'
-import { MoreResults } from '../../../components/ui/more-results'
 import { SelectField } from '../../../components/ui/select-field'
 import { t } from '../../../i18n/vi'
 import { useImportDocs } from '../queries'
+import { useDocList } from '../use-doc-list'
 import { docColumns } from './DocColumns'
+import { DocTable } from './DocTable'
 
-type StatusFilter = NonNullable<ImportDocQuery['status']> | 'ALL'
-
-const STATUS_FILTERS: StatusFilter[] = ['ALL', 'DRAFT', 'DONE', 'CANCELLED']
+const STATUSES = ['DRAFT', 'DONE', 'CANCELLED'] as const
 
 type ImportDocItem = ImportDocPage['items'][number]
 
@@ -29,34 +26,31 @@ const COLUMNS = docColumns<ImportDocItem>({
 
 /** F3: danh sách phiếu nhập của cửa hàng đang làm việc; chỉ Admin vào được màn này. */
 export function ImportDocList() {
-  const [filter, setFilter] = useState<StatusFilter>('ALL')
-  const query = useImportDocs(filter === 'ALL' ? undefined : filter)
-  const { data, error, refetch } = query
-  const rows = useMemo(() => data?.pages.flatMap((page) => page.items), [data])
+  const list = useDocList('import-docs', 'in_')
+  const status = STATUSES.find((value) => value === list.filter('status'))
+  const query = useImportDocs({ ...list.params, ...(status && { status }) })
 
   return (
-    <DataTable
-      storageKey="import-docs"
+    <DocTable
+      list={list}
+      query={query}
       title={t.importDocs.title}
       label={t.importDocs.title}
       columns={COLUMNS}
-      rows={rows}
-      getRowId={(doc) => doc.id}
-      error={error}
-      onRetry={() => void refetch()}
       emptyText={t.importDocs.empty}
+      filtered={status !== undefined}
       toolbar={
         <>
           <SelectField
             label={t.importDocs.statusFilter}
-            value={filter}
+            value={status ?? 'ALL'}
             onChange={(event) => {
-              setFilter(event.target.value as StatusFilter)
+              list.setFilter({ status: STATUSES.find((value) => value === event.target.value) })
             }}
           >
-            {STATUS_FILTERS.map((status) => (
-              <option key={status} value={status}>
-                {t.importDocs.statuses[status]}
+            {(['ALL', ...STATUSES] as const).map((value) => (
+              <option key={value} value={value}>
+                {t.importDocs.statuses[value]}
               </option>
             ))}
           </SelectField>
@@ -69,9 +63,6 @@ export function ImportDocList() {
             {t.importDocs.add}
           </Link>
         </>
-      }
-      footer={
-        query.hasNextPage || query.error ? <MoreResults query={query} label={t.importDocs.more} /> : null
       }
     />
   )

@@ -11,13 +11,13 @@ import {
   useTable,
 } from '@tanstack/react-table'
 import { X } from 'lucide-react'
-import { useDeferredValue, useId, useMemo, useState, type ReactNode } from 'react'
+import { useDeferredValue, useEffect, useId, useMemo, useState, type ReactNode } from 'react'
 import { t } from '../../i18n/vi'
 import { Button } from '../ui/button'
 import { LoadError } from '../ui/load-error'
 import { TextField } from '../ui/text-field'
 import { DataTableBody } from './data-table-body'
-import type { DataColumn } from './data-table-types'
+import type { DataColumn, ServerPaging, TableSort } from './data-table-types'
 import { features } from './data-table-features'
 import { DataTablePagination } from './data-table-pagination'
 import { useTablePrefs } from './data-table-prefs'
@@ -44,6 +44,8 @@ interface DataTableProps<Row extends RowData> {
    * Danh sách "Tải thêm" thì không bật – làm trên phần đã tải sẽ cho kết quả sai.
    */
   complete?: boolean
+  /** Danh sách phân trang ở server; không dùng cùng `complete`. */
+  server?: ServerPaging
   /**
    * Ô tìm nhanh trên trình duyệt (cần `complete`): mọi từ gõ vào (không dấu, thứ tự tuỳ ý)
    * phải có trong `text` của dòng. `alternative` cho cách viết khác của câu tìm (vd. số điện thoại chuẩn hoá).
@@ -72,6 +74,7 @@ export function DataTable<Row extends RowData>({
   onRetry,
   emptyText,
   complete = false,
+  server,
   search,
   toolbar,
   footer,
@@ -85,6 +88,8 @@ export function DataTable<Row extends RowData>({
   const [expanded, setExpanded] = useState<ExpandedState>(true)
   const [pageIndex, setPageIndex] = useState(0)
 
+  const serverSortable = server?.sortable
+
   const byId = useMemo(() => new Map(columns.map((column) => [column.id, column])), [columns])
   const tableColumns = useMemo(
     () =>
@@ -94,7 +99,7 @@ export function DataTable<Row extends RowData>({
           id: column.id,
           header: column.header,
           accessorFn: (row) => value?.(row) ?? '',
-          enableSorting: complete && Boolean(value),
+          enableSorting: serverSortable ? serverSortable.includes(column.id) : complete && Boolean(value),
           enableHiding: !column.fixed,
           enableColumnFilter: complete && Boolean(column.facet),
           enableGrouping: complete && Boolean(column.facet),
@@ -103,7 +108,7 @@ export function DataTable<Row extends RowData>({
           ...(!column.numeric && { sortFn: 'alphanumeric' as const }),
         }
       }),
-    [columns, complete],
+    [columns, complete, serverSortable],
   )
   const columnVisibility = useMemo<ColumnVisibilityState>(
     () => ({
@@ -149,7 +154,17 @@ export function DataTable<Row extends RowData>({
     // Khi nhóm, mỗi trang là một số nhóm, không cắt một nhóm ra hai trang.
     paginateExpandedRows: false,
     manualPagination: !complete,
+    manualSorting: Boolean(server),
+    // Server luôn sắp theo một cột, nên bấm tiếp chỉ đổi chiều.
+    enableSortingRemoval: !server,
+    ...(server && {
+      onSortingChange: (updater: Updater<TableSort[]>) => {
+        const [next] = resolve(updater, [server.sort])
+        if (next) server.onSortChange(next)
+      },
+    }),
     state: {
+      ...(server && { sorting: [server.sort] }),
       columnVisibility,
       columnFilters,
       grouping,
@@ -201,8 +216,14 @@ export function DataTable<Row extends RowData>({
 
   // Dữ liệu ít đi (tải lại, xoá dòng) mà đang ở trang cuối: lùi về trang cuối mới.
   // Đặt state ngay khi render (không dùng effect) để không vẽ một trang rỗng trước.
-  const pageCount = table.getPageCount()
+  const pageCount = server ? Math.max(1, Math.ceil(server.total / prefs.pageSize)) : table.getPageCount()
   if (complete && pageIndex > 0 && pageIndex > pageCount - 1) setPageIndex(Math.max(0, pageCount - 1))
+  // Cùng việc đó khi server phân trang: số trang nằm trên URL nên đổi trong effect.
+  const pageBeyondEnd = server !== undefined && !server.stale && server.total > 0 && server.page > pageCount
+  const onServerPageChange = server?.onPageChange
+  useEffect(() => {
+    if (pageBeyondEnd) onServerPageChange?.(pageCount)
+  }, [pageBeyondEnd, pageCount, onServerPageChange])
 
   let body: ReactNode
   if (!rows) {
@@ -218,9 +239,9 @@ export function DataTable<Row extends RowData>({
         ))}
       </div>
     )
-  } else if (rows.length === 0) {
+  } else if (rows.length === 0 && !pageBeyondEnd) {
     body = <p className="px-4 py-10 text-center text-muted">{emptyText}</p>
-  } else if (table.getFilteredRowModel().rows.length === 0) {
+  } else if (complete && table.getFilteredRowModel().rows.length === 0) {
     body = (
       <div className="flex flex-col items-center gap-3 px-4 py-10 text-center text-muted">
         <p>{t.table.noMatches}</p>
@@ -241,7 +262,7 @@ export function DataTable<Row extends RowData>({
     )
   }
 
-  const showPagination = complete && rows !== undefined && rows.length > 0
+  const showPagination = rows !== undefined && (server ? server.total > 0 : complete && rows.length > 0)
 
   return (
     <section
@@ -305,20 +326,31 @@ export function DataTable<Row extends RowData>({
           )}
         </div>
       </div>
+      {server && rows && Boolean(error) && (
+        <div className="border-b border-line p-4">
+          <LoadError error={error} onRetry={() => onRetry?.()} />
+        </div>
+      )}
       {body}
       {showPagination && (
         <div className="border-t border-line p-3 sm:px-4">
           <DataTablePagination
-            pageIndex={pageIndex}
+            pageIndex={server ? server.page - 1 : pageIndex}
             pageCount={pageCount}
             pageSize={prefs.pageSize}
-            total={table.getFilteredRowModel().rows.length}
+            total={server ? server.total : table.getFilteredRowModel().rows.length}
             groupCount={grouping.length > 0 ? table.getGroupedRowModel().rows.length : null}
             onPageIndexChange={(index) => {
-              table.setPageIndex(index)
+              if (server) server.onPageChange(index + 1)
+              else table.setPageIndex(index)
             }}
             onPageSizeChange={(size) => {
-              table.setPageSize(size)
+              if (!server) {
+                table.setPageSize(size)
+                return
+              }
+              setPrefs({ pageSize: size })
+              server.onPageChange(1)
             }}
           />
         </div>

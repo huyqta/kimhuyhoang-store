@@ -1,27 +1,15 @@
 import type { ImportDocContent, ImportDocQuery } from '@kimhuyhoang/shared'
-import {
-  keepPreviousData,
-  useInfiniteQuery,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../lib/api/client'
 import { unwrap } from '../../lib/api/errors'
+import type { DocListParams } from './use-doc-list'
 
 const importDocsKey = ['import-docs'] as const
 
-export function useImportDocs(status: ImportDocQuery['status']) {
-  return useInfiniteQuery({
-    queryKey: [...importDocsKey, 'list', status ?? 'all'],
-    queryFn: async ({ pageParam }) =>
-      unwrap(
-        await api.GET('/api/v1/import-docs', {
-          params: { query: { ...(status && { status }), ...(pageParam && { cursor: pageParam }) } },
-        }),
-      ),
-    initialPageParam: null as string | null,
-    getNextPageParam: (page) => page.nextCursor,
+export function useImportDocs(params: DocListParams & { status?: NonNullable<ImportDocQuery['status']> }) {
+  return useQuery({
+    queryKey: [...importDocsKey, 'list', params],
+    queryFn: async () => unwrap(await api.GET('/api/v1/import-docs', { params: { query: params } })),
     placeholderData: keepPreviousData,
   })
 }

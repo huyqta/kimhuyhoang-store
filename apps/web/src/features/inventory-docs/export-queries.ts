@@ -1,21 +1,16 @@
 import type { CreateExportDocInput } from '@kimhuyhoang/shared'
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../lib/api/client'
 import { unwrap } from '../../lib/api/errors'
+import type { DocListParams } from './use-doc-list'
 
 const exportDocsKey = ['export-docs'] as const
 
-export function useExportDocs() {
-  return useInfiniteQuery({
-    queryKey: [...exportDocsKey, 'list'],
-    queryFn: async ({ pageParam }) =>
-      unwrap(
-        await api.GET('/api/v1/export-docs', {
-          params: { query: { ...(pageParam && { cursor: pageParam }) } },
-        }),
-      ),
-    initialPageParam: null as string | null,
-    getNextPageParam: (page) => page.nextCursor,
+export function useExportDocs(params: DocListParams) {
+  return useQuery({
+    queryKey: [...exportDocsKey, 'list', params],
+    queryFn: async () => unwrap(await api.GET('/api/v1/export-docs', { params: { query: params } })),
+    placeholderData: keepPreviousData,
   })
 }
 

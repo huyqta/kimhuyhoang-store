@@ -127,6 +127,13 @@
       "when": 1796873435316,
       "tag": "0017_add_customer_search_and_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1796888412637,
+      "tag": "0018_index_doc_lists",
+      "breakpoints": true
     }
   ]
 }

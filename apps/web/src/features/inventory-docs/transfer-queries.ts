@@ -1,21 +1,16 @@
 import type { CreateTransferDocInput } from '@kimhuyhoang/shared'
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../lib/api/client'
 import { unwrap } from '../../lib/api/errors'
+import type { DocListParams } from './use-doc-list'
 
 const transferDocsKey = ['transfer-docs'] as const
 
-export function useTransferDocs() {
-  return useInfiniteQuery({
-    queryKey: [...transferDocsKey, 'list'],
-    queryFn: async ({ pageParam }) =>
-      unwrap(
-        await api.GET('/api/v1/transfer-docs', {
-          params: { query: { ...(pageParam && { cursor: pageParam }) } },
-        }),
-      ),
-    initialPageParam: null as string | null,
-    getNextPageParam: (page) => page.nextCursor,
+export function useTransferDocs(params: DocListParams) {
+  return useQuery({
+    queryKey: [...transferDocsKey, 'list', params],
+    queryFn: async () => unwrap(await api.GET('/api/v1/transfer-docs', { params: { query: params } })),
+    placeholderData: keepPreviousData,
   })
 }
 
