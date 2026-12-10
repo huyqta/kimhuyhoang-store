@@ -16,7 +16,7 @@ import { buildAuditLog } from '../audit'
 import type { Actor, ServiceDeps } from '../deps'
 import { buildDefaultWarehouse, storeIsEmpty } from '../warehouses'
 
-const toStore = (row: typeof stores.$inferSelect): Store => ({
+export const toStore = (row: typeof stores.$inferSelect): Store => ({
   ...row,
   address: row.address ?? '',
   phone: row.phone ?? '',

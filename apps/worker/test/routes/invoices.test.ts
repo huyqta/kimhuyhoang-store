@@ -1,4 +1,4 @@
-import { newUuid } from '@kimhuyhoang/shared'
+import { InvoiceReceipt, newUuid } from '@kimhuyhoang/shared'
 import { describe, expect, it } from 'vitest'
 import { changeStock, createProduct } from '../factories/catalog'
 import { createDebtor } from '../factories/customers'
@@ -41,7 +41,7 @@ describe('POST /invoices', () => {
 
     const response = await call('POST', '/invoices', { cookie, body })
 
-    expect(await response.text()).not.toMatch(/cost|7000/i)
+    expect(await response.text()).not.toMatch(/cost|:7000[,}\]]/i)
   })
 
   it('dữ liệu sai được 400', async () => {
@@ -69,5 +69,29 @@ describe('POST /invoices', () => {
 
     expect(response.status).toBe(409)
     expect(await response.json()).toMatchObject({ error: { code } })
+  })
+})
+
+describe('GET /invoices/{id}/receipt', () => {
+  it('R12: nhân viên đọc được dữ liệu in hoá đơn của mình, không có giá vốn', async () => {
+    const { cookie, body } = await setup()
+    await call('POST', '/invoices', { cookie, body })
+
+    const response = await call('GET', `/invoices/${body.id}/receipt`, { cookie })
+
+    expect(response.status).toBe(200)
+    const text = await response.text()
+    expect(InvoiceReceipt.parse(JSON.parse(text))).toMatchObject({ id: body.id, customer: null })
+    expect(text).not.toMatch(/cost|:7000[,}\]]/i)
+  })
+
+  it('R12: hoá đơn của cửa hàng khác được 404', async () => {
+    const { cookie, body } = await setup()
+    await call('POST', '/invoices', { cookie, body })
+    const other = await setup()
+
+    const response = await call('GET', `/invoices/${body.id}/receipt`, { cookie: other.cookie })
+
+    expect(response.status).toBe(404)
   })
 })

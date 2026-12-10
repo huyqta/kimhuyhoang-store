@@ -1,9 +1,11 @@
 'use client'
 
 import { formatMoney } from '@kimhuyhoang/shared'
-import { CircleCheck } from 'lucide-react'
+import { CircleCheck, Printer } from 'lucide-react'
+import Link from 'next/link'
 import { useCallback, useState } from 'react'
 import { PageHeader } from '../../../components/layout/page-header'
+import { buttonClass } from '../../../components/ui/button'
 import { LoadError } from '../../../components/ui/load-error'
 import { Loading } from '../../../components/ui/loading'
 import { t } from '../../../i18n/vi'
@@ -25,16 +27,25 @@ export function PosScreen() {
     <>
       <PageHeader title={t.nav.pos} description={t.pos.hint} />
       {saved && (
-        <p
+        <div
           role="status"
-          className="flex items-start gap-2 rounded-md border border-success/25 bg-success-soft px-3 py-2 font-medium text-success"
+          className="flex flex-wrap items-center gap-2 rounded-md border border-success/25 bg-success-soft px-3 py-2 font-medium text-success"
         >
-          <CircleCheck aria-hidden className="mt-0.5 size-5 shrink-0" />
-          <span>
+          <CircleCheck aria-hidden className="size-5 shrink-0" />
+          <span className="flex-1">
             {t.pos.saved(saved.sale.invoiceNo, formatMoney(saved.sale.total))}
             {saved.sale.change > 0 && ` ${t.pos.giveChange(formatMoney(saved.sale.change))}`}
           </span>
-        </p>
+          {/* Mở tab mới để màn hình bán vẫn sẵn sàng cho đơn tiếp theo. */}
+          <Link
+            href={`/print/invoice/?id=${saved.sale.id}`}
+            target="_blank"
+            className={buttonClass('outline', 'sm')}
+          >
+            <Printer aria-hidden className="size-4" />
+            {t.print.open}
+          </Link>
+        </div>
       )}
       {/* Còn danh mục cũ thì vẫn bán được dù lần làm mới vừa lỗi. */}
       {!data && (error ? <LoadError error={error} onRetry={() => void refetch()} /> : <Loading />)}

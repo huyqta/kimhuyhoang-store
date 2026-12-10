@@ -2404,6 +2404,188 @@
           "paidTransfer"
         ]
       },
+      "InvoiceReceipt": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "invoiceNo": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DONE",
+              "CANCELLED"
+            ]
+          },
+          "warehouseId": {
+            "type": "string"
+          },
+          "customerId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subtotal": {
+            "type": "integer"
+          },
+          "discount": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "paidCash": {
+            "type": "integer"
+          },
+          "paidTransfer": {
+            "type": "integer"
+          },
+          "debtAmount": {
+            "type": "integer"
+          },
+          "soldAt": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "integer"
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "productId": {
+                  "type": "string"
+                },
+                "productCode": {
+                  "type": "string"
+                },
+                "productName": {
+                  "type": "string"
+                },
+                "unit": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "integer"
+                },
+                "unitPrice": {
+                  "type": "integer"
+                },
+                "discount": {
+                  "type": "integer"
+                },
+                "lineTotal": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "productId",
+                "productCode",
+                "productName",
+                "unit",
+                "quantity",
+                "unitPrice",
+                "discount",
+                "lineTotal"
+              ]
+            }
+          },
+          "store": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "address": {
+                "type": "string"
+              },
+              "phone": {
+                "type": "string"
+              },
+              "receiptFooter": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "address",
+              "phone",
+              "receiptFooter"
+            ]
+          },
+          "sellerName": {
+            "type": "string"
+          },
+          "customer": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "phone": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "phone"
+            ]
+          },
+          "debt": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "before": {
+                "type": "integer"
+              },
+              "after": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "before",
+              "after"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "invoiceNo",
+          "status",
+          "warehouseId",
+          "customerId",
+          "subtotal",
+          "discount",
+          "total",
+          "paidCash",
+          "paidTransfer",
+          "debtAmount",
+          "soldAt",
+          "createdAt",
+          "createdBy",
+          "items",
+          "store",
+          "sellerName",
+          "customer",
+          "debt"
+        ]
+      },
       "PosCatalog": {
         "type": "object",
         "properties": {
@@ -8323,6 +8505,89 @@
           },
           "409": {
             "description": "Không đủ tồn (R3), vượt hạn mức nợ, hoặc khách không được ghi nợ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi hệ thống",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/invoices/{id}/receipt": {
+      "get": {
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Dữ liệu in hoá đơn",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceReceipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Nhân viên chưa chọn cửa hàng",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy hoá đơn",
             "content": {
               "application/json": {
                 "schema": {
