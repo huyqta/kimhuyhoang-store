@@ -1,4 +1,4 @@
-import { InvoiceReceipt, newUuid } from '@kimhuyhoang/shared'
+import { InvoiceList, InvoiceReceipt, newUuid } from '@kimhuyhoang/shared'
 import { describe, expect, it } from 'vitest'
 import { changeStock, createProduct } from '../factories/catalog'
 import { createDebtor } from '../factories/customers'
@@ -22,7 +22,7 @@ async function setup() {
     paidCash: 10_000,
     paidTransfer: 0,
   }
-  return { cookie, body }
+  return { cookie, body, storeId }
 }
 
 describe('POST /invoices', () => {
@@ -94,4 +94,40 @@ describe('GET /invoices/{id}/receipt', () => {
 
     expect(response.status).toBe(404)
   })
+})
+
+describe('GET /invoices', () => {
+  it('R12: nhân viên thấy hoá đơn của mình, không có giá vốn', async () => {
+    const { cookie, body } = await setup()
+    await call('POST', '/invoices', { cookie, body })
+
+    const response = await call('GET', '/invoices', { cookie })
+
+    expect(response.status).toBe(200)
+    const text = await response.text()
+    expect(InvoiceList.parse(JSON.parse(text))).toMatchObject({ total: 1, items: [{ id: body.id }] })
+    expect(text).not.toMatch(/cost|:7000[,}\]]/i)
+  })
+
+  it('R12: không nhận cửa hàng từ query', async () => {
+    const mine = await setup()
+    const other = await setup()
+    await call('POST', '/invoices', { cookie: mine.cookie, body: mine.body })
+    await call('POST', '/invoices', { cookie: other.cookie, body: other.body })
+
+    const response = await call('GET', `/invoices?storeId=${other.storeId}`, { cookie: mine.cookie })
+
+    expect(await response.json()).toMatchObject({ total: 1, items: [{ id: mine.body.id }] })
+  })
+
+  it.each(['sort=total', 'status=DRAFT', 'from=2026-12-10&to=2026-12-01', 'pageSize=101'])(
+    'query sai (%s) được 400',
+    async (query) => {
+      const { cookie } = await setup()
+
+      const response = await call('GET', `/invoices?${query}`, { cookie })
+
+      expect(response.status).toBe(400)
+    },
+  )
 })

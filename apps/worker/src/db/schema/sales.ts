@@ -45,6 +45,8 @@ export const invoices = sqliteTable(
   },
   (table) => [
     index('invoices_by_store').on(table.storeId, table.createdAt, table.id),
+    // F6: lịch sử bán hàng lọc và sắp theo ngày bán.
+    index('invoices_by_store_sold_at').on(table.storeId, table.soldAt, table.id),
     check('invoices_type_valid', sql`${bare(table.type)} IN ('SALE', 'RETURN')`),
     check('invoices_status_valid', sql`${bare(table.status)} IN ('DONE', 'CANCELLED')`),
     check(

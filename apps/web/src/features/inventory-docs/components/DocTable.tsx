@@ -75,13 +75,15 @@ interface DocTableProps<Row> {
   label: string
   columns: DataColumn<Row>[]
   emptyText: string
+  /** Chữ khi bộ lọc không khớp gì; mặc định nói về "phiếu". */
+  emptyFilteredText?: string
   /** Bộ lọc riêng của loại phiếu và nút thao tác, đặt sau khoảng ngày. */
   toolbar?: ReactNode
   /** Đang lọc thêm ngoài khoảng ngày. */
   filtered?: boolean
 }
 
-/** Bảng phiếu kho phân trang ở server: khoảng ngày, trang và sắp xếp lấy từ `useDocList`. */
+/** Bảng chứng từ phân trang ở server: khoảng ngày, trang và sắp xếp lấy từ `useServerList`. */
 export function DocTable<Row extends { id: string }>({
   list,
   query,
@@ -89,6 +91,7 @@ export function DocTable<Row extends { id: string }>({
   label,
   columns,
   emptyText,
+  emptyFilteredText = t.docTable.emptyFiltered,
   toolbar,
   filtered = false,
 }: Readonly<DocTableProps<Row>>) {
@@ -102,7 +105,7 @@ export function DocTable<Row extends { id: string }>({
       getRowId={(doc) => doc.id}
       error={query.error}
       onRetry={() => void query.refetch()}
-      emptyText={list.allTime && !filtered ? emptyText : t.docTable.emptyFiltered}
+      emptyText={list.allTime && !filtered ? emptyText : emptyFilteredText}
       server={list.paging(query.data?.total ?? 0, query.isPlaceholderData)}
       toolbar={
         <>

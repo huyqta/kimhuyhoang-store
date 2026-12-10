@@ -23,3 +23,11 @@ export async function saveTestDoc(storeId: string, type: DocType, id = newUuid()
   ])
   return rows[0]?.docNo
 }
+
+/** Số dòng D1 đọc khi chạy câu truy vấn, dùng cho test hiệu năng (ADR 0008). */
+export async function rowsRead({ sql, params }: { sql: string; params: unknown[] }): Promise<number> {
+  const { meta } = await env.DB.prepare(sql)
+    .bind(...params)
+    .all()
+  return meta.rows_read
+}

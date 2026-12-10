@@ -1,6 +1,6 @@
 'use client'
 
-import { DateRangeQuery, DocSort, vnMonthRange } from '@kimhuyhoang/shared'
+import { DateRangeQuery, type DocSort, vnMonthRange } from '@kimhuyhoang/shared'
 import { useSearchParams } from 'next/navigation'
 import { useState } from 'react'
 import { useTablePrefs } from '../../components/layout/data-table-prefs'
@@ -11,15 +11,18 @@ interface DateRange {
   to?: string
 }
 
-/** Tham số API chung của các danh sách phiếu. */
-export interface DocListParams extends DateRange {
+/** Tham số API chung của các danh sách chứng từ phân trang ở server. */
+interface ListParams<Sort extends string> extends DateRange {
   page: number
   pageSize: number
-  sort: DocSort
+  sort: Sort
   order: 'asc' | 'desc'
 }
 
+export type DocListParams = ListParams<DocSort>
+
 const PAGE_MAX = 10_000
+const DOC_SORTS = ['createdAt', 'docNo'] as const satisfies readonly DocSort[]
 /** Khoảng ngày trên URL; ngày không có thật hoặc `from` sau `to` thì bỏ, để API không trả 400. */
 function rangeOf(from: string | null, to: string | null): DateRange {
   const range = { ...(from && { from }), ...(to && { to }) }
@@ -27,11 +30,15 @@ function rangeOf(from: string | null, to: string | null): DateRange {
 }
 
 /**
- * Trang, khoảng ngày, bộ lọc và cách sắp xếp của một danh sách phiếu, giữ trên URL để tải lại hay gửi
+ * Trang, khoảng ngày, bộ lọc và cách sắp xếp của một danh sách chứng từ, giữ trên URL để tải lại hay gửi
  * link vẫn y nguyên. Không ghi ngày thì là tháng này; `range=all` là mọi thời gian. `prefix` tách tham số
- * khi một trang có nhiều danh sách.
+ * khi một trang có nhiều danh sách. `sorts` là các cột server sắp được, cột đầu là mặc định.
  */
-export function useDocList(storageKey: string, prefix = '') {
+export function useServerList<Sort extends string>(
+  storageKey: string,
+  sorts: readonly [Sort, ...Sort[]],
+  prefix = '',
+) {
   const params = useSearchParams()
   const [{ pageSize }] = useTablePrefs(storageKey)
   const [thisMonth] = useState(() => vnMonthRange(Date.now()))
@@ -45,7 +52,8 @@ export function useDocList(storageKey: string, prefix = '') {
   else if (isDefaultRange) range = thisMonth
 
   const page = Math.min(PAGE_MAX, Math.max(1, Math.trunc(Number(read('page'))) || 1))
-  const sort = DocSort.safeParse(read('sort')).data ?? 'createdAt'
+  const wantedSort = read('sort')
+  const sort = sorts.find((value) => value === wantedSort) ?? sorts[0]
   const order = read('order') === 'asc' ? 'asc' : 'desc'
 
   const write = (patch: Record<string, string | undefined>) => {
@@ -69,7 +77,7 @@ export function useDocList(storageKey: string, prefix = '') {
     total,
     stale,
     sort: { id: sort, desc: order === 'desc' },
-    sortable: DocSort.options,
+    sortable: sorts,
     onPageChange: (next) => {
       write({ page: next > 1 ? String(next) : undefined })
     },
@@ -80,7 +88,7 @@ export function useDocList(storageKey: string, prefix = '') {
 
   return {
     storageKey,
-    params: { page, pageSize, sort, order, ...range } satisfies DocListParams,
+    params: { page, pageSize, sort, order, ...range } satisfies ListParams<Sort>,
     range,
     allTime,
     isDefaultRange,
@@ -102,4 +110,7 @@ export function useDocList(storageKey: string, prefix = '') {
   }
 }
 
-export type DocList = ReturnType<typeof useDocList>
+export type DocList = ReturnType<typeof useServerList<string>>
+
+/** Danh sách phiếu kho: sắp theo ngày tạo (mặc định) hoặc số phiếu. */
+export const useDocList = (storageKey: string, prefix = '') => useServerList(storageKey, DOC_SORTS, prefix)

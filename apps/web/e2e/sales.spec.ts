@@ -216,3 +216,75 @@ test('R13: mất mạng sau khi máy chủ đã lưu, gửi lại chỉ có mộ
   expect(sent[1]).toBe(sent[0])
   expect(await stockOf(page, RULER.code)).toBe(before - 1000)
 })
+
+test('R12: nhân viên tra lịch sử bán hàng, lọc theo khách, xem chi tiết và in lại', async ({ page }) => {
+  await openPos(page)
+  const catalog = await page.request.get('/api/v1/pos/catalog')
+  const { items } = (await catalog.json()) as { items: { id: string; code: string }[] }
+  const found = await page.request.get(`/api/v1/customers?q=${DEBTOR.phone}`)
+  const customers = (await found.json()) as { items: { id: string }[] }
+  // Hoá đơn UUID v7 như trình duyệt sinh.
+  const id = `01938f00-0000-7000-8000-${String(Date.now()).slice(-12)}`
+  const created = await post(page, '/invoices', {
+    id,
+    customerId: customers.items[0]?.id,
+    items: [
+      {
+        productId: items.find((item) => item.code === BOOK.code)?.id,
+        quantity: 1000,
+        unitPrice: BOOK.salePrice,
+        discount: 0,
+      },
+    ],
+    discount: 0,
+    paidCash: BOOK.salePrice,
+    paidTransfer: 0,
+  })
+  expect(created.status()).toBe(201)
+  const { invoiceNo } = (await created.json()) as { invoiceNo: string }
+
+  await page.getByRole('navigation', { name: t.nav.label }).getByRole('link', { name: t.nav.sales }).click()
+  const table = page.getByRole('table', { name: t.nav.sales })
+  const row = table.getByRole('row').filter({ hasText: invoiceNo })
+  await expect(row).toContainText(DEBTOR.name)
+  await expect(row).toContainText('12.000đ')
+  // Nhân viên chỉ thấy hoá đơn của mình nên không có ô lọc nhân viên.
+  await expect(page.getByLabel(t.salesHistory.seller)).toHaveCount(0)
+
+  await page.getByLabel(t.customers.search).fill(DEBTOR.phone)
+  await page.getByRole('button', { name: t.customers.pick(DEBTOR.name) }).click()
+  await expect(page.getByText(t.salesHistory.customerFilter(DEBTOR.name))).toBeVisible()
+  await expect(table.getByRole('row').filter({ hasText: t.customers.walkIn })).toHaveCount(0)
+  await page.getByLabel(t.salesHistory.status).selectOption('CANCELLED')
+  await expect(page.getByText(t.salesHistory.emptyFiltered)).toBeVisible()
+  await page.getByLabel(t.salesHistory.status).selectOption('')
+  // Tải lại vẫn giữ bộ lọc trên URL.
+  await page.reload()
+  await expect(page.getByText(t.salesHistory.customerFilter(DEBTOR.name))).toBeVisible()
+
+  await page.getByRole('link', { name: t.salesHistory.open(invoiceNo) }).click()
+  await expect(
+    page.getByRole('heading', { level: 1, name: t.salesHistory.detailTitle(invoiceNo) }),
+  ).toBeVisible()
+  await expect(
+    page.getByRole('table', { name: t.salesHistory.lines }).getByRole('row').filter({ hasText: BOOK.name }),
+  ).toContainText('12.000đ')
+
+  const opening = page.waitForEvent('popup')
+  await page.getByRole('link', { name: t.salesHistory.reprint }).click()
+  const printPage = await opening
+  await expect(printPage.getByRole('article', { name: t.print.papers.k80 })).toContainText(invoiceNo)
+})
+
+test('Admin lọc lịch sử bán hàng theo nhân viên', async ({ page }) => {
+  await logIn(page, ACCOUNTS.admin.username)
+  await pickStore(page, STORES.first.name)
+  await page.getByRole('navigation', { name: t.nav.label }).getByRole('link', { name: t.nav.sales }).click()
+  const rows = page.getByRole('table', { name: t.nav.sales }).getByRole('row')
+  await expect(rows.filter({ hasText: 'HD-CH01-' }).first()).toBeVisible()
+
+  // Admin chưa bán đơn nào.
+  await page.getByLabel(t.salesHistory.seller).selectOption({ label: ACCOUNTS.admin.fullName })
+
+  await expect(page.getByText(t.salesHistory.emptyFiltered)).toBeVisible()
+})

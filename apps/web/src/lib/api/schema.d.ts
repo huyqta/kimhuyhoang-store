@@ -5197,7 +5197,72 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                    pageSize?: number;
+                    order?: "asc" | "desc";
+                    from?: string;
+                    to?: string;
+                    sort?: "soldAt";
+                    status?: "DONE" | "CANCELLED";
+                    createdBy?: string;
+                    customerId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Lịch sử bán hàng */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["InvoiceList"];
+                    };
+                };
+                /** @description Dữ liệu không hợp lệ */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Chưa đăng nhập */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Chưa chọn cửa hàng */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Lỗi hệ thống */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
         put?: never;
         post: {
             parameters: {
@@ -5966,6 +6031,22 @@ export interface components {
             paidCash: number;
             paidTransfer: number;
             allowOverLimit?: boolean;
+        };
+        InvoiceList: {
+            items: {
+                id: string;
+                invoiceNo: string;
+                /** @enum {string} */
+                status: "DONE" | "CANCELLED";
+                soldAt: number;
+                customerName: string | null;
+                sellerName: string;
+                total: number;
+                debtAmount: number;
+            }[];
+            total: number;
+            page: number;
+            pageSize: number;
         };
         InvoiceReceipt: {
             id: string;

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { DocLineView } from './doc-lines'
 import { Id } from './id'
+import { dateRangeFields, dateRangeOrder, PageNumberQuery, pagedOf } from './pagination'
 import { Amount } from './products'
 import { Store } from './stores'
 
@@ -49,12 +50,14 @@ export const CreateInvoiceInput = z
 
 export type CreateInvoiceInput = z.infer<typeof CreateInvoiceInput>
 
+export const InvoiceStatus = z.enum(['DONE', 'CANCELLED'])
+
 // R12: không có giá vốn.
 export const Invoice = z
   .object({
     id: z.string(),
     invoiceNo: z.string(),
-    status: z.enum(['DONE', 'CANCELLED']),
+    status: InvoiceStatus,
     warehouseId: z.string(),
     customerId: z.string().nullable(),
     subtotal: z.number().int(),
@@ -91,3 +94,37 @@ export const InvoiceReceipt = Invoice.extend({
 }).meta({ id: 'InvoiceReceipt' })
 
 export type InvoiceReceipt = z.infer<typeof InvoiceReceipt>
+
+/** Cột được sắp xếp của lịch sử bán hàng: mỗi cột phải có index (ADR 0008). */
+export const InvoiceSort = z.enum(['soldAt'])
+
+export type InvoiceSort = z.infer<typeof InvoiceSort>
+
+/** F6: bộ lọc lịch sử bán hàng. `from`/`to` là ngày bán; cửa hàng lấy từ phiên (R12). */
+export const InvoiceQuery = PageNumberQuery.extend({
+  ...dateRangeFields,
+  sort: InvoiceSort.default('soldAt'),
+  status: InvoiceStatus.optional(),
+  /** Người lập hoá đơn. R12: User chỉ thấy hoá đơn của mình dù lọc theo ai. */
+  createdBy: Id.optional(),
+  customerId: Id.optional(),
+}).refine(...dateRangeOrder)
+
+export type InvoiceQuery = z.infer<typeof InvoiceQuery>
+
+// R12: không có giá vốn.
+const InvoiceSummary = z.object({
+  id: z.string(),
+  invoiceNo: z.string(),
+  status: InvoiceStatus,
+  soldAt: z.number().int(),
+  /** `null`: khách lẻ. */
+  customerName: z.string().nullable(),
+  sellerName: z.string(),
+  total: z.number().int(),
+  debtAmount: z.number().int(),
+})
+
+export const InvoiceList = pagedOf(InvoiceSummary).meta({ id: 'InvoiceList' })
+
+export type InvoiceList = z.infer<typeof InvoiceList>

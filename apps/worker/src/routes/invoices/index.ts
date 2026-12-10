@@ -1,6 +1,13 @@
-import { CreateInvoiceInput, IdParams, Invoice, InvoiceReceipt } from '@kimhuyhoang/shared'
+import {
+  CreateInvoiceInput,
+  IdParams,
+  Invoice,
+  InvoiceList,
+  InvoiceQuery,
+  InvoiceReceipt,
+} from '@kimhuyhoang/shared'
 import type { App } from '../../create-app'
-import { createInvoice, getInvoiceReceipt } from '../../services/sales'
+import { createInvoice, getInvoiceReceipt, listInvoices } from '../../services/sales'
 import { defineRoute } from '../define-route'
 
 const saved = { content: { 'application/json': { schema: Invoice } }, description: 'Hoá đơn' }
@@ -16,6 +23,18 @@ const createRoute = defineRoute({
     201: saved,
     404: { description: 'Không tìm thấy hàng hoặc khách' },
     409: { description: 'Không đủ tồn (R3), vượt hạn mức nợ, hoặc khách không được ghi nợ' },
+  },
+})
+
+// F6: lịch sử bán hàng của cửa hàng đang làm việc; User chỉ thấy hoá đơn của mình (R12).
+const listRoute = defineRoute({
+  method: 'get',
+  path: '/invoices',
+  auth: 'user',
+  request: { query: InvoiceQuery },
+  responses: {
+    200: { content: { 'application/json': { schema: InvoiceList } }, description: 'Lịch sử bán hàng' },
+    403: { description: 'Chưa chọn cửa hàng' },
   },
 })
 
@@ -40,6 +59,9 @@ export function registerInvoiceRoutes(app: App): void {
     const { invoice, replayed } = await createInvoice(c.var.deps, c.var.actor, c.req.valid('json'))
     return c.json(invoice, replayed ? 200 : 201)
   })
+  app.openapi(listRoute, async (c) =>
+    c.json(await listInvoices(c.var.deps, c.var.actor, c.req.valid('query')), 200),
+  )
   app.openapi(receiptRoute, async (c) => {
     return c.json(await getInvoiceReceipt(c.var.deps, c.var.actor, c.req.valid('param').id), 200)
   })

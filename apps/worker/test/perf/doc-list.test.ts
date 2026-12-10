@@ -4,6 +4,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { type DocListFilter, docListClauses } from '../../src/db/queries/doc-list'
 import { inventoryDocs } from '../../src/db/schema/inventory'
 import { createStore, createWarehouse, db } from '../factories/catalog'
+import { rowsRead } from '../factories/documents'
 import { createUser } from '../factories/users'
 
 const DOC_COUNT = 30_000
@@ -25,13 +26,6 @@ beforeAll(async () => {
     .bind(DOC_COUNT, storeId, warehouseId, userId, MINUTE)
     .run()
 })
-
-async function rowsRead({ sql, params }: { sql: string; params: unknown[] }) {
-  const { meta } = await env.DB.prepare(sql)
-    .bind(...params)
-    .all()
-  return meta.rows_read
-}
 
 const pageRead = (filter: Omit<DocListFilter, 'storeId'>, offset: number) => {
   const { where, orderBy } = docListClauses({ ...filter, storeId })

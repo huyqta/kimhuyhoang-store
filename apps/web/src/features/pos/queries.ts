@@ -2,6 +2,7 @@ import { type Customer, mergeCatalog, type PosCatalog } from '@kimhuyhoang/share
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../lib/api/client'
 import { unwrap } from '../../lib/api/errors'
+import { useCustomer } from '../customers/queries'
 import { holdSale, mayBeSaved, type SendingSale } from './unsent-sale'
 
 const catalogKey = ['pos', 'catalog'] as const
@@ -36,13 +37,7 @@ export function usePosCatalog() {
 
 /** Khách đang chọn với dư nợ, hạn mức, số điện thoại mới nhất (nơi khác có thể vừa đổi). */
 export function useCurrentCustomer(selected: Customer | null): Customer | null {
-  const { data } = useQuery({
-    queryKey: ['customers', 'one', selected?.id],
-    queryFn: async () =>
-      unwrap(await api.GET('/api/v1/customers/{id}', { params: { path: { id: selected?.id ?? '' } } })),
-    enabled: selected !== null,
-    refetchInterval: REFRESH_MS,
-  })
+  const { data } = useCustomer(selected?.id ?? null, { refetchInterval: REFRESH_MS })
   return selected && (data ?? selected)
 }
 
