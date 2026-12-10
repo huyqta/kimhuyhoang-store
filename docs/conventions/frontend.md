@@ -17,7 +17,8 @@
 
 ## UI
 
-- Thành phần dùng chung trong `src/components/ui/` (shadcn/ui trên Radix + Tailwind). Không thêm thư viện UI khác.
+- Hệ thiết kế (màu thương hiệu, chữ, mật độ, pattern trang): **`ui.md`** – bắt buộc cho mọi màn hình.
+- Thành phần dùng chung trong `src/components/ui/` và `src/components/layout/` (shadcn/ui trên Radix + Tailwind, ADR 0007). Không thêm thư viện UI khác.
 - Toàn bộ chuỗi hiển thị trong `src/i18n/vi.ts`; component gọi `t.xxx`. Không hardcode chuỗi tiếng Việt trong JSX (lint kiểm tra).
 - Mỗi màn hình có đủ trạng thái: đang tải (skeleton), rỗng, lỗi (hiện `error.message` từ API), thành công.
 - Ẩn/hiện nút theo vai trò chỉ để dễ dùng; không coi là bảo mật.

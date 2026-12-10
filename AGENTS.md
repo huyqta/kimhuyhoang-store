@@ -18,7 +18,7 @@ Luật trong file này và các file nó trỏ tới là **bắt buộc**. Khi m
 | Schema, migration, truy vấn, batch D1 | `docs/conventions/database.md` |
 | Đăng nhập, quyền, dữ liệu nhạy cảm | `docs/conventions/security.md` |
 | Viết test | `docs/conventions/testing.md` |
-| Giao diện | `docs/conventions/frontend.md` |
+| Giao diện | `docs/conventions/frontend.md` + `docs/conventions/ui.md` (hệ thiết kế) |
 | Thêm thư viện | `docs/conventions/dependencies.md` (allowlist) |
 | Lint, CI, lệnh kiểm tra | `docs/conventions/quality-gates.md` |
 | Git, commit, PR | `docs/conventions/git-workflow.md` |
