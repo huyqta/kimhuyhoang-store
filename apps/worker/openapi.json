@@ -4839,7 +4839,7 @@
             }
           },
           "429": {
-            "description": "Đăng nhập sai quá nhiều lần",
+            "description": "Gửi hoặc đăng nhập sai quá nhiều lần",
             "content": {
               "application/json": {
                 "schema": {

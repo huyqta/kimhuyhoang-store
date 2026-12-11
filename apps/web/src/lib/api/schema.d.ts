@@ -556,7 +556,7 @@ export interface paths {
                         "application/json": components["schemas"]["ErrorResponse"];
                     };
                 };
-                /** @description Đăng nhập sai quá nhiều lần */
+                /** @description Gửi hoặc đăng nhập sai quá nhiều lần */
                 429: {
                     headers: {
                         [name: string]: unknown;

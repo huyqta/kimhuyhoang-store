@@ -48,6 +48,7 @@ D1 không có `BEGIN/COMMIT` tương tác và không có `SELECT … FOR UPDATE`
 - API token gắn một cửa hàng và có quyền như nhân viên của cửa hàng đó (không thấy giá vốn, không gọi được route Admin); chỉ gọi được route có khai scope. Khác nhân viên ở một điểm: `sales:read` xem hoá đơn của mọi người bán trong cửa hàng. Chứng từ do token tạo đứng tên Admin đã tạo token; Admin đó bị khoá hoặc cửa hàng ngừng thì token ngừng theo.
 - Webhook Telegram kiểm tra header `X-Telegram-Bot-Api-Secret-Token`; Zalo kiểm tra chữ ký. Secret trong Worker secrets.
 - Webhook trả `200` ngay, xử lý nền bằng `ctx.waitUntil()`.
+- Đăng nhập nhận tối đa 10 request trong 60 giây từ một địa chỉ (IPv6 theo /64), vượt thì trả `429` trước khi ghi D1 (ADR 0009).
 
 ### Bot Telegram
 
