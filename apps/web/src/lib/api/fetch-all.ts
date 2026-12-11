@@ -11,15 +11,16 @@ interface Page<Item extends { id: string }> {
 }
 
 /**
- * Tải lần lượt mọi trang cursor của một danh mục nhỏ (hàng hoá, khách hàng) để lọc trên trình duyệt.
+ * Tải lần lượt mọi trang của một danh sách: danh mục nhỏ để lọc trên trình duyệt, hoặc để xuất Excel.
  * Bỏ dòng trùng `id`: có người sửa tên trong lúc đang tải thì một dòng có thể sang trang sau.
  */
 export async function fetchAllPages<Item extends { id: string }>(
   fetchPage: (cursor: string | null, limit: number) => Promise<Page<Item>>,
+  maxPages = MAX_PAGES,
 ): Promise<Item[]> {
   const items = new Map<string, Item>()
   let cursor: string | null = null
-  for (let page = 0; page < MAX_PAGES; page += 1) {
+  for (let page = 0; page < maxPages; page += 1) {
     const result: Page<Item> = await fetchPage(cursor, PAGE_LIMIT_MAX)
     for (const item of result.items) items.set(item.id, item)
     if (!result.nextCursor) return [...items.values()]

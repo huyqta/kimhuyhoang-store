@@ -246,6 +246,25 @@ export const t = {
     adjusted: 'Điều chỉnh',
     netChange: 'Nợ tăng thêm',
   },
+  excel: {
+    export: 'Xuất Excel',
+    exportOf: (name: string) => `Xuất Excel: ${name}`,
+    wholeList: 'Xuất cả danh sách, không theo ô tìm',
+    summarySheet: 'Tổng hợp',
+    item: 'Khoản',
+    amount: 'Số tiền',
+    tooManyInvoices: 'Quá nhiều hoá đơn cho một file. Hãy chọn khoảng ngày ngắn hơn.',
+    // Tên file không dấu để mở được trên mọi máy; ngày hoặc kỳ được nối vào sau.
+    files: {
+      stock: 'ton-kho',
+      stockMovements: 'xuat-nhap-ton',
+      sales: 'ban-hang',
+      topProducts: 'hang-ban-chay',
+      debt: 'cong-no',
+      debtMovements: 'phat-sinh-cong-no',
+      invoices: 'hoa-don',
+    },
+  },
   stockHistory: {
     title: 'Lịch sử phiếu kho',
     openHistory: 'Xem lịch sử phiếu kho',

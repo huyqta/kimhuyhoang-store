@@ -2,8 +2,10 @@
 
 import { DEBT_AGES, formatMoney } from '@kimhuyhoang/shared'
 import { DataTable } from '../../../components/layout/data-table'
+import { ExportButton } from '../../../components/ui/export-button'
 import { StatCard } from '../../../components/ui/stat-card'
 import { t } from '../../../i18n/vi'
+import { outstandingSheets } from '../excel'
 import { useDebtReport } from '../queries'
 import { outstandingColumns } from './columns'
 
@@ -54,6 +56,13 @@ export function Outstanding({ storeId }: Readonly<{ storeId: string | undefined 
         onRetry={() => void refetch()}
         emptyText={text.byStoreEmpty}
         complete
+        toolbar={
+          <ExportButton
+            name={text.byStore}
+            fileName={t.excel.files.debt}
+            sheets={report && (() => outstandingSheets(report, Boolean(storeId)))}
+          />
+        }
       />
     </>
   )
