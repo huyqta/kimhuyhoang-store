@@ -56,7 +56,7 @@ Mọi trang trong ứng dụng có cấu trúc:
 
 - `PageHeader` là nơi duy nhất có `<h1>` của trang; nút hành động chính (Thêm, Nhập Excel) nằm ở `actions`, bên phải.
 - Nội dung đặt trên `canvas`, nhóm trong `Card` (nền `surface`, viền `line`).
-- Trang danh sách dùng hết bề ngang; trang form giới hạn `max-w-2xl`.
+- Trang danh sách dùng hết bề ngang; trang form giới hạn `max-w-2xl`. Ngoại lệ: màn lập và xem chứng từ dùng `DocumentEditor` giới hạn `max-w-5xl` (đặt sẵn trong component) để lưới dòng hàng đủ chỗ cho nhiều cột.
 
 ## 5. Pattern bắt buộc
 
