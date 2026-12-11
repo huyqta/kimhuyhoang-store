@@ -260,6 +260,13 @@
       "when": 1797006754689,
       "tag": "0036_index_audit_logs_by_entity",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "6",
+      "when": 1797007861766,
+      "tag": "0037_lock_stock_ledger",
+      "breakpoints": true
     }
   ]
 }
