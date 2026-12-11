@@ -53,6 +53,8 @@ const StockCardLine = z.object({
   /** Số và loại phiếu kho gây ra biến động; `null` với hoá đơn. */
   docNo: z.string().nullable(),
   docType: StockDocType.nullable(),
+  /** F5: biến động do phiếu trả hàng (`refType` vẫn là `INVOICE`). */
+  isReturn: z.boolean(),
   /** R5: dòng này là bút toán đảo do huỷ phiếu. */
   isReversal: z.boolean(),
 })

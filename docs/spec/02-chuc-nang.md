@@ -60,6 +60,11 @@
   - Nợ cũ và nợ mới là số tại thời điểm lập hoá đơn, nên in lại sau khi khách trả nợ vẫn ra như bản đầu. Hoá đơn đã huỷ in ra có ghi rõ đã huỷ.
   - User in được hoá đơn của mình ở cửa hàng đang làm việc; Admin in được mọi hoá đơn.
 - Trả hàng: phiếu trả gắn với hoá đơn gốc, cộng lại tồn; nếu hoá đơn gốc còn nợ thì trừ vào nợ trước, sau đó mới hoàn tiền.
+  - Lập từ chi tiết hoá đơn trong Lịch sử bán hàng, ở cửa hàng đang làm việc; User chỉ trả được hoá đơn do mình nhập, Admin trả được mọi hoá đơn. Không giới hạn thời hạn trả.
+  - Trả được nhiều lần, mỗi hàng không quá số đã mua trừ số đã trả. Giảm giá dòng và giảm giá cả đơn chia theo tỷ lệ; trả hết hoá đơn thì tổng tiền hoàn đúng bằng tổng hoá đơn.
+  - Phần trừ nợ không quá phần còn nợ của hoá đơn đó và không quá dư nợ hiện tại của khách; còn lại hoàn bằng tiền mặt hoặc chuyển khoản.
+  - Hàng trả nhập vào kho bán hàng hiện tại của cửa hàng; giá vốn bình quân không đổi.
+  - Hoá đơn đã có phiếu trả thì không huỷ được. Chưa huỷ và chưa in được phiếu trả.
 
 ## F6. Lịch sử
 

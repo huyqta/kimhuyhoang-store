@@ -1,4 +1,11 @@
-import { CancelledDoc, InvoiceList, InvoiceReceipt, newUuid } from '@kimhuyhoang/shared'
+import {
+  CancelledDoc,
+  InvoiceList,
+  InvoiceReceipt,
+  newUuid,
+  ReturnableInvoice,
+  SaleReturn,
+} from '@kimhuyhoang/shared'
 import { describe, expect, it } from 'vitest'
 import { changeStock, createProduct } from '../factories/catalog'
 import { createDebtor } from '../factories/customers'
@@ -22,7 +29,7 @@ async function setup() {
     paidCash: 10_000,
     paidTransfer: 0,
   }
-  return { cookie, body, adminCookie }
+  return { cookie, body, adminCookie, productId }
 }
 
 describe('POST /invoices', () => {
@@ -157,5 +164,79 @@ describe('POST /invoices/{id}/cancel', () => {
     })
 
     expect(response.status).toBe(404)
+  })
+})
+
+describe('trả hàng', () => {
+  const sold = async () => {
+    const context = await setup()
+    await call('POST', '/invoices', { cookie: context.cookie, body: context.body })
+    const returnBody = {
+      id: newUuid(),
+      items: [{ productId: context.productId, quantity: 1000 }],
+      refundMethod: 'CASH',
+    }
+    return { ...context, path: `/invoices/${context.body.id}/returns`, returnBody }
+  }
+
+  it('R13: lưu phiếu trả được 201, gửi lại được 200 với cùng phiếu', async () => {
+    const { cookie, path, returnBody } = await sold()
+
+    const first = await call('POST', path, { cookie, body: returnBody })
+    const second = await call('POST', path, { cookie, body: returnBody })
+
+    expect([first.status, second.status]).toEqual([201, 200])
+    const saved = SaleReturn.parse(await first.json())
+    expect(saved).toMatchObject({ total: 10_000, paidCash: 10_000 })
+    expect(await second.json()).toEqual(saved)
+  })
+
+  it('trả quá số đã mua được 409', async () => {
+    const { cookie, path, returnBody, productId } = await sold()
+
+    const response = await call('POST', path, {
+      cookie,
+      body: { ...returnBody, items: [{ productId, quantity: 2000 }] },
+    })
+
+    expect(response.status).toBe(409)
+    expect(await response.json()).toMatchObject({ error: { code: 'RETURN_QUANTITY_EXCEEDED' } })
+  })
+
+  it('R5: huỷ hoá đơn đã có phiếu trả được 409', async () => {
+    const { cookie, adminCookie, body, path, returnBody } = await sold()
+    await call('POST', path, { cookie, body: returnBody })
+
+    const response = await call('POST', `/invoices/${body.id}/cancel`, {
+      cookie: adminCookie,
+      body: { reason: 'Nhầm' },
+    })
+
+    expect(response.status).toBe(409)
+    expect(await response.json()).toMatchObject({ error: { code: 'INVOICE_HAS_RETURNS' } })
+  })
+
+  it.each([{ items: [] }, { refundMethod: 'CARD' }, { id: 'abc' }])(
+    'dữ liệu sai (%o) được 400',
+    async (wrong) => {
+      const { cookie, path, returnBody } = await sold()
+
+      const response = await call('POST', path, { cookie, body: { ...returnBody, ...wrong } })
+
+      expect(response.status).toBe(400)
+    },
+  )
+
+  it('R12: đọc số còn trả được, không có giá vốn; nhân viên cửa hàng khác được 404', async () => {
+    const { cookie, body } = await sold()
+    const other = await setup()
+
+    const own = await call('GET', `/invoices/${body.id}/returnable`, { cookie })
+    const foreign = await call('GET', `/invoices/${body.id}/returnable`, { cookie: other.cookie })
+
+    expect([own.status, foreign.status]).toEqual([200, 404])
+    const text = await own.text()
+    expect(text).not.toMatch(/cost|:7000[,}\]]/i)
+    expect(ReturnableInvoice.parse(JSON.parse(text))).toMatchObject({ total: 10_000, returns: [] })
   })
 })

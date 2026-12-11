@@ -32,6 +32,9 @@
                   "DOCUMENT_COMPLETED",
                   "DEBT_PAYMENT_EXCEEDED",
                   "INVOICE_HAS_PAYMENTS",
+                  "INVOICE_HAS_RETURNS",
+                  "RETURN_QUANTITY_EXCEEDED",
+                  "INVOICE_CHANGED",
                   "DUPLICATE_BARCODE",
                   "CANNOT_DEACTIVATE_SELF",
                   "CANNOT_MODIFY_SELF",
@@ -2026,6 +2029,9 @@
                     null
                   ]
                 },
+                "isReturn": {
+                  "type": "boolean"
+                },
                 "isReversal": {
                   "type": "boolean"
                 }
@@ -2039,6 +2045,7 @@
                 "refId",
                 "docNo",
                 "docType",
+                "isReturn",
                 "isReversal"
               ]
             }
@@ -3030,6 +3037,159 @@
           "total",
           "page",
           "pageSize"
+        ]
+      },
+      "ReturnableInvoice": {
+        "type": "object",
+        "properties": {
+          "subtotal": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "returnedSubtotal": {
+            "type": "integer"
+          },
+          "debtReducible": {
+            "type": "integer"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "productId": {
+                  "type": "string"
+                },
+                "productCode": {
+                  "type": "string"
+                },
+                "productName": {
+                  "type": "string"
+                },
+                "unit": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "integer"
+                },
+                "unitPrice": {
+                  "type": "integer"
+                },
+                "lineTotal": {
+                  "type": "integer"
+                },
+                "returnedQuantity": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "productId",
+                "productCode",
+                "productName",
+                "unit",
+                "quantity",
+                "unitPrice",
+                "lineTotal",
+                "returnedQuantity"
+              ]
+            }
+          },
+          "returns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SaleReturn"
+            }
+          }
+        },
+        "required": [
+          "subtotal",
+          "total",
+          "returnedSubtotal",
+          "debtReducible",
+          "lines",
+          "returns"
+        ]
+      },
+      "SaleReturn": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "docNo": {
+            "type": "string"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "debtAmount": {
+            "type": "integer"
+          },
+          "paidCash": {
+            "type": "integer"
+          },
+          "paidTransfer": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "docNo",
+          "total",
+          "debtAmount",
+          "paidCash",
+          "paidTransfer",
+          "createdAt"
+        ]
+      },
+      "CreateSaleReturnInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "productId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000000000
+                }
+              },
+              "required": [
+                "productId",
+                "quantity"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 100
+          },
+          "refundMethod": {
+            "type": "string",
+            "enum": [
+              "CASH",
+              "TRANSFER"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "items",
+          "refundMethod"
         ]
       },
       "InvoiceReceipt": {
@@ -10022,7 +10182,203 @@
             }
           },
           "409": {
-            "description": "Hoá đơn đã huỷ trước đó",
+            "description": "Hoá đơn đã huỷ, đã được thu nợ hoặc đã có phiếu trả",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi hệ thống",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/invoices/{id}/returnable": {
+      "get": {
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Số còn trả được và các phiếu trả đã lập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReturnableInvoice"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Chưa chọn cửa hàng",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy hoá đơn",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi hệ thống",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/invoices/{id}/returns": {
+      "post": {
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSaleReturnInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Phiếu trả đã được lưu từ lần gửi trước",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaleReturn"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Phiếu trả",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaleReturn"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy hoá đơn",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Trả quá số còn lại, hoá đơn đã huỷ hoặc vừa thay đổi",
             "content": {
               "application/json": {
                 "schema": {

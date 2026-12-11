@@ -46,6 +46,7 @@ export async function getStockCard(
         refId: stockMovements.refId,
         docNo: inventoryDocs.docNo,
         docType: inventoryDocs.type,
+        invoiceType: invoices.type,
         // R5: mỗi (chứng từ, hàng, kho) có đúng một dòng gốc; dòng ghi sổ sau nó của chứng từ đã huỷ là
         // bút toán đảo.
         isReversal: sql<number>`(coalesce(${inventoryDocs.status}, ${invoices.status}) = 'CANCELLED'
@@ -94,6 +95,7 @@ export async function getStockCard(
       refId: row.refId,
       docNo: row.docNo,
       docType: row.docType,
+      isReturn: row.invoiceType === 'RETURN',
       isReversal: row.isReversal === 1,
     })),
     nextCursor: page.nextCursor,

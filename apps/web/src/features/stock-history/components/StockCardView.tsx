@@ -55,7 +55,7 @@ function Lines({ filters, unit }: Readonly<{ filters: StockCardFilters; unit: st
                 <tr key={line.id}>
                   <td className="py-2 pr-3">{formatVnDateTime(line.createdAt)}</td>
                   <td className="py-2 pr-3">
-                    {line.docNo ?? t.stockCard.invoice}
+                    {line.docNo ?? (line.isReturn ? t.stockCard.saleReturn : t.stockCard.invoice)}
                     {line.isReversal && (
                       <Badge tone="warning" className="ml-2">
                         {t.stockCard.reversal}

@@ -55,6 +55,10 @@ export const invoices = sqliteTable(
     index('invoices_by_store').on(table.storeId, table.createdAt, table.id),
     // F6: lịch sử bán hàng lọc và sắp theo ngày bán (ADR 0008).
     index('invoices_by_store_sold_at').on(table.storeId, table.soldAt, table.id),
+    // F5: các phiếu trả của một hoá đơn.
+    index('invoices_by_original')
+      .on(table.originalInvoiceId)
+      .where(sql`${bare(table.originalInvoiceId)} IS NOT NULL`),
     // F8: hoá đơn ghi nợ của một khách, cũ nhất trước.
     index('invoices_debt_by_customer')
       .on(table.customerId, table.soldAt, table.createdAt, table.id)
