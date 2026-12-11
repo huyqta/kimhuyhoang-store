@@ -1,4 +1,4 @@
-import { KeyRound, Users } from 'lucide-react'
+import { BookOpen, KeyRound, Users } from 'lucide-react'
 import Link from 'next/link'
 import { PageHeader } from '../../components/layout/page-header'
 import { buttonClass } from '../../components/ui/button'
@@ -13,6 +13,10 @@ export default function SettingsPage() {
         title={t.nav.settings}
         actions={
           <>
+            <Link href="/settings/guide/" className={buttonClass('outline')}>
+              <BookOpen aria-hidden className="size-4" />
+              {t.guide.title}
+            </Link>
             <Link href="/settings/api-tokens/" className={buttonClass('outline')}>
               <KeyRound aria-hidden className="size-4" />
               {t.apiTokens.title}

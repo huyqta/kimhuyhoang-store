@@ -893,6 +893,281 @@ export const t = {
     hourOption: (hour: number) => `${String(hour).padStart(2, '0')}:00`,
     saveReportHour: 'Đổi giờ gửi',
   },
+  // Nội dung trang Hướng dẫn: quy tắc nghiệp vụ (docs/spec/) viết lại cho người dùng. Đổi quy tắc thì sửa ở đây.
+  guide: {
+    title: 'Hướng dẫn',
+    description: 'Cách hệ thống tính toán và những việc làm được ở từng phần.',
+    tabs: 'Phần hướng dẫn',
+    example: 'Ví dụ',
+    sections: [
+      {
+        title: 'Giá vốn',
+        topics: [
+          {
+            title: 'Giá vốn bình quân',
+            points: [
+              'Mỗi lần nhập mua hàng, giá vốn được tính lại: (số đang tồn × giá vốn cũ + số nhập × giá nhập) ÷ (số đang tồn + số nhập).',
+              'Kết quả được làm tròn đến đồng, từ 0,5 đồng trở lên thì làm tròn lên.',
+              'Mỗi hàng chỉ có một giá vốn, dùng chung cho mọi cửa hàng và mọi kho. “Số đang tồn” là tổng của tất cả các kho; nếu tổng đang âm thì tính là 0.',
+            ],
+            example: [
+              'Đang tồn 10 cái, giá vốn 100đ. Nhập thêm 10 cái giá 120đ.',
+              'Giá vốn mới = (10 × 100 + 10 × 120) ÷ 20 = 110đ.',
+            ],
+          },
+          {
+            title: 'Khi nào giá vốn thay đổi',
+            points: [
+              'Giá vốn ban đầu nhập lúc thêm hàng. Sau đó không sửa tay được.',
+              'Chỉ phiếu nhập có lý do “Mua hàng” hoặc “Tồn đầu kỳ” làm đổi giá vốn.',
+              'Khách trả hàng, kiểm kê thừa, xuất kho, chuyển kho và bán hàng không đổi giá vốn.',
+              'Huỷ phiếu nhập thì trừ lại số tồn đã cộng, nhưng không tính ngược giá vốn.',
+            ],
+          },
+          {
+            title: 'Giá vốn trên hoá đơn và lãi gộp',
+            points: [
+              'Hoá đơn ghi lại giá vốn tại lúc nhập đơn vào hệ thống (kể cả khi chọn ngày bán lùi). Nhập hàng giá mới sau đó không làm đổi lãi của hoá đơn đã lưu.',
+              'Lãi gộp = doanh thu − giá vốn đã ghi trên hoá đơn.',
+              'Chỉ quản trị thấy giá vốn và lãi.',
+            ],
+          },
+        ],
+      },
+      {
+        title: 'Tồn kho',
+        topics: [
+          {
+            title: 'Tồn kho thay đổi khi nào',
+            points: [
+              'Tồn chỉ đổi qua chứng từ: phiếu nhập, phiếu xuất, phiếu chuyển kho, hoá đơn bán, phiếu trả hàng và việc huỷ các chứng từ đó. Không sửa tay con số tồn.',
+              'Phiếu nhập lưu Nháp chưa cộng tồn; bấm “Hoàn thành phiếu” mới cộng.',
+              'Chuyển kho trừ kho xuất và cộng kho nhận cùng lúc, kể cả giữa hai cửa hàng. Chuyển kho không tính là bán.',
+              'Hoá đơn trừ tồn ở kho bán hàng mặc định của cửa hàng.',
+              'Muốn xem một hàng đã vào ra thế nào, mở Thẻ kho từ trang Hàng hoá.',
+            ],
+          },
+          {
+            title: 'Bán hoặc xuất quá tồn',
+            points: [
+              'Mặc định hệ thống không cho bán, xuất hay chuyển quá số đang có.',
+              'Có thể bật “Cho phép tồn âm” cho từng kho trong trang Cửa hàng & kho. Kho đang âm mà tắt đi thì vẫn nhập bù được.',
+              'Ở kho không cho tồn âm, hai người cùng bán món cuối cùng thì chỉ đơn lưu trước thành công.',
+            ],
+          },
+          {
+            title: 'Nhập, xuất kho và tồn đầu kỳ',
+            points: [
+              'Chỉ quản trị lập phiếu nhập, xuất, chuyển kho.',
+              'Lý do xuất (không phải bán): huỷ hàng hỏng, dùng nội bộ, trả nhà cung cấp, kiểm kê thiếu.',
+              'Kiểm kê thấy lệch: thừa thì lập phiếu nhập “Kiểm kê thừa”, thiếu thì lập phiếu xuất “Kiểm kê thiếu”.',
+              'Khi mới dùng, có thể nhập tồn đầu kỳ hàng loạt từ file Excel. Trong một file, mỗi hàng chỉ khai một lần cho mỗi kho.',
+              'Cẩn thận: hệ thống không chặn việc nhập lại một file đã nhập. Nhập lại thì tồn bị cộng thêm lần nữa và giá vốn bị tính lại.',
+            ],
+          },
+          {
+            title: 'Cửa hàng và kho',
+            points: [
+              'Chỉ quản trị thêm, sửa cửa hàng và kho. Không xoá được, chỉ ngừng rồi mở lại.',
+              'Tạo cửa hàng là có sẵn một kho bán hàng mặc định; đổi được sang kho khác của cửa hàng đó.',
+              'Kho tổng là kho không thuộc cửa hàng nào.',
+              'Không ngừng được kho mặc định, kho còn tồn, hay cửa hàng có kho còn tồn.',
+              'Ai làm việc ở nhiều cửa hàng thì đổi “Cửa hàng đang làm việc” ở góc trên; hoá đơn và phiếu ghi vào cửa hàng đó.',
+            ],
+          },
+        ],
+      },
+      {
+        title: 'Sửa sai',
+        topics: [
+          {
+            title: 'Huỷ rồi lập lại',
+            points: [
+              'Phiếu kho, hoá đơn, phiếu trả đã hoàn thành không sửa được. Muốn sửa thì huỷ rồi lập cái mới. Phiếu nhập còn Nháp thì sửa thoải mái.',
+              'Chỉ quản trị huỷ được, phải ghi lý do. Hệ thống lưu lại ai huỷ và lúc nào.',
+              'Chỉ huỷ được chứng từ của cửa hàng đang làm việc; chứng từ của cửa hàng khác thì đổi cửa hàng trước.',
+            ],
+          },
+          {
+            title: 'Huỷ thì những gì được hoàn lại',
+            points: [
+              'Tồn kho được hoàn lại; huỷ hoá đơn thì phần đã ghi nợ cũng được trừ đi.',
+              'Huỷ phiếu trả thì phần đã trừ nợ được ghi nợ lại (kể cả khi vượt hạn mức); tiền đã hoàn cho khách phải tự thu lại.',
+              'Giá vốn bình quân không được tính ngược.',
+              'Không huỷ được nếu việc hoàn lại làm kho bị âm (trừ kho cho phép tồn âm).',
+              'Không huỷ được hoá đơn còn phiếu trả chưa huỷ, hoặc đã được thu nợ hay giảm nợ. Hoá đơn có phiếu trả thì huỷ phiếu trả trước.',
+              'Phiếu điều chỉnh công nợ không huỷ được; nhập sai thì lập phiếu ngược lại.',
+              'Phiếu thu nợ cũng không huỷ được. Thu nhầm thì lập phiếu điều chỉnh tăng nợ; hoá đơn đã được trừ tiền vẫn không huỷ được.',
+            ],
+          },
+        ],
+      },
+      {
+        title: 'Hàng hoá',
+        topics: [
+          {
+            title: 'Giá bán',
+            points: [
+              'Mỗi hàng có một giá bán chung. Có thể đặt giá riêng cho từng cửa hàng (kể cả 0đ); bỏ giá riêng thì quay về giá chung.',
+              'Khi bán, giá được điền sẵn và nhân viên sửa được theo giá thực bán.',
+            ],
+          },
+          {
+            title: 'Thêm, ngừng và xoá hàng',
+            points: [
+              'Chỉ quản trị thêm, sửa, ngừng, xoá hàng và nhóm hàng.',
+              'Để trống mã hàng thì hệ thống tự đặt (SP000001, SP000002…). Mã vạch không được trùng.',
+              'Nhóm hàng lồng được nhiều cấp. Mỗi hàng có tối đa một ảnh.',
+              'Chỉ xoá hẳn được hàng chưa có giao dịch. Hàng đã nhập, chuyển hoặc bán thì chọn “Ngừng kinh doanh”: không còn hiện ở màn bán nhưng vẫn có trong lịch sử và báo cáo.',
+              'Nhập hàng loạt từ Excel chỉ thêm hàng mới, không sửa hàng đã có.',
+              'Hàng sắp hết là hàng có tồn thấp hơn “Tồn tối thiểu”. Quản trị tính tổng mọi kho, nhân viên tính các kho của cửa hàng mình.',
+            ],
+          },
+          {
+            title: 'Cách ghi số',
+            points: [
+              'Tiền tính bằng đồng, không có số lẻ.',
+              'Số lượng được có tối đa 3 chữ số sau dấu phẩy, cho hàng cân ký hoặc bán theo mét. Ví dụ: 1,5.',
+              'Chưa quy đổi đơn vị (thùng, hộp, cái) và chưa quản lý hạn sử dụng.',
+            ],
+          },
+        ],
+      },
+      {
+        title: 'Bán hàng',
+        topics: [
+          {
+            title: 'Lập hoá đơn',
+            points: [
+              'Quét mã vạch hoặc gõ tên để thêm hàng, bấm F9 để thanh toán. Mỗi đơn tối đa 100 mặt hàng.',
+              'Giảm giá bằng số tiền, theo từng dòng hoặc cả đơn.',
+              'Khách trả tiền mặt, chuyển khoản, hoặc cả hai; phần còn thiếu ghi nợ. Khách mới thêm nhanh được ngay trên màn bán.',
+              'Ngày bán mặc định là hôm nay, chọn lùi được tối đa 30 ngày. Tồn và công nợ vẫn ghi theo lúc nhập đơn.',
+              'Để trống “Tiền khách đưa” nghĩa là khách trả đủ. Muốn ghi nợ thì nhập số tiền khách đưa, hoặc 0.',
+              'Mất mạng lúc thanh toán thì bấm “Gửi lại”: đơn không bị lưu hai lần. Đừng tải lại trang; nếu lỡ tải lại, xem Lịch sử bán hàng trước khi nhập lại đơn.',
+              'Lưu xong in được hoá đơn khổ K80 hoặc A5, in lại bất cứ lúc nào từ Lịch sử bán hàng.',
+            ],
+          },
+          {
+            title: 'Trả hàng',
+            points: [
+              'Mở hoá đơn trong Lịch sử bán hàng rồi chọn “Trả hàng”. Trả được nhiều lần, không quá số đã mua.',
+              'Tiền trả đã tính phần giảm giá. Hoá đơn còn nợ thì trừ vào nợ trước, còn dư mới hoàn tiền cho khách.',
+              'Hàng trả nhập lại vào kho bán hàng của cửa hàng.',
+              'Nhân viên chỉ trả được hoá đơn do mình lập. Chỉ quản trị huỷ được phiếu trả.',
+            ],
+          },
+          {
+            title: 'Lịch sử bán hàng',
+            points: [
+              'Hiện hoá đơn của cửa hàng đang làm việc, mặc định trong tháng này, theo ngày bán.',
+              'Nhân viên chỉ thấy hoá đơn do mình lập; quản trị thấy tất cả.',
+            ],
+          },
+        ],
+      },
+      {
+        title: 'Công nợ',
+        topics: [
+          {
+            title: 'Ghi nợ và hạn mức',
+            points: [
+              'Chỉ ghi nợ cho khách có tên và số điện thoại, không ghi nợ cho “Khách lẻ”.',
+              'Khách dùng chung mọi cửa hàng: nợ ở cửa hàng này trả ở cửa hàng khác được.',
+              'Khách mới nhận hạn mức mặc định trong Cài đặt. Mức này ban đầu là 0đ, nghĩa là chưa cho nợ. Đổi mức mặc định không ảnh hưởng khách đã có.',
+              'Chỉ quản trị đặt hạn mức riêng cho từng khách và cho phép bán vượt hạn mức.',
+            ],
+          },
+          {
+            title: 'Thu nợ',
+            points: [
+              'Vào Khách hàng & công nợ, chọn “Thu nợ”. Không thu được quá số khách đang nợ.',
+              'Không chọn hoá đơn thì tiền trừ vào hoá đơn cũ nhất trước.',
+              'Thu xong in được phiếu thu khổ K80 hoặc A5.',
+              'Sổ công nợ của từng khách ghi mọi lần phát sinh nợ, thu nợ, điều chỉnh.',
+            ],
+          },
+          {
+            title: 'Điều chỉnh nợ và tuổi nợ',
+            points: [
+              'Chỉ quản trị điều chỉnh nợ (xoá nợ, sửa sai), phải ghi lý do.',
+              'Giảm nợ trừ vào phần nợ không thuộc hoá đơn nào trước, rồi tới hoá đơn cũ nhất.',
+              'Tuổi nợ đếm từ ngày bán, chia ba mức: 0–30, 31–60 và trên 60 ngày.',
+            ],
+          },
+        ],
+      },
+      {
+        title: 'Báo cáo',
+        topics: [
+          {
+            title: 'Tổng quan hôm nay',
+            points: [
+              'Doanh thu và số hoá đơn là của cửa hàng đang làm việc; nhân viên chỉ tính hoá đơn của mình.',
+              'Bật “Trừ tiền hàng trả” để xem doanh thu đã trừ các phiếu trả lập hôm nay.',
+              'Tổng nợ phải thu là nợ của mọi khách ở mọi cửa hàng.',
+              'Quản trị xem thêm bảng so sánh doanh thu giữa các cửa hàng.',
+            ],
+          },
+          {
+            title: 'Báo cáo bán hàng và công nợ',
+            points: [
+              'Báo cáo bán hàng: doanh thu, giá vốn, lãi gộp theo ngày, tháng hoặc cửa hàng, và 20 hàng bán chạy nhất.',
+              'Doanh thu trong báo cáo này = tiền bán (theo ngày bán) − tiền hàng trả (theo ngày lập phiếu trả), nên một ngày có thể âm. Chứng từ đã huỷ không tính.',
+              'Báo cáo công nợ: nợ phải thu theo cửa hàng và tuổi nợ, số nợ phát sinh và đã thu trong kỳ.',
+              'Mỗi lần xem tối đa 366 ngày. Ngày tính theo giờ Việt Nam.',
+            ],
+          },
+          {
+            title: 'Tồn kho và xuất Excel',
+            points: [
+              'Giá trị tồn = số lượng × giá vốn hiện tại.',
+              'Báo cáo xuất – nhập – tồn tính cả chuyển kho và các lần huỷ, nên số nhập, xuất có thể lớn hơn số mua bán thật.',
+              'Tồn kho, các báo cáo và Lịch sử bán hàng đều xuất ra file Excel được.',
+              'Nhân viên chỉ xem được tồn kho và hàng sắp hết của cửa hàng mình.',
+            ],
+          },
+        ],
+      },
+      {
+        title: 'Quyền & hệ thống',
+        topics: [
+          {
+            title: 'Quản trị và Nhân viên',
+            points: [
+              'Quản trị làm được mọi việc ở mọi cửa hàng.',
+              'Nhân viên chỉ làm việc ở cửa hàng được gán: bán hàng, trả hàng, thu nợ, thêm và sửa khách, xem hàng hoá, tồn kho, hoá đơn của mình và sổ công nợ của khách.',
+              'Nhân viên không thấy giá vốn, lãi và không huỷ được chứng từ.',
+              'Tài khoản không xoá được, chỉ khoá. Đổi hoặc đặt lại mật khẩu thì mọi thiết bị phải đăng nhập lại.',
+            ],
+          },
+          {
+            title: 'Số chứng từ',
+            points: [
+              'Mỗi cửa hàng đánh số riêng cho từng loại: HD (hoá đơn), PN (nhập), PX (xuất), CK (chuyển kho), TH (trả hàng), PT (thu nợ).',
+              'Mã cửa hàng nằm trong số chứng từ nên không đổi được sau khi tạo.',
+            ],
+            example: ['HD-CH01-000123 là hoá đơn số 123 của cửa hàng CH01.'],
+          },
+          {
+            title: 'Bot Telegram',
+            points: [
+              'Nhóm chat của gia đình hỏi được: /ton <mã hoặc tên hàng>, /doanhthu (hôm nay), /no (khách đang nợ), /help.',
+              'Bot chỉ xem, không sửa gì; thấy số liệu mọi cửa hàng nhưng không có giá vốn và lãi.',
+              'Báo cáo cuối ngày gửi theo giờ chọn trong Cài đặt.',
+            ],
+          },
+          {
+            title: 'API token',
+            points: [
+              'Dùng để phần mềm khác đọc hoặc ghi dữ liệu. Tạo trong Cài đặt, chỉ hiện một lần.',
+              'Mỗi token gắn một cửa hàng và chỉ có các quyền đã chọn. Không dùng nữa thì thu hồi.',
+            ],
+          },
+        ],
+      },
+    ],
+  },
   pages: {
     forbidden: 'Bạn không có quyền xem trang này.',
   },

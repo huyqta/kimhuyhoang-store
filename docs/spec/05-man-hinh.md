@@ -13,7 +13,7 @@ Phiên bản 1 có 10 màn hình; màn hình Bán hàng là nơi dùng nhiều n
 | Lịch sử bán hàng | Danh sách hoá đơn, bộ lọc, chi tiết, in lại, trả hàng, huỷ hoá đơn và phiếu trả | Tất cả (huỷ: Admin) |
 | Khách hàng & công nợ | Danh sách khách, dư nợ, sổ công nợ từng khách, tạo phiếu thu nợ, tuổi nợ | Tất cả (điều chỉnh nợ: Admin) |
 | Tồn kho & báo cáo | Tồn hiện tại theo kho, XNT theo kỳ, báo cáo bán hàng, công nợ; xuất Excel | Admin (User chỉ xem tồn kho của cửa hàng mình) |
-| Cài đặt | Tài khoản, API token, cấu hình tồn âm theo kho, hạn mức nợ mặc định, giờ gửi báo cáo Telegram | Admin |
+| Cài đặt | Tài khoản, API token, cấu hình tồn âm theo kho, hạn mức nợ mặc định, giờ gửi báo cáo Telegram, trang Hướng dẫn (cách hệ thống tính toán; quy tắc đổi thì cập nhật trang này) | Admin |
 
 Ngoài 10 màn hình trên có trang **Tài khoản của tôi** (đổi mật khẩu), mọi vai trò mở được bằng cách bấm vào tên ở góc trên.
 
