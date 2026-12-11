@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { debtAge, debtorView, matchesDebtor } from './debtors'
+import { debtAge, debtAgeStarts, debtorView, matchesDebtor } from './debtors'
 import type { Debtor } from './schemas/debt'
 
 const NOW = Date.parse('2026-12-11T08:00:00+07:00')
@@ -19,6 +19,19 @@ describe('tuổi nợ', () => {
   it('F8: đếm theo ngày Việt Nam, không theo số giờ đã trôi qua', () => {
     expect(debtAge(on('2026-11-10', '23:59'), NOW)).toBe('FROM_31_TO_60')
     expect(debtAge(on('2026-11-11', '00:00'), NOW)).toBe('UP_TO_30')
+  })
+
+  it('F8: mốc thời gian của từng nhóm khớp với cách xếp tuổi từng hoá đơn', () => {
+    const starts = debtAgeStarts(NOW)
+
+    expect(starts).toEqual({
+      UP_TO_30: on('2026-11-11', '00:00'),
+      FROM_31_TO_60: on('2026-10-12', '00:00'),
+    })
+    expect(debtAge(starts.UP_TO_30, NOW)).toBe('UP_TO_30')
+    expect(debtAge(starts.UP_TO_30 - 1, NOW)).toBe('FROM_31_TO_60')
+    expect(debtAge(starts.FROM_31_TO_60, NOW)).toBe('FROM_31_TO_60')
+    expect(debtAge(starts.FROM_31_TO_60 - 1, NOW)).toBe('OVER_60')
   })
 })
 

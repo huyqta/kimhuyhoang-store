@@ -1,0 +1,1 @@
+CREATE INDEX `customer_debt_ledger_by_store` ON `customer_debt_ledger` (`store_id`,`created_at`);

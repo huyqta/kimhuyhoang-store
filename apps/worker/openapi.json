@@ -3205,6 +3205,148 @@
           "debt"
         ]
       },
+      "DebtReport": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer"
+          },
+          "byAge": {
+            "$ref": "#/components/schemas/DebtByAge"
+          },
+          "uninvoiced": {
+            "type": "integer"
+          },
+          "stores": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "storeId": {
+                  "type": "string"
+                },
+                "storeName": {
+                  "type": "string"
+                },
+                "total": {
+                  "type": "integer"
+                },
+                "byAge": {
+                  "$ref": "#/components/schemas/DebtByAge"
+                }
+              },
+              "required": [
+                "storeId",
+                "storeName",
+                "total",
+                "byAge"
+              ]
+            }
+          }
+        },
+        "required": [
+          "total",
+          "byAge",
+          "uninvoiced",
+          "stores"
+        ]
+      },
+      "DebtByAge": {
+        "type": "object",
+        "properties": {
+          "UP_TO_30": {
+            "type": "integer"
+          },
+          "FROM_31_TO_60": {
+            "type": "integer"
+          },
+          "OVER_60": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "UP_TO_30",
+          "FROM_31_TO_60",
+          "OVER_60"
+        ]
+      },
+      "DebtMovementReport": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "newDebt": {
+                  "type": "integer"
+                },
+                "collected": {
+                  "type": "integer"
+                },
+                "returned": {
+                  "type": "integer"
+                },
+                "adjusted": {
+                  "type": "integer"
+                },
+                "netChange": {
+                  "type": "integer"
+                },
+                "storeId": {
+                  "type": "string"
+                },
+                "storeName": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "newDebt",
+                "collected",
+                "returned",
+                "adjusted",
+                "netChange",
+                "storeId",
+                "storeName"
+              ]
+            }
+          },
+          "totals": {
+            "$ref": "#/components/schemas/DebtMovementFigures"
+          }
+        },
+        "required": [
+          "items",
+          "totals"
+        ]
+      },
+      "DebtMovementFigures": {
+        "type": "object",
+        "properties": {
+          "newDebt": {
+            "type": "integer"
+          },
+          "collected": {
+            "type": "integer"
+          },
+          "returned": {
+            "type": "integer"
+          },
+          "adjusted": {
+            "type": "integer"
+          },
+          "netChange": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "newDebt",
+          "collected",
+          "returned",
+          "adjusted",
+          "netChange"
+        ]
+      },
       "Settings": {
         "type": "object",
         "properties": {
@@ -10876,6 +11018,170 @@
           },
           "404": {
             "description": "Không tìm thấy phiếu thu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi hệ thống",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/debt-report": {
+      "get": {
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "storeId",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Nợ phải thu theo cửa hàng và tuổi nợ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DebtReport"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi hệ thống",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/debt-report/movements": {
+      "get": {
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": true,
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": true,
+            "name": "to",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "storeId",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Nợ phát sinh và thu nợ trong kỳ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DebtMovementReport"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền",
             "content": {
               "application/json": {
                 "schema": {

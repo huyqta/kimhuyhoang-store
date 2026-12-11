@@ -193,8 +193,15 @@ export {
   DebtPaymentReceipt,
 } from './schemas/debt-payments'
 export { Dashboard, SalesSummary, StoreComparison } from './schemas/dashboard'
+export { REPORT_MAX_DAYS } from './schemas/report-period'
 export {
-  SALES_REPORT_MAX_DAYS,
+  type DebtMovementFigures,
+  DebtMovementQuery,
+  DebtMovementReport,
+  DebtReport,
+  DebtReportQuery,
+} from './schemas/debt-report'
+export {
   type SalesFigures,
   SalesReport,
   SalesReportGroup,
@@ -223,4 +230,12 @@ export {
   DebtAdjustment,
   DebtAdjustmentDirection,
 } from './schemas/debt-adjustments'
-export { DEBT_AGES, type DebtAge, debtAge, debtorView, type DebtorFilter, matchesDebtor } from './debtors'
+export {
+  DEBT_AGES,
+  type DebtAge,
+  debtAge,
+  debtAgeStarts,
+  debtorView,
+  type DebtorFilter,
+  matchesDebtor,
+} from './debtors'

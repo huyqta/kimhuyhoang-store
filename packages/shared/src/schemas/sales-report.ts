@@ -1,45 +1,20 @@
 import { z } from 'zod'
-import { DAY_MS, vnDayRange } from '../time'
-import { Id } from './id'
-import { dateRangeOrder } from './pagination'
-
-/** Một báo cáo phủ tối đa một năm, nên số dòng trả về có giới hạn mà không cần phân trang. */
-export const SALES_REPORT_MAX_DAYS = 366
+import { periodFields, withPeriodRules } from './report-period'
 
 export const TOP_PRODUCTS_LIMIT = 20
-
-const periodFields = {
-  /** Ngày giờ Việt Nam, tính cả hai đầu. */
-  from: z.iso.date(),
-  to: z.iso.date(),
-  /** Bỏ trống: mọi cửa hàng. */
-  storeId: Id.optional(),
-}
-
-const periodLength: [
-  check: (period: { from: string; to: string }) => boolean,
-  params: { path: string[]; error: string },
-] = [
-  ({ from, to }) => vnDayRange(to).end - vnDayRange(from).start <= SALES_REPORT_MAX_DAYS * DAY_MS,
-  { path: ['to'], error: `Kỳ báo cáo tối đa ${String(SALES_REPORT_MAX_DAYS)} ngày` },
-]
 
 export const SalesReportGroup = z.enum(['day', 'month', 'store'])
 
 export type SalesReportGroup = z.infer<typeof SalesReportGroup>
 
 /** F7: báo cáo bán hàng. Chỉ Admin (R12). */
-export const SalesReportQuery = z
-  .object({ ...periodFields, groupBy: SalesReportGroup.default('day') })
-  .refine(...dateRangeOrder)
-  .refine(...periodLength)
+export const SalesReportQuery = withPeriodRules(
+  z.object({ ...periodFields, groupBy: SalesReportGroup.default('day') }),
+)
 
 export type SalesReportQuery = z.infer<typeof SalesReportQuery>
 
-export const TopProductsQuery = z
-  .object(periodFields)
-  .refine(...dateRangeOrder)
-  .refine(...periodLength)
+export const TopProductsQuery = withPeriodRules(z.object(periodFields))
 
 export type TopProductsQuery = z.infer<typeof TopProductsQuery>
 

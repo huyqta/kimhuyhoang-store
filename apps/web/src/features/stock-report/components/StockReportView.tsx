@@ -11,6 +11,7 @@ import { Tabs } from '../../../components/ui/tabs'
 import { t } from '../../../i18n/vi'
 import { useCurrentUser } from '../../auth/queries'
 import { useCategories } from '../../categories/queries'
+import { DebtReportTab } from '../../debt-report/components/DebtReportTab'
 import { SalesReportTab } from '../../sales-report/components/SalesReportTab'
 import { useStoreChoices } from '../../stores/queries'
 import {
@@ -78,7 +79,7 @@ function LowStockTab({ filters }: Readonly<{ filters: StockReportFilters }>) {
 
 /**
  * F7: trang Báo cáo. Nhân viên chỉ thấy tồn của kho cửa hàng đang làm việc, không có giá vốn, báo cáo
- * theo kỳ và báo cáo bán hàng (R12).
+ * theo kỳ, báo cáo bán hàng và công nợ (R12).
  */
 export function StockReportView() {
   const isAdmin = useCurrentUser().data?.role === 'ADMIN'
@@ -106,7 +107,7 @@ export function StockReportView() {
         stores={isAdmin ? stores : null}
         warehouses={choosable}
         categories={categories}
-        storeOnly={openTab === t.salesReport.tab}
+        storeOnly={openTab === t.salesReport.tab || openTab === t.debtReport.tab}
       />
       <Tabs
         label={t.stockReport.tabs}
@@ -122,6 +123,7 @@ export function StockReportView() {
             ? [
                 { title: t.stockReport.movementTab, content: <MovementTab filters={filters} /> },
                 { title: t.salesReport.tab, content: <SalesReportTab storeId={filters.storeId} /> },
+                { title: t.debtReport.tab, content: <DebtReportTab storeId={filters.storeId} /> },
               ]
             : []),
         ]}

@@ -2,7 +2,7 @@
 
 import {
   formatMoney,
-  SALES_REPORT_MAX_DAYS,
+  REPORT_MAX_DAYS,
   SalesReportGroup,
   SalesReportQuery,
   TOP_PRODUCTS_LIMIT,
@@ -102,7 +102,7 @@ export function SalesReportTab({ storeId }: Readonly<{ storeId: string | undefin
           <TopProductsTable filters={filters} />
         </>
       ) : (
-        <p className="text-muted">{text.invalidPeriod(SALES_REPORT_MAX_DAYS)}</p>
+        <p className="text-muted">{text.invalidPeriod(REPORT_MAX_DAYS)}</p>
       )}
     </>
   )
