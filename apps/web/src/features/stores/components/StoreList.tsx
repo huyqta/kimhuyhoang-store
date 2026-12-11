@@ -8,13 +8,16 @@ import { Badge } from '../../../components/ui/badge'
 import { Button } from '../../../components/ui/button'
 import { FormDialog } from '../../../components/ui/form-dialog'
 import { IconButton } from '../../../components/ui/icon-button'
+import { lazyForm } from '../../../components/ui/lazy-form'
 import { ToggleActiveButton } from '../../../components/ui/toggle-active-button'
 import { LoadError } from '../../../components/ui/load-error'
 import { Loading } from '../../../components/ui/loading'
 import { t } from '../../../i18n/vi'
 import { useStores, useToggleStoreActive, useWarehouses } from '../queries'
-import { CreateStoreForm, EditStoreForm } from './StoreForms'
 import { WarehouseList } from './WarehouseList'
+
+const CreateStoreForm = lazyForm(async () => (await import('./StoreForms')).CreateStoreForm)
+const EditStoreForm = lazyForm(async () => (await import('./StoreForms')).EditStoreForm)
 
 function StoreSection({ store, warehouses }: Readonly<{ store: Store; warehouses: Warehouse[] }>) {
   const headingId = useId()

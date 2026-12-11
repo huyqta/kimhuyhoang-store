@@ -13,7 +13,7 @@ import { useCurrentUser } from '../../auth/queries'
 import { DebtorList } from '../../debt/components/DebtorList'
 import { useAllCustomers } from '../queries'
 import { customerColumns } from './CustomerColumns'
-import { CreateCustomerForm } from './CustomerForms'
+import { CreateCustomerForm } from './LazyCustomerForms'
 
 const searchTextOf = (customer: Customer) =>
   `${customer.code} ${customer.name} ${customer.phone} ${customer.address}`

@@ -5,8 +5,8 @@ import { useState } from 'react'
 import { Button } from '../../../components/ui/button'
 import { FormDialog } from '../../../components/ui/form-dialog'
 import { t } from '../../../i18n/vi'
-import { CreateCustomerForm } from './CustomerForms'
 import { CustomerSearch } from './CustomerSearch'
+import { CreateCustomerForm } from './LazyCustomerForms'
 
 interface PickerProps {
   /** `null`: khách lẻ. */

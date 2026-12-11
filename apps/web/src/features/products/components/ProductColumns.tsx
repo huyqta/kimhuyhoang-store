@@ -16,14 +16,16 @@ import { buttonClass } from '../../../components/ui/button'
 import { Confirm } from '../../../components/ui/confirm'
 import { FormDialog } from '../../../components/ui/form-dialog'
 import { IconButton } from '../../../components/ui/icon-button'
+import { lazyForm } from '../../../components/ui/lazy-form'
 import { Tabs } from '../../../components/ui/tabs'
 import { ToggleActiveButton } from '../../../components/ui/toggle-active-button'
 import { t } from '../../../i18n/vi'
 import { useDeleteProduct, useToggleProductActive } from '../queries'
-import { EditProductForm } from './ProductForms'
 import { ProductImage } from './ProductImage'
 import { ProductImageField } from './ProductImageField'
-import { StorePricesForm } from './StorePricesForm'
+
+const EditProductForm = lazyForm(async () => (await import('./ProductForms')).EditProductForm)
+const StorePricesForm = lazyForm(async () => (await import('./StorePricesForm')).StorePricesForm)
 
 function DeleteConfirm({ product, onDone }: Readonly<{ product: Product; onDone: () => void }>) {
   const remove = useDeleteProduct(product.id)
