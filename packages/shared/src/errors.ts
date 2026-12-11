@@ -5,6 +5,7 @@ export const ErrorCode = {
   Forbidden: 'FORBIDDEN',
   NotFound: 'NOT_FOUND',
   InsufficientStock: 'INSUFFICIENT_STOCK',
+  OpeningStockExists: 'OPENING_STOCK_EXISTS',
   DebtLimitExceeded: 'DEBT_LIMIT_EXCEEDED',
   DebtCustomerRequired: 'DEBT_CUSTOMER_REQUIRED',
   DocumentCompleted: 'DOCUMENT_COMPLETED',

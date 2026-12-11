@@ -9,6 +9,7 @@ export type Statements = [BatchItem<'sqlite'>, ...BatchItem<'sqlite'>[]]
 // Chuỗi trong RAISE(ABORT, …) của trigger trùng với mã lỗi.
 const TRIGGER_ERRORS = [
   { code: ErrorCode.InsufficientStock, message: 'Không đủ tồn kho' },
+  { code: ErrorCode.OpeningStockExists, message: 'Hàng đã khai tồn đầu kỳ ở kho này' },
   { code: ErrorCode.DocumentCompleted, message: 'Phiếu đã hoàn thành, không sửa được' },
   { code: ErrorCode.InvoiceHasPayments, message: 'Hoá đơn đã được thu nợ nên không huỷ được' },
   { code: ErrorCode.InvoiceHasReturns, message: 'Hoá đơn còn phiếu trả chưa huỷ; hãy huỷ phiếu trả trước' },

@@ -1,0 +1,1 @@
+CREATE INDEX `inventory_doc_items_by_product` ON `inventory_doc_items` (`product_id`,`doc_id`);

@@ -239,6 +239,20 @@
       "when": 1796989160277,
       "tag": "0033_add_telegram_bot",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "6",
+      "when": 1797004119661,
+      "tag": "0034_index_inventory_doc_items_by_product",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "6",
+      "when": 1797004120659,
+      "tag": "0035_block_duplicate_opening_stock",
+      "breakpoints": true
     }
   ]
 }
