@@ -13,7 +13,7 @@ interface FilterBarProps {
   stores: StoreChoices['items'] | null
   warehouses: StockReportWarehouses['items']
   categories: CategoryRow[]
-  /** Báo cáo bán hàng chỉ lọc theo cửa hàng. */
+  /** Báo cáo bán hàng và công nợ chỉ lọc theo cửa hàng. */
   storeOnly: boolean
 }
 

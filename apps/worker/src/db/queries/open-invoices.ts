@@ -1,4 +1,6 @@
-import { type SQL, sql } from 'drizzle-orm'
+import { asc, type SQL, sql } from 'drizzle-orm'
+import type { Database } from '../client'
+import { stores } from '../schema/stores'
 
 /**
  * Phần còn nợ của hoá đơn `i`: phần ghi nợ trừ tiền đã thu bằng các phiếu chưa huỷ, trừ phần đã bù
@@ -75,4 +77,33 @@ export function openDebtByStore(customerIds: string[]) {
     JOIN stores AS s ON s.id = o.store_id
     GROUP BY o.customer_id, o.store_id
     ORDER BY s.name, o.store_id`
+}
+
+/**
+ * F7: phần chưa trả của từng cửa hàng, chia theo tuổi từng hoá đơn. `starts` là thời điểm bán sớm
+ * nhất còn thuộc từng nhóm. Đi từ khách đang nợ nên không quét hoá đơn đã trả xong; số 0 viết thẳng
+ * để dùng được partial index `customers_in_debt`.
+ */
+export function openDebtByAge(
+  db: Database,
+  starts: { UP_TO_30: number; FROM_31_TO_60: number },
+  storeId?: string,
+) {
+  // Dấu `+` không cho dùng index theo cửa hàng: nếu không, lọc một cửa hàng sẽ quét mọi hoá đơn.
+  const atStore = storeId ? sql`AND +i.store_id = ${storeId}` : sql``
+  const debtors = sql`i.customer_id IN (SELECT id FROM customers WHERE debt_balance > 0) ${atStore}`
+  const { UP_TO_30: recent, FROM_31_TO_60: older } = starts
+  const remainingWhere = (condition: SQL) => sql<number>`sum(iif(${condition}, o.remaining, 0))`
+  return db
+    .select({
+      storeId: stores.id,
+      storeName: stores.name,
+      upTo30: remainingWhere(sql`o.sold_at >= ${recent}`).as('up_to_30'),
+      from31To60: remainingWhere(sql`o.sold_at < ${recent} AND o.sold_at >= ${older}`).as('from_31_to_60'),
+      over60: remainingWhere(sql`o.sold_at < ${older}`).as('over_60'),
+    })
+    .from(sql`(${openInvoicesWhere(debtors)}) AS o`)
+    .innerJoin(stores, sql`${stores.id} = o.store_id`)
+    .groupBy(stores.id)
+    .orderBy(asc(stores.name), asc(stores.id))
 }

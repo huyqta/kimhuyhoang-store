@@ -21,12 +21,16 @@ export function Tabs({ label, tabs, defaultTab, onSelect }: Readonly<TabsProps>)
       {...(onSelect && { onValueChange: onSelect })}
       className="flex flex-col gap-4"
     >
-      <Radix.List aria-label={label} className="flex border-b border-line">
+      {/* Màn hẹp không đủ chỗ thì cuộn ngang, chữ không xuống dòng. Đường kẻ vẽ bằng bóng để không bị cắt. */}
+      <Radix.List
+        aria-label={label}
+        className="flex overflow-x-auto shadow-[inset_0_-1px_0_var(--color-line)]"
+      >
         {tabs.map(({ title }) => (
           <Radix.Trigger
             key={title}
             value={title}
-            className="-mb-px h-10 flex-1 cursor-pointer border-b-2 border-transparent px-2 text-sm font-medium text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-brand data-[state=active]:border-brand-accent data-[state=active]:text-brand touch:h-11"
+            className="h-10 min-w-max flex-1 cursor-pointer border-b-2 border-transparent px-3 text-sm font-medium whitespace-nowrap text-muted hover:text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand data-[state=active]:border-brand-accent data-[state=active]:text-brand touch:h-11"
           >
             {title}
           </Radix.Trigger>

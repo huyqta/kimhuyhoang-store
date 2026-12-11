@@ -7,6 +7,7 @@ import { registerDashboardRoutes } from './routes/dashboard'
 import { registerDebtRoutes } from './routes/debt'
 import { registerDebtAdjustmentRoutes } from './routes/debt-adjustments'
 import { registerDebtPaymentRoutes } from './routes/debt-payments'
+import { registerDebtReportRoutes } from './routes/debt-report'
 import { registerDocsRoutes } from './routes/docs'
 import { registerExportDocRoutes } from './routes/export-docs'
 import { registerImportDocRoutes } from './routes/import-docs'
@@ -54,6 +55,7 @@ registerCustomerRoutes(app)
 registerDebtRoutes(app)
 registerDebtAdjustmentRoutes(app)
 registerDebtPaymentRoutes(app)
+registerDebtReportRoutes(app)
 registerSettingsRoutes(app)
 registerInvoiceRoutes(app)
 registerPosRoutes(app)

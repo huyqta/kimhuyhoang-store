@@ -1,18 +1,31 @@
 import type { Debtor } from './schemas/debt'
-import { toVnDateString } from './time'
-
-const DAY_MS = 86_400_000
+import { DAY_MS, toVnDateString, vnDayRange } from './time'
 
 /** F8: nhóm tuổi nợ, theo thứ tự từ mới tới cũ. */
 export const DEBT_AGES = ['UP_TO_30', 'FROM_31_TO_60', 'OVER_60'] as const
 
 export type DebtAge = (typeof DEBT_AGES)[number]
 
+/** Số ngày tuổi lớn nhất của hai nhóm đầu. */
+const MAX_DAYS = { UP_TO_30: 30, FROM_31_TO_60: 60 }
+
+/**
+ * Thời điểm bán sớm nhất còn thuộc từng nhóm, để xếp tuổi ngay trong SQL; bán trước cả hai mốc là
+ * `OVER_60`.
+ */
+export function debtAgeStarts(now: number): Record<keyof typeof MAX_DAYS, number> {
+  const today = vnDayRange(toVnDateString(now)).start
+  return {
+    UP_TO_30: today - MAX_DAYS.UP_TO_30 * DAY_MS,
+    FROM_31_TO_60: today - MAX_DAYS.FROM_31_TO_60 * DAY_MS,
+  }
+}
+
 /** Tuổi nợ đếm theo ngày Việt Nam, từ ngày bán: 0–30, 31–60, trên 60 ngày. */
 export function debtAge(soldAt: number, now: number): DebtAge {
-  const days = (Date.parse(toVnDateString(now)) - Date.parse(toVnDateString(soldAt))) / DAY_MS
-  if (days <= 30) return 'UP_TO_30'
-  return days <= 60 ? 'FROM_31_TO_60' : 'OVER_60'
+  const starts = debtAgeStarts(now)
+  if (soldAt >= starts.UP_TO_30) return 'UP_TO_30'
+  return soldAt >= starts.FROM_31_TO_60 ? 'FROM_31_TO_60' : 'OVER_60'
 }
 
 /**

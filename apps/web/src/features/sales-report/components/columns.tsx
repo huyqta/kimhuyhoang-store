@@ -1,6 +1,5 @@
 import {
   formatCount,
-  formatMoney,
   formatQuantity,
   formatVnDate,
   type SalesReport,
@@ -9,6 +8,7 @@ import {
   vnDayRange,
 } from '@kimhuyhoang/shared'
 import type { DataColumn } from '../../../components/layout/data-table'
+import { numberColumn } from '../../../components/layout/number-column'
 import { Badge } from '../../../components/ui/badge'
 import { t } from '../../../i18n/vi'
 
@@ -22,15 +22,6 @@ function labelOf(row: SalesRow, groupBy: SalesReportGroup): string {
   if (groupBy === 'store') return row.storeName ?? ''
   if (groupBy === 'month') return `${row.key.slice(5)}/${row.key.slice(0, 4)}`
   return formatVnDate(vnDayRange(row.key).start)
-}
-
-function numberColumn<Row>(
-  id: string,
-  header: string,
-  valueOf: (row: Row) => number,
-  format: (value: number) => string = formatMoney,
-): DataColumn<Row> {
-  return { id, header, cell: (row) => format(valueOf(row)), sortValue: valueOf, numeric: true }
 }
 
 export function salesColumns(groupBy: SalesReportGroup): DataColumn<SalesRow>[] {

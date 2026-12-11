@@ -124,6 +124,8 @@ export const customerDebtLedger = sqliteTable(
   },
   (table) => [
     index('customer_debt_ledger_by_customer').on(table.customerId, table.createdAt),
+    // Báo cáo công nợ đọc bút toán của một kỳ theo từng cửa hàng.
+    index('customer_debt_ledger_by_store').on(table.storeId, table.createdAt),
     check(
       'customer_debt_ledger_amount_valid',
       sql`typeof(${bare(table.amount)}) = 'integer' AND ${bare(table.amount)} <> 0`,

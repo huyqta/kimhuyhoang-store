@@ -90,6 +90,11 @@
   - Doanh thu = tổng hoá đơn bán (theo ngày bán) − tổng phiếu trả (theo ngày lập phiếu), nên một ngày có thể âm. Chỉ tính chứng từ chưa huỷ.
   - Giá vốn lấy giá lưu trên từng dòng hoá đơn (R6), làm tròn về đồng ở từng dòng, đã trừ phần hàng trả. Lãi gộp = doanh thu − giá vốn.
   - Top 20 hàng bán chạy xếp theo tiền hàng (đã trừ hàng trả và giảm giá dòng, chưa trừ giảm giá cả đơn), kèm số lượng; hàng bị trả hết hoặc trả nhiều hơn bán trong kỳ không được liệt kê.
+- Báo cáo công nợ: nợ phải thu theo cửa hàng và tuổi nợ; nợ phát sinh và thu nợ trong kỳ.
+  - Chỉ Admin. Lọc được theo cửa hàng.
+  - Tổng nợ phải thu bằng tổng dư nợ của mọi khách (R11). Nợ không gắn hoá đơn (điều chỉnh) hiện riêng, không có tuổi và cửa hàng; lọc một cửa hàng thì chỉ tính hoá đơn còn nợ ở đó.
+  - Tuổi nợ (0–30, 31–60, trên 60 ngày) tính theo từng hoá đơn, đếm ngày theo giờ Việt Nam từ ngày bán. Vì vậy số theo tuổi khác danh sách khách đang nợ, nơi cả khách được xếp theo hoá đơn cũ nhất.
+  - Biến động trong kỳ lấy từ sổ công nợ, theo ngày ghi sổ và cửa hàng ghi bút toán (thu nợ: cửa hàng thu tiền): phát sinh nợ, thu nợ, trả hàng trừ nợ, điều chỉnh. Huỷ chứng từ trừ vào đúng cột đó, ở kỳ diễn ra việc huỷ (R5). Kỳ tối đa 366 ngày.
 - Danh sách hàng dưới mức tồn tối thiểu: hàng đang kinh doanh có tổng tồn của các kho đang lọc thấp hơn tồn tối thiểu.
 - Xuất các báo cáo ra Excel (tạo file trên trình duyệt).
 - Màn Tổng quan: số liệu hôm nay (giờ Việt Nam).
