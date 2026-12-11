@@ -1,5 +1,7 @@
 import {
   LowStockList,
+  StockMovementReport,
+  StockMovementReportQuery,
   StockReport,
   StockReportQuery,
   StockReportWarehouses,
@@ -7,7 +9,13 @@ import {
   StockValueQuery,
 } from '@kimhuyhoang/shared'
 import type { App } from '../../create-app'
-import { getStockValue, listLowStock, listReportWarehouses, listStock } from '../../services/stock-report'
+import {
+  getStockValue,
+  listLowStock,
+  listReportWarehouses,
+  listStock,
+  listStockMovementReport,
+} from '../../services/stock-report'
 import { defineRoute } from '../define-route'
 
 // F7: mọi người đã đăng nhập xem được; phạm vi và cột giá vốn theo vai trò (R12).
@@ -49,6 +57,20 @@ const lowStockRoute = defineRoute({
   },
 })
 
+const movementsRoute = defineRoute({
+  method: 'get',
+  path: '/stock-report/movements',
+  auth: 'admin',
+  request: { query: StockMovementReportQuery },
+  responses: {
+    200: {
+      content: { 'application/json': { schema: StockMovementReport } },
+      description: 'Xuất – nhập – tồn theo kỳ',
+    },
+    ...notFound,
+  },
+})
+
 const warehousesRoute = defineRoute({
   method: 'get',
   path: '/stock-report/warehouses',
@@ -67,6 +89,9 @@ export function registerStockReportRoutes(app: App): void {
   )
   app.openapi(lowStockRoute, async (c) =>
     c.json(await listLowStock(c.var.deps, c.var.actor, c.req.valid('query')), 200),
+  )
+  app.openapi(movementsRoute, async (c) =>
+    c.json(await listStockMovementReport(c.var.deps, c.var.actor, c.req.valid('query')), 200),
   )
   app.openapi(warehousesRoute, async (c) => c.json(await listReportWarehouses(c.var.deps, c.var.actor), 200))
 }

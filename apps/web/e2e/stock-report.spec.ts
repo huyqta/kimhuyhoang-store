@@ -63,6 +63,16 @@ test('Admin lọc báo cáo tồn và thấy giá trị; nhân viên không th�
   await page.getByRole('tab', { name: t.stockReport.lowStockTab }).click()
   await expect(stockRow(page, t.stockReport.lowStockTab)).toContainText('10 cái')
 
+  await page.getByRole('tab', { name: t.stockReport.movementTab }).click()
+  // Kỳ mặc định là đầu tháng đến hôm nay: tồn đầu 0, nhập 5, xuất 0, tồn cuối 5.
+  await expect(stockRow(page, t.stockReport.movementTab).getByRole('cell')).toContainText([
+    PRODUCT,
+    '0 cái',
+    '5 cái',
+    '0 cái',
+    '5 cái',
+  ])
+
   await page.getByRole('button', { name: t.auth.logout }).click()
   await logIn(page, ACCOUNTS.twoStores.username)
   await pickStore(page, STORES.second.name)
@@ -73,6 +83,7 @@ test('Admin lọc báo cáo tồn và thấy giá trị; nhân viên không th�
   await expect(table.getByRole('columnheader', { name: t.stockReport.columns.costPrice })).toHaveCount(0)
   await expect(page.getByRole('region', { name: t.stockReport.totalValue })).toHaveCount(0)
   await expect(page.getByLabel(t.stockReport.store, { exact: true })).toHaveCount(0)
+  await expect(page.getByRole('tab', { name: t.stockReport.movementTab })).toHaveCount(0)
 
   // Spec chạy sau đòi danh sách hàng đang kinh doanh trống và đếm đúng số nhóm hàng: dọn dữ liệu.
   await page.getByRole('button', { name: t.auth.logout }).click()

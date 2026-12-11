@@ -1,4 +1,4 @@
-import type { StockReportQuery } from '@kimhuyhoang/shared'
+import type { StockMovementReportQuery, StockReportQuery } from '@kimhuyhoang/shared'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { api } from '../../lib/api/client'
 import { unwrap } from '../../lib/api/errors'
@@ -38,6 +38,24 @@ export function useStockValue(filters: StockReportFilters) {
     queryKey: [...reportKey, 'value', queryOf(filters)],
     queryFn: async () =>
       unwrap(await api.GET('/api/v1/stock-report/total-value', { params: { query: queryOf(filters) } })),
+    placeholderData: keepPreviousData,
+  })
+}
+
+export type Period = Pick<StockMovementReportQuery, 'from' | 'to'>
+
+export function useStockMovements(filters: StockReportFilters, period: Period) {
+  return useQuery({
+    queryKey: [...reportKey, 'movements', queryOf(filters), period],
+    queryFn: () =>
+      fetchAllPages(async (cursor, limit) => {
+        const { params } = pageParams(filters, cursor, limit)
+        return unwrap(
+          await api.GET('/api/v1/stock-report/movements', {
+            params: { query: { ...params.query, ...period } },
+          }),
+        )
+      }),
     placeholderData: keepPreviousData,
   })
 }

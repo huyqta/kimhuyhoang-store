@@ -20,6 +20,7 @@ import {
   useStockValue,
 } from '../queries'
 import { LOW_STOCK_PARAM } from '../links'
+import { MovementTab } from './MovementTab'
 import { lowStockColumns, searchTextOf, stockColumns } from './StockColumns'
 import { StockReportFilterBar } from './StockReportFilterBar'
 
@@ -74,7 +75,10 @@ function LowStockTab({ filters }: Readonly<{ filters: StockReportFilters }>) {
   )
 }
 
-/** F7: tồn hiện tại theo kho. Nhân viên chỉ thấy kho của cửa hàng đang làm việc, không có giá vốn (R12). */
+/**
+ * F7: tồn hiện tại theo kho. Nhân viên chỉ thấy kho của cửa hàng đang làm việc, không có giá vốn và báo
+ * cáo theo kỳ (R12).
+ */
 export function StockReportView() {
   const isAdmin = useCurrentUser().data?.role === 'ADMIN'
   const stores = useStoreChoices().data?.items ?? []
@@ -110,6 +114,9 @@ export function StockReportView() {
             content: <StockTab filters={filters} showCost={isAdmin} />,
           },
           { title: t.stockReport.lowStockTab, content: <LowStockTab filters={filters} /> },
+          ...(isAdmin
+            ? [{ title: t.stockReport.movementTab, content: <MovementTab filters={filters} /> }]
+            : []),
         ]}
       />
     </>

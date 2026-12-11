@@ -1,4 +1,5 @@
 export { listLowStock, summarizeLowStock } from './low-stock'
+export { listStockMovementReport } from './movements'
 export { listStock } from './stock'
 export { getStockValue } from './value'
 export { listReportWarehouses } from './warehouses'
