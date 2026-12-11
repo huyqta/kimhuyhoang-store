@@ -11,6 +11,7 @@ import { Tabs } from '../../../components/ui/tabs'
 import { t } from '../../../i18n/vi'
 import { useCurrentUser } from '../../auth/queries'
 import { useCategories } from '../../categories/queries'
+import { SalesReportTab } from '../../sales-report/components/SalesReportTab'
 import { useStoreChoices } from '../../stores/queries'
 import {
   type StockReportFilters,
@@ -76,8 +77,8 @@ function LowStockTab({ filters }: Readonly<{ filters: StockReportFilters }>) {
 }
 
 /**
- * F7: tồn hiện tại theo kho. Nhân viên chỉ thấy kho của cửa hàng đang làm việc, không có giá vốn và báo
- * cáo theo kỳ (R12).
+ * F7: trang Báo cáo. Nhân viên chỉ thấy tồn của kho cửa hàng đang làm việc, không có giá vốn, báo cáo
+ * theo kỳ và báo cáo bán hàng (R12).
  */
 export function StockReportView() {
   const isAdmin = useCurrentUser().data?.role === 'ADMIN'
@@ -87,6 +88,7 @@ export function StockReportView() {
   const categories = useMemo(() => flattenCategoryTree(categoryRows ?? []), [categoryRows])
   const [chosen, setChosen] = useState(NO_FILTERS)
   const openLowStock = useSearchParams().get('tab') === LOW_STOCK_PARAM
+  const [openTab, setOpenTab] = useState<string>()
 
   const choosable = (warehouses ?? []).filter((w) => !chosen.storeId || w.storeId === chosen.storeId)
   // Vừa đổi cửa hàng đang làm việc: bỏ kho không còn trong danh sách, nếu không API báo không tìm thấy.
@@ -104,10 +106,12 @@ export function StockReportView() {
         stores={isAdmin ? stores : null}
         warehouses={choosable}
         categories={categories}
+        storeOnly={openTab === t.salesReport.tab}
       />
       <Tabs
         label={t.stockReport.tabs}
         defaultTab={openLowStock ? t.stockReport.lowStockTab : undefined}
+        onSelect={setOpenTab}
         tabs={[
           {
             title: t.stockReport.stockTab,
@@ -115,7 +119,10 @@ export function StockReportView() {
           },
           { title: t.stockReport.lowStockTab, content: <LowStockTab filters={filters} /> },
           ...(isAdmin
-            ? [{ title: t.stockReport.movementTab, content: <MovementTab filters={filters} /> }]
+            ? [
+                { title: t.stockReport.movementTab, content: <MovementTab filters={filters} /> },
+                { title: t.salesReport.tab, content: <SalesReportTab storeId={filters.storeId} /> },
+              ]
             : []),
         ]}
       />

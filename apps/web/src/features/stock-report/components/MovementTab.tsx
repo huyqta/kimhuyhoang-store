@@ -1,18 +1,12 @@
 'use client'
 
-import { StockMovementReportQuery, toVnDateString, vnMonthRange } from '@kimhuyhoang/shared'
+import { StockMovementReportQuery } from '@kimhuyhoang/shared'
 import { useState } from 'react'
 import { DataTable } from '../../../components/layout/data-table'
-import { DateInput } from '../../../components/ui/date-input'
+import { type Period, PeriodInputs, thisMonth } from '../../../components/ui/period-inputs'
 import { t } from '../../../i18n/vi'
-import { type Period, type StockReportFilters, useStockMovements } from '../queries'
+import { type StockReportFilters, useStockMovements } from '../queries'
 import { movementColumns, searchTextOf } from './StockColumns'
-
-/** Mặc định: từ đầu tháng đến hôm nay (giờ Việt Nam). */
-function thisMonth(): Period {
-  const now = Date.now()
-  return { from: vnMonthRange(now).from, to: toVnDateString(now) }
-}
 
 function MovementTable({ filters, period }: Readonly<{ filters: StockReportFilters; period: Period }>) {
   const { data, error, refetch, isPlaceholderData } = useStockMovements(filters, period)
@@ -40,20 +34,7 @@ export function MovementTab({ filters }: Readonly<{ filters: StockReportFilters 
   return (
     <>
       <div className="flex flex-wrap gap-3">
-        <DateInput
-          label={t.stockReport.from}
-          value={period.from}
-          onCommit={(from) => {
-            setPeriod({ ...period, from })
-          }}
-        />
-        <DateInput
-          label={t.stockReport.to}
-          value={period.to}
-          onCommit={(to) => {
-            setPeriod({ ...period, to })
-          }}
-        />
+        <PeriodInputs period={period} onChange={setPeriod} />
       </div>
       {StockMovementReportQuery.safeParse(period).success ? (
         <MovementTable filters={filters} period={period} />

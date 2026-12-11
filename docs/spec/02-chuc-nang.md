@@ -86,6 +86,10 @@
   - Số liệu cộng trên các kho đang lọc, lấy thẳng từ sổ kho: chuyển kho giữa hai kho cùng trong phạm vi tính cả xuất lẫn nhập, bút toán đảo của chứng từ huỷ cũng vậy.
   - Chỉ liệt kê hàng có tồn đầu kỳ khác 0 hoặc có phát sinh trong kỳ, gồm cả hàng ngừng kinh doanh.
 - Báo cáo bán hàng: doanh thu, giá vốn, lãi gộp theo ngày / tháng / cửa hàng; top hàng bán chạy.
+  - Chỉ Admin. Kỳ là ngày giờ Việt Nam, tính cả hai đầu, tối đa 366 ngày; lọc được theo cửa hàng.
+  - Doanh thu = tổng hoá đơn bán (theo ngày bán) − tổng phiếu trả (theo ngày lập phiếu), nên một ngày có thể âm. Chỉ tính chứng từ chưa huỷ.
+  - Giá vốn lấy giá lưu trên từng dòng hoá đơn (R6), làm tròn về đồng ở từng dòng, đã trừ phần hàng trả. Lãi gộp = doanh thu − giá vốn.
+  - Top 20 hàng bán chạy xếp theo tiền hàng (đã trừ hàng trả và giảm giá dòng, chưa trừ giảm giá cả đơn), kèm số lượng; hàng bị trả hết hoặc trả nhiều hơn bán trong kỳ không được liệt kê.
 - Danh sách hàng dưới mức tồn tối thiểu: hàng đang kinh doanh có tổng tồn của các kho đang lọc thấp hơn tồn tối thiểu.
 - Xuất các báo cáo ra Excel (tạo file trên trình duyệt).
 - Màn Tổng quan: số liệu hôm nay (giờ Việt Nam).

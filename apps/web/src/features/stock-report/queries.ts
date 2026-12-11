@@ -1,5 +1,6 @@
-import type { StockMovementReportQuery, StockReportQuery } from '@kimhuyhoang/shared'
+import type { StockReportQuery } from '@kimhuyhoang/shared'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import type { Period } from '../../components/ui/period-inputs'
 import { api } from '../../lib/api/client'
 import { unwrap } from '../../lib/api/errors'
 import { fetchAllPages } from '../../lib/api/fetch-all'
@@ -41,8 +42,6 @@ export function useStockValue(filters: StockReportFilters) {
     placeholderData: keepPreviousData,
   })
 }
-
-export type Period = Pick<StockMovementReportQuery, 'from' | 'to'>
 
 export function useStockMovements(filters: StockReportFilters, period: Period) {
   return useQuery({

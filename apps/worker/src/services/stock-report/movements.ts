@@ -1,8 +1,8 @@
 import { type StockMovementReport, type StockMovementReportQuery, vnDayRange } from '@kimhuyhoang/shared'
 import { stockMovementReportQuery } from '../../db/queries/stock-movement-report'
 import { decodeIdCursor, toPage } from '../../lib/cursor'
-import type { Actor, ServiceDeps } from '../deps'
-import { filterFor, requireAdmin } from './scope'
+import { type Actor, requireAdmin, type ServiceDeps } from '../deps'
+import { filterFor } from './scope'
 
 /** F7: tồn đầu kỳ, nhập, xuất, tồn cuối kỳ của từng hàng, tính từ sổ kho (R1). */
 export async function listStockMovementReport(

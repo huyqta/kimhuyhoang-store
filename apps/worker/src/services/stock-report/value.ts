@@ -4,8 +4,8 @@ import { stockLineClauses, stockValueSum } from '../../db/queries/stock-report'
 import { products } from '../../db/schema/catalog'
 import { stock } from '../../db/schema/stock'
 import { warehouses } from '../../db/schema/stores'
-import type { Actor, ServiceDeps } from '../deps'
-import { filterFor, requireAdmin } from './scope'
+import { type Actor, requireAdmin, type ServiceDeps } from '../deps'
+import { filterFor } from './scope'
 
 /** F7: tổng giá trị tồn khớp bộ lọc, tính bằng SQL trên đúng các dòng của báo cáo tồn (R1). */
 export async function getStockValue(
