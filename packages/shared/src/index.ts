@@ -183,6 +183,7 @@ export {
   DebtPaymentMethod,
   DebtPaymentReceipt,
 } from './schemas/debt-payments'
+export { Dashboard, SalesSummary, StoreComparison } from './schemas/dashboard'
 export { DbCheck, Health } from './schemas/system'
 export { normalizeVietnamese } from './text'
 export { newUuid } from './uuid'

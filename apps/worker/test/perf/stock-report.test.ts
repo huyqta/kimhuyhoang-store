@@ -3,6 +3,7 @@ import { eq } from 'drizzle-orm'
 import { beforeAll, describe, expect, it } from 'vitest'
 import {
   lowStockClauses,
+  lowStockCountQuery,
   type StockReportFilter,
   stockLineClauses,
   stockWarehouse,
@@ -101,5 +102,11 @@ describe('hiệu năng báo cáo tồn kho với 10.000 mặt hàng', () => {
 
     expect(result.found).toBe(PAGE)
     expect(result.rowsRead).toBeLessThanOrEqual(PAGE * 8)
+  })
+
+  it('đếm hàng sắp hết cho màn Tổng quan đọc tối đa vài dòng mỗi mặt hàng', async () => {
+    const result = await run(lowStockCountQuery(db, {}).toSQL())
+
+    expect(result.rowsRead).toBeLessThanOrEqual(PRODUCT_COUNT * 3)
   })
 })

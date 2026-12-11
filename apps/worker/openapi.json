@@ -3696,6 +3696,113 @@
           "stock",
           "isActive"
         ]
+      },
+      "Dashboard": {
+        "type": "object",
+        "properties": {
+          "revenue": {
+            "type": "integer"
+          },
+          "invoiceCount": {
+            "type": "integer"
+          },
+          "returnTotal": {
+            "type": "integer"
+          },
+          "totalDebt": {
+            "type": "integer"
+          },
+          "lowStockCount": {
+            "type": "integer"
+          },
+          "lowStock": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "unit": {
+                  "type": "string"
+                },
+                "categoryId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "quantity": {
+                  "type": "integer"
+                },
+                "minStock": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "id",
+                "code",
+                "name",
+                "unit",
+                "categoryId",
+                "quantity",
+                "minStock"
+              ]
+            }
+          }
+        },
+        "required": [
+          "revenue",
+          "invoiceCount",
+          "returnTotal",
+          "totalDebt",
+          "lowStockCount",
+          "lowStock"
+        ]
+      },
+      "StoreComparison": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "revenue": {
+                  "type": "integer"
+                },
+                "invoiceCount": {
+                  "type": "integer"
+                },
+                "returnTotal": {
+                  "type": "integer"
+                },
+                "storeId": {
+                  "type": "string"
+                },
+                "storeName": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "revenue",
+                "invoiceCount",
+                "returnTotal",
+                "storeId",
+                "storeName"
+              ]
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
       }
     },
     "parameters": {}
@@ -11168,6 +11275,98 @@
           },
           "409": {
             "description": "Cửa hàng chưa có kho bán hàng",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi hệ thống",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/dashboard": {
+      "get": {
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Số liệu hôm nay",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dashboard"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi hệ thống",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/dashboard/stores": {
+      "get": {
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "So sánh doanh số hôm nay giữa các cửa hàng",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoreComparison"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền",
             "content": {
               "application/json": {
                 "schema": {

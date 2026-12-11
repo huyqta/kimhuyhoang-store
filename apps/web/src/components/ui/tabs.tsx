@@ -7,12 +7,14 @@ interface TabsProps {
   /** Tên của hàng tab, cho trình đọc màn hình. */
   label: string
   tabs: [{ title: string; content: ReactNode }, ...{ title: string; content: ReactNode }[]]
+  /** Tiêu đề tab mở sẵn (liên kết từ trang khác); mặc định tab đầu. */
+  defaultTab?: string | undefined
 }
 
 /** Nội dung tab ẩn vẫn được giữ, nên chuyển qua lại không mất chữ đang gõ. Mỗi tab tự lưu phần mình. */
-export function Tabs({ label, tabs }: Readonly<TabsProps>) {
+export function Tabs({ label, tabs, defaultTab }: Readonly<TabsProps>) {
   return (
-    <Radix.Root defaultValue={tabs[0].title} className="flex flex-col gap-4">
+    <Radix.Root defaultValue={defaultTab ?? tabs[0].title} className="flex flex-col gap-4">
       <Radix.List aria-label={label} className="flex border-b border-line">
         {tabs.map(({ title }) => (
           <Radix.Trigger

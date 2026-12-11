@@ -1,0 +1,1 @@
+CREATE INDEX `customers_in_debt` ON `customers` (`debt_balance`) WHERE "debt_balance" > 0;

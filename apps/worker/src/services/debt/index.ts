@@ -5,6 +5,7 @@ import type { Database } from '../../db/client'
 import { customerDebtLedger, customers } from '../../db/schema/customers'
 
 export { getDebtLedger } from './ledger'
+export { getTotalReceivable } from './receivable'
 
 export interface DebtEntryInput {
   customerId: string

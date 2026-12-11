@@ -85,6 +85,12 @@
 - Báo cáo bán hàng: doanh thu, giá vốn, lãi gộp theo ngày / tháng / cửa hàng; top hàng bán chạy.
 - Danh sách hàng dưới mức tồn tối thiểu: hàng đang kinh doanh có tổng tồn của các kho đang lọc thấp hơn tồn tối thiểu.
 - Xuất các báo cáo ra Excel (tạo file trên trình duyệt).
+- Màn Tổng quan: số liệu hôm nay (giờ Việt Nam).
+  - Doanh thu và số hoá đơn: hoá đơn bán chưa huỷ có ngày bán hôm nay ở cửa hàng đang làm việc; User chỉ tính hoá đơn của mình – khớp với Lịch sử bán hàng.
+  - Nút gạt "Trừ tiền hàng trả" đổi giữa tổng bán (mặc định) và doanh thu đã trừ các phiếu trả chưa huỷ lập hôm nay (có thể âm); trình duyệt nhớ lựa chọn. Với User, phiếu trả tính theo người nhập hoá đơn gốc.
+  - Tổng nợ phải thu: dư nợ của mọi khách, toàn chuỗi (R11).
+  - Hàng sắp hết: số mặt hàng và 5 dòng đầu; User tính kho của cửa hàng đang làm việc, Admin tính mọi kho.
+  - Admin xem thêm doanh thu, hàng trả và số hoá đơn hôm nay của từng cửa hàng đang hoạt động.
 
 ## F8. Công nợ khách hàng
 

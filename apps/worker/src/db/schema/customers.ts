@@ -26,6 +26,10 @@ export const customers = sqliteTable(
   (table) => [
     uniqueIndex('customers_phone').on(table.phone),
     index('customers_by_name').on(table.nameUnaccent, table.id),
+    // Tổng nợ phải thu ở màn Tổng quan chỉ đọc khách đang nợ.
+    index('customers_in_debt')
+      .on(table.debtBalance)
+      .where(sql`${bare(table.debtBalance)} > 0`),
     // Khách không có số điện thoại lưu NULL: chuỗi rỗng sẽ đụng UNIQUE.
     check('customers_phone_not_empty', sql`${bare(table.phone)} <> ''`),
     isNonNegativeInteger('customers_debt_limit_valid', table.debtLimit),
