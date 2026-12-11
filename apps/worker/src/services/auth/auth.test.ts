@@ -5,7 +5,7 @@ import { db } from '../../../test/factories/catalog'
 import { createUser, PASSWORD, sessionsOf, signIn, testDeps } from '../../../test/factories/users'
 import { auditLogs } from '../../db/schema/documents'
 import { loginAttempts, users } from '../../db/schema/users'
-import { hashSessionToken } from '../../lib/session-token'
+import { hashToken } from '../../lib/session-token'
 import {
   cleanupExpiredAuth,
   listUserSessions,
@@ -40,7 +40,7 @@ describe('đăng nhập', () => {
     })
     const [session] = await sessionsOf(user.id)
     expect(session).toMatchObject({
-      id: await hashSessionToken(result.token),
+      id: await hashToken(result.token),
       expiresAt: clock.now + 7 * DAY,
       revokedAt: null,
     })
@@ -218,7 +218,7 @@ describe('Admin quản lý phiên', () => {
     const { deps } = testDeps()
     const admin = await signIn(deps, { role: 'ADMIN' })
     const staff = await signIn(deps)
-    const sessionId = await hashSessionToken(staff.token)
+    const sessionId = await hashToken(staff.token)
 
     await revokeSession(deps, admin.actor, { userId: staff.user.id, sessionId })
 
@@ -235,7 +235,7 @@ describe('Admin quản lý phiên', () => {
     const admin = await signIn(deps, { role: 'ADMIN' })
     const staff = await signIn(deps)
     const other = await createUser()
-    const sessionId = await hashSessionToken(staff.token)
+    const sessionId = await hashToken(staff.token)
 
     await expect(revokeSession(deps, admin.actor, { userId: other.id, sessionId })).rejects.toMatchObject({
       code: ErrorCode.NotFound,

@@ -1,4 +1,4 @@
-import { Users } from 'lucide-react'
+import { KeyRound, Users } from 'lucide-react'
 import Link from 'next/link'
 import { PageHeader } from '../../components/layout/page-header'
 import { buttonClass } from '../../components/ui/button'
@@ -11,10 +11,16 @@ export default function SettingsPage() {
       <PageHeader
         title={t.nav.settings}
         actions={
-          <Link href="/settings/users/" className={buttonClass('outline')}>
-            <Users aria-hidden className="size-4" />
-            {t.users.title}
-          </Link>
+          <>
+            <Link href="/settings/api-tokens/" className={buttonClass('outline')}>
+              <KeyRound aria-hidden className="size-4" />
+              {t.apiTokens.title}
+            </Link>
+            <Link href="/settings/users/" className={buttonClass('outline')}>
+              <Users aria-hidden className="size-4" />
+              {t.users.title}
+            </Link>
+          </>
         }
       />
       <DebtSettings />

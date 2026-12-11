@@ -16,6 +16,7 @@ const createRoute = defineRoute({
   method: 'post',
   path: '/debt-payments',
   auth: 'user',
+  scopes: ['debt:write'],
   request: { body: { content: { 'application/json': { schema: CreateDebtPaymentInput } } } },
   responses: {
     200: { ...saved, description: 'Phiếu đã được lưu từ lần gửi trước' },
@@ -31,6 +32,7 @@ const openDebtRoute = defineRoute({
   method: 'get',
   path: '/customers/{id}/open-invoices',
   auth: 'user',
+  scopes: ['debt:read'],
   request: { params: IdParams },
   responses: {
     200: {

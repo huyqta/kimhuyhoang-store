@@ -45,6 +45,7 @@ D1 không có `BEGIN/COMMIT` tương tác và không có `SELECT … FOR UPDATE`
 
 - Đường dẫn `/api/v1/...`; tài liệu OpenAPI sinh tự động tại `/api/v1/openapi.json` từ schema Zod, xem bằng Swagger UI tại `/api/v1/docs`. Cả hai chỉ Admin truy cập được.
 - Ba cách xác thực: cookie phiên (web); API token `Authorization: Bearer` có scope (`stock:read`, `sales:read`, `debt:write`…); webhook riêng `/api/v1/webhooks/telegram`, `/api/v1/webhooks/zalo`.
+- API token gắn một cửa hàng và có quyền như nhân viên của cửa hàng đó (không thấy giá vốn, không gọi được route Admin); chỉ gọi được route có khai scope. Khác nhân viên ở một điểm: `sales:read` xem hoá đơn của mọi người bán trong cửa hàng. Chứng từ do token tạo đứng tên Admin đã tạo token; Admin đó bị khoá hoặc cửa hàng ngừng thì token ngừng theo.
 - Webhook Telegram kiểm tra header `X-Telegram-Bot-Api-Secret-Token`; Zalo kiểm tra chữ ký. Secret trong Worker secrets.
 - Webhook trả `200` ngay, xử lý nền bằng `ctx.waitUntil()`.
 

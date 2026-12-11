@@ -10,6 +10,10 @@
         "type": "apiKey",
         "in": "cookie",
         "name": "sid"
+      },
+      "apiToken": {
+        "type": "http",
+        "scheme": "bearer"
       }
     },
     "schemas": {
@@ -388,6 +392,159 @@
         "required": [
           "items",
           "nextCursor"
+        ]
+      },
+      "ApiTokenList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApiToken"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "ApiToken": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "products:read",
+                "stock:read",
+                "customers:read",
+                "sales:read",
+                "sales:write",
+                "debt:read",
+                "debt:write"
+              ]
+            }
+          },
+          "storeId": {
+            "type": "string"
+          },
+          "storeName": {
+            "type": "string"
+          },
+          "createdByName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "EXPIRED",
+              "REVOKED",
+              "DISABLED"
+            ]
+          },
+          "createdAt": {
+            "type": "integer"
+          },
+          "lastUsedAt": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "expiresAt": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "scopes",
+          "storeId",
+          "storeName",
+          "createdByName",
+          "status",
+          "createdAt",
+          "lastUsedAt",
+          "expiresAt"
+        ]
+      },
+      "CreatedApiToken": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "token"
+        ]
+      },
+      "CreateApiTokenInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "storeId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "products:read",
+                "stock:read",
+                "customers:read",
+                "sales:read",
+                "sales:write",
+                "debt:read",
+                "debt:write"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 7
+          },
+          "expiresInDays": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 3650
+          }
+        },
+        "required": [
+          "name",
+          "storeId",
+          "scopes",
+          "expiresInDays"
         ]
       },
       "CategoryList": {
@@ -5533,11 +5690,253 @@
         }
       }
     },
+    "/api/v1/api-tokens": {
+      "get": {
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "API token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiTokenList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi hệ thống",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateApiTokenInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Token mới",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedApiToken"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy cửa hàng",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi hệ thống",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/api-tokens/{id}/revoke": {
+      "post": {
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Đã thu hồi"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi hệ thống",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/categories": {
       "get": {
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "apiToken": []
           }
         ],
         "parameters": [
@@ -5888,6 +6287,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "apiToken": []
           }
         ],
         "parameters": [
@@ -6096,6 +6498,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "apiToken": []
           }
         ],
         "parameters": [
@@ -9387,6 +9792,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "apiToken": []
           }
         ],
         "parameters": [
@@ -9604,6 +10012,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "apiToken": []
           }
         ],
         "parameters": [
@@ -9860,6 +10271,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "apiToken": []
           }
         ],
         "responses": {
@@ -10097,6 +10511,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "apiToken": []
           }
         ],
         "parameters": [
@@ -10259,6 +10676,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "apiToken": []
           }
         ],
         "parameters": [
@@ -10517,6 +10937,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "apiToken": []
           }
         ],
         "parameters": [
@@ -10612,6 +11035,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "apiToken": []
           }
         ],
         "parameters": [
@@ -10787,6 +11213,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "apiToken": []
           }
         ],
         "requestBody": {
@@ -10888,6 +11317,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "apiToken": []
           }
         ],
         "parameters": [
@@ -11328,6 +11760,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "apiToken": []
           }
         ],
         "requestBody": {
@@ -11427,6 +11862,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "apiToken": []
           }
         ],
         "parameters": [
@@ -11989,6 +12427,9 @@
         "security": [
           {
             "sessionCookie": []
+          },
+          {
+            "apiToken": []
           }
         ],
         "parameters": [

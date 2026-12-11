@@ -4,7 +4,7 @@ import { runBatch } from '../../db/batch'
 import { olderThan } from '../../db/queries/keyset'
 import { sessions, users } from '../../db/schema/users'
 import { decodeCursor, toPage } from '../../lib/cursor'
-import { hashSessionToken } from '../../lib/session-token'
+import { hashToken } from '../../lib/session-token'
 import { buildAuditLog } from '../audit'
 import type { Actor, ServiceDeps } from '../deps'
 import { workingStoreId } from '../stores'
@@ -21,7 +21,7 @@ export async function resolveSession(
   { db, now }: ServiceDeps,
   token: string,
 ): Promise<{ actor: Actor; renewed: boolean } | null> {
-  const sessionId = await hashSessionToken(token)
+  const sessionId = await hashToken(token)
   const time = now()
   const row = await db
     .select({

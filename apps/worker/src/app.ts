@@ -1,5 +1,6 @@
 import { createApp } from './create-app'
 import { attachDeps } from './middleware/db'
+import { registerApiTokenRoutes } from './routes/api-tokens'
 import { registerAuthRoutes } from './routes/auth'
 import { registerCategoryRoutes } from './routes/categories'
 import { registerCustomerRoutes } from './routes/customers'
@@ -37,6 +38,7 @@ registerSystemRoutes(app)
 registerDocsRoutes(app)
 registerAuthRoutes(app)
 registerUserRoutes(app)
+registerApiTokenRoutes(app)
 registerCategoryRoutes(app)
 registerProductRoutes(app)
 registerProductImageRoutes(app)

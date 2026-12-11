@@ -3,7 +3,7 @@ import { and, eq, sql } from 'drizzle-orm'
 import { runBatch } from '../../db/batch'
 import { loginAttempts, sessions, users } from '../../db/schema/users'
 import { verifyPassword } from '../../lib/password'
-import { hashSessionToken, newSessionToken } from '../../lib/session-token'
+import { hashToken, newToken } from '../../lib/session-token'
 import type { Actor, ServiceDeps } from '../deps'
 import { SESSION_TTL_MS } from './session'
 
@@ -54,8 +54,8 @@ export async function login(
   const matches = await verifyPassword(password, user?.passwordHash)
   if (!user || !matches) throw wrongCredentials()
 
-  const token = newSessionToken()
-  const id = await hashSessionToken(token)
+  const token = newToken()
+  const id = await hashToken(token)
   const createdAt = now()
   const agent = userAgent?.slice(0, USER_AGENT_MAX) ?? null
   // R4: tài khoản phải vẫn hoạt động và chưa đổi mật khẩu ngay lúc ghi.

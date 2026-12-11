@@ -44,13 +44,19 @@ describe('tài liệu OpenAPI', () => {
     if (auth === 'admin') expect(statuses).toContain('403')
   })
 
-  it.each(operations)('$method $path: khai báo cookie phiên theo quyền', ({ auth, operation }) => {
-    expect(operation?.security).toEqual(auth === 'public' ? undefined : [{ sessionCookie: [] }])
+  it.each(operations)('$method $path: khai báo cách xác thực theo quyền', ({ auth, scopes, operation }) => {
+    const cookie = { sessionCookie: [] }
+    const expected = scopes.length > 0 ? [cookie, { apiToken: [] }] : [cookie]
+
+    expect(operation?.security).toEqual(auth === 'public' ? undefined : expected)
   })
 
   it('mô tả cookie phiên và tham số phân trang', () => {
     expect(openApiDocument.components).toMatchObject({
-      securitySchemes: { sessionCookie: { type: 'apiKey', in: 'cookie', name: 'sid' } },
+      securitySchemes: {
+        sessionCookie: { type: 'apiKey', in: 'cookie', name: 'sid' },
+        apiToken: { type: 'http', scheme: 'bearer' },
+      },
     })
     const parameters = paths['/api/v1/users/{id}/sessions']?.get?.parameters
     expect(parameters?.map((p) => `${p.in}:${p.name}`)).toEqual(['path:id', 'query:limit', 'query:cursor'])

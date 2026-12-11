@@ -4,6 +4,7 @@ import type { Database } from '../../db/client'
 import { products } from '../../db/schema/catalog'
 import { invoiceItems, invoices } from '../../db/schema/sales'
 import { warehouses } from '../../db/schema/stores'
+import type { Actor } from '../deps'
 
 /** F2: hoá đơn trừ tồn ở kho bán hàng mặc định của cửa hàng. */
 export async function sellingWarehouse(db: Database, storeId: string): Promise<string> {
@@ -22,8 +23,14 @@ export async function sellingWarehouse(db: Database, storeId: string): Promise<s
   return row.id
 }
 
-/** R12: phạm vi hoá đơn người gọi được thấy; `'all'` chỉ dành cho Admin. */
-export type InvoiceScope = { storeId: string; createdBy: string } | 'all'
+/**
+ * R12: phạm vi hoá đơn người gọi được thấy; `'all'` chỉ dành cho Admin, không có `createdBy` là
+ * mọi người bán của cửa hàng (API token).
+ */
+export type InvoiceScope = { storeId: string; createdBy?: string } | 'all'
+
+/** R12, R14: Admin và API token xem được hoá đơn của mọi người bán; nhân viên chỉ của mình. */
+export const seesAllSellers = ({ role, apiTokenId }: Actor) => role === 'ADMIN' || apiTokenId !== undefined
 
 /** Hoá đơn bán trong phạm vi được thấy; `undefined` nếu không thấy. */
 export async function readInvoice(
@@ -40,7 +47,10 @@ export async function readInvoice(
         eq(invoices.type, 'SALE'),
         scope === 'all'
           ? undefined
-          : and(eq(invoices.storeId, scope.storeId), eq(invoices.createdBy, scope.createdBy)),
+          : and(
+              eq(invoices.storeId, scope.storeId),
+              scope.createdBy === undefined ? undefined : eq(invoices.createdBy, scope.createdBy),
+            ),
       ),
     )
     .get()

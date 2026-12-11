@@ -29,6 +29,7 @@ const listRoute = defineRoute({
   method: 'get',
   path: '/products',
   auth: 'user',
+  scopes: ['products:read'],
   request: { query: ProductQuery },
   responses: { 200: { content: { 'application/json': { schema: ProductList } }, description: 'Hàng hoá' } },
 })
@@ -37,6 +38,7 @@ const getRoute = defineRoute({
   method: 'get',
   path: '/products/{id}',
   auth: 'user',
+  scopes: ['products:read'],
   request: { params: IdParams },
   responses: {
     200: { content: { 'application/json': { schema: Product } }, description: 'Hàng hoá' },
