@@ -5,9 +5,12 @@ import { KeyRound, Lock, LockOpen, Pencil } from 'lucide-react'
 import { Confirm } from '../../../components/ui/confirm'
 import { FormDialog } from '../../../components/ui/form-dialog'
 import { IconButton } from '../../../components/ui/icon-button'
+import { lazyForm } from '../../../components/ui/lazy-form'
 import { t } from '../../../i18n/vi'
 import { useToggleUserActive } from '../queries'
-import { EditUserForm, ResetPasswordForm } from './UserForms'
+
+const EditUserForm = lazyForm(async () => (await import('./UserForms')).EditUserForm)
+const ResetPasswordForm = lazyForm(async () => (await import('./UserForms')).ResetPasswordForm)
 
 function ToggleActiveConfirm({ user, onDone }: Readonly<{ user: User; onDone: () => void }>) {
   const toggle = useToggleUserActive(user)

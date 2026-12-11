@@ -5,6 +5,7 @@ import { Undo2 } from 'lucide-react'
 import { Badge } from '../../../components/ui/badge'
 import { Button } from '../../../components/ui/button'
 import { FormDialog } from '../../../components/ui/form-dialog'
+import { lazyForm } from '../../../components/ui/lazy-form'
 import { LoadError } from '../../../components/ui/load-error'
 import { Loading } from '../../../components/ui/loading'
 import { t } from '../../../i18n/vi'
@@ -12,7 +13,8 @@ import { useCurrentUser } from '../../auth/queries'
 import { useReturnable } from '../queries'
 import { unsentReturns } from '../unsent-return'
 import { CancelReturnButton } from './CancelReturnButton'
-import { SaleReturnForm } from './SaleReturnForm'
+
+const SaleReturnForm = lazyForm(async () => (await import('./SaleReturnForm')).SaleReturnForm)
 
 /**
  * Hết hàng để trả thì nút mờ đi chứ không gỡ, để hộp thoại vừa lưu không mất; còn phiếu gửi dở thì

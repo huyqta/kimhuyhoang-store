@@ -9,9 +9,11 @@ import { Button } from '../../../components/ui/button'
 import { Confirm } from '../../../components/ui/confirm'
 import { FormDialog } from '../../../components/ui/form-dialog'
 import { IconButton } from '../../../components/ui/icon-button'
+import { lazyForm } from '../../../components/ui/lazy-form'
 import { t } from '../../../i18n/vi'
 import { useApiTokens, useRevokeApiToken } from '../queries'
-import { CreateApiTokenForm } from './CreateApiTokenForm'
+
+const CreateApiTokenForm = lazyForm(async () => (await import('./CreateApiTokenForm')).CreateApiTokenForm)
 
 const STATUS_TONES = {
   ACTIVE: 'success',

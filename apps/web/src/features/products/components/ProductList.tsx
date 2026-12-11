@@ -3,11 +3,12 @@
 import { type CategoryRow, flattenCategoryTree, type Product } from '@kimhuyhoang/shared'
 import { FileSpreadsheet, FolderTree, Plus } from 'lucide-react'
 import Link from 'next/link'
-import { lazy, Suspense, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { DataTable } from '../../../components/layout/data-table'
 import { PageHeader } from '../../../components/layout/page-header'
 import { Button, buttonClass } from '../../../components/ui/button'
 import { FormDialog } from '../../../components/ui/form-dialog'
+import { lazyForm } from '../../../components/ui/lazy-form'
 import { LoadError } from '../../../components/ui/load-error'
 import { Loading } from '../../../components/ui/loading'
 import { t } from '../../../i18n/vi'
@@ -16,12 +17,11 @@ import { useCategories } from '../../categories/queries'
 import { type ProductFilters, useAllProducts } from '../queries'
 import { productColumns } from './ProductColumns'
 import { ProductFilterBar } from './ProductFilterBar'
-import { CreateProductForm } from './ProductForms'
 
-// Ít khi dùng: chỉ tải khi mở hộp thoại, để trang Hàng hoá giữ trong ngân sách JS.
-const ImportProducts = lazy(async () => ({
-  default: (await import('../../product-import/components/ImportProducts')).ImportProducts,
-}))
+const CreateProductForm = lazyForm(async () => (await import('./ProductForms')).CreateProductForm)
+const ImportProducts = lazyForm(
+  async () => (await import('../../product-import/components/ImportProducts')).ImportProducts,
+)
 
 const NO_FILTERS: ProductFilters = { status: 'active', lowStock: false }
 
@@ -39,11 +39,7 @@ function Actions({ categories }: Readonly<{ categories: CategoryRow[] }>) {
           </Button>
         }
       >
-        {(_, hold) => (
-          <Suspense fallback={<Loading />}>
-            <ImportProducts categories={categories} onHold={hold} />
-          </Suspense>
-        )}
+        {(_, hold) => <ImportProducts categories={categories} onHold={hold} />}
       </FormDialog>
       <FormDialog
         title={t.products.addTitle}

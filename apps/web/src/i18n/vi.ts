@@ -45,6 +45,7 @@ export const t = {
     lastPage: 'Trang cuối',
   },
   errors: {
+    reloadHint: 'Thử lại vẫn lỗi thì tải lại trang; dữ liệu đang nhập dở sẽ mất.',
     network: 'Không kết nối được máy chủ. Hãy kiểm tra mạng rồi thử lại.',
     unexpected: 'Có lỗi xảy ra. Hãy thử lại.',
     tooManyRows: 'Danh sách quá lớn để hiện hết. Hãy báo người quản trị.',

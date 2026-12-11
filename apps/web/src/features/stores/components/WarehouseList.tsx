@@ -8,10 +8,13 @@ import { Button } from '../../../components/ui/button'
 import { Confirm } from '../../../components/ui/confirm'
 import { FormDialog } from '../../../components/ui/form-dialog'
 import { IconButton } from '../../../components/ui/icon-button'
+import { lazyForm } from '../../../components/ui/lazy-form'
 import { ToggleActiveButton } from '../../../components/ui/toggle-active-button'
 import { t } from '../../../i18n/vi'
 import { useSetDefaultWarehouse, useToggleWarehouseActive } from '../queries'
-import { CreateWarehouseForm, EditWarehouseForm } from './WarehouseForms'
+
+const CreateWarehouseForm = lazyForm(async () => (await import('./WarehouseForms')).CreateWarehouseForm)
+const EditWarehouseForm = lazyForm(async () => (await import('./WarehouseForms')).EditWarehouseForm)
 
 function SetDefaultConfirm({ warehouse, onDone }: Readonly<{ warehouse: Warehouse; onDone: () => void }>) {
   return (

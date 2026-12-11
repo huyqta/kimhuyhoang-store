@@ -8,12 +8,14 @@ import { PageHeader } from '../../../components/layout/page-header'
 import { Badge } from '../../../components/ui/badge'
 import { Button } from '../../../components/ui/button'
 import { FormDialog } from '../../../components/ui/form-dialog'
+import { lazyForm } from '../../../components/ui/lazy-form'
 import { t } from '../../../i18n/vi'
 import { useCurrentUser } from '../../auth/queries'
 import { useStoreChoices } from '../../stores/queries'
 import { useUsers } from '../queries'
 import { UserActions } from './UserActions'
-import { CreateUserForm } from './UserForms'
+
+const CreateUserForm = lazyForm(async () => (await import('./UserForms')).CreateUserForm)
 
 function describeStores(user: User, stores: StoreChoices['items']) {
   if (user.role === 'ADMIN') return t.users.allStores

@@ -12,7 +12,7 @@ import { AdjustDebtButton } from '../../debt-adjustments/components/AdjustDebtBu
 import { CollectDebtButton } from '../../debt-payments/components/CollectDebtButton'
 import { DebtLedgerButton } from '../../debt/components/DebtLedgerButton'
 import { useDeleteCustomer } from '../queries'
-import { EditCustomerForm } from './CustomerForms'
+import { EditCustomerForm } from './LazyCustomerForms'
 
 const totalDebt = (customers: Customer[]) =>
   formatMoney(customers.reduce((sum, customer) => sum + customer.debtBalance, 0))
