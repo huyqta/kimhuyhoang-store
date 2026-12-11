@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { checkFile, isJournalAppend, MIGRATION_JOURNAL } from './rules.mjs'
+import { runTool } from './tools.mjs'
 
 const root = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim()
 const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' })
@@ -70,21 +71,15 @@ if (errors.length) {
 }
 
 // Format + lint file mã nguồn đang stage (bỏ qua nếu chưa cài công cụ).
-const bin = (name) => {
-  const p = path.join(root, 'node_modules', '.bin', name)
-  return existsSync(p) || existsSync(`${p}.cmd`) ? p : null
-}
 const files = entries
   .filter((e) => e.status !== 'D' && existsSync(path.join(root, e.file)))
   .map((e) => e.file)
-const run = (cmd, args) =>
-  execFileSync(cmd, args, { cwd: root, stdio: 'inherit', shell: process.platform === 'win32' })
-try {
-  const fmt = files.filter((f) => /\.(ts|tsx|js|mjs|cjs|json|md|css|yml|yaml)$/.test(f))
-  if (fmt.length && bin('prettier')) run(bin('prettier'), ['--check', ...fmt])
-  const lint = files.filter((f) => /\.(ts|tsx|js|mjs|cjs)$/.test(f))
-  if (lint.length && bin('eslint')) run(bin('eslint'), ['--max-warnings', '0', '--no-warn-ignored', ...lint])
-} catch {
-  console.error('pre-commit: Prettier/ESLint chưa đạt. Sửa lỗi rồi commit lại (không dùng --no-verify).')
+const check = (tool, options, pattern) => {
+  const matched = files.filter((f) => pattern.test(f))
+  const failure = matched.length && runTool(root, tool, [...options, ...matched])
+  if (!failure) return
+  console.error(`${failure.output}\npre-commit: ${failure.message} Sửa rồi commit lại (không dùng --no-verify).`)
   process.exit(1)
 }
+check('prettier', ['--check'], /\.(ts|tsx|js|mjs|cjs|json|md|css|yml|yaml)$/)
+check('eslint', ['--max-warnings', '0', '--no-warn-ignored'], /\.(ts|tsx|js|mjs|cjs)$/)
