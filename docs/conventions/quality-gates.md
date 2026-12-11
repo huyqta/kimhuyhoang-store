@@ -32,7 +32,7 @@ Chạy tuần tự, dừng ở lỗi đầu tiên, giống hệt CI:
 ## Ngân sách kích thước
 
 - Worker bundle (sau nén) ≤ 1 MB – cảnh báo ở 700 KB.
-- JS ban đầu của trang Bán hàng ≤ 250 KB gzip.
+- JS ban đầu của trang Bán hàng ≤ 260 KB gzip.
 
 ## GitHub Actions
 

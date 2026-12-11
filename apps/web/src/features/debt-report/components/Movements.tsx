@@ -3,9 +3,11 @@
 import { DebtMovementQuery, formatMoney, REPORT_MAX_DAYS } from '@kimhuyhoang/shared'
 import { useState } from 'react'
 import { DataTable } from '../../../components/layout/data-table'
+import { ExportButton } from '../../../components/ui/export-button'
 import { type Period, PeriodInputs, thisMonth } from '../../../components/ui/period-inputs'
 import { StatCard } from '../../../components/ui/stat-card'
 import { t } from '../../../i18n/vi'
+import { debtMovementSheet } from '../excel'
 import { useDebtMovements } from '../queries'
 import { movementColumns } from './columns'
 
@@ -38,6 +40,14 @@ function Figures({ period, storeId }: Readonly<{ period: Period; storeId: string
         onRetry={() => void refetch()}
         emptyText={text.movementsEmpty}
         complete
+        toolbar={
+          <ExportButton
+            name={text.movements}
+            fileName={t.excel.files.debtMovements}
+            period={period}
+            sheets={report && (() => [debtMovementSheet(report)])}
+          />
+        }
       />
     </>
   )

@@ -20,7 +20,8 @@ export const pageOf = <Item extends z.ZodType>(item: Item) =>
   })
 
 const PAGE_SIZE_DEFAULT = 50
-const PAGE_SIZE_MAX = 100
+/** Cỡ trang lớn nhất của danh sách phân trang theo trang. */
+export const PAGE_SIZE_MAX = 100
 const PAGE_NUMBER_MAX = 10_000
 
 /** ADR 0008: phân trang theo trang cho danh sách chứng từ. Danh mục dùng `PageQuery` (cursor). */

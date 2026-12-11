@@ -9,10 +9,12 @@ import {
 } from '@kimhuyhoang/shared'
 import { useMemo, useState } from 'react'
 import { DataTable } from '../../../components/layout/data-table'
+import { ExportButton } from '../../../components/ui/export-button'
 import { PeriodInputs, thisMonth } from '../../../components/ui/period-inputs'
 import { SelectField } from '../../../components/ui/select-field'
 import { StatCard } from '../../../components/ui/stat-card'
 import { t } from '../../../i18n/vi'
+import { salesSheet, topProductsSheet } from '../excel'
 import { type SalesReportFilters, useSalesReport, useTopProducts } from '../queries'
 import { salesColumns, topProductColumns } from './columns'
 
@@ -47,6 +49,14 @@ function Summary({ filters, groupBy }: Readonly<{ filters: SalesReportFilters; g
         onRetry={() => void refetch()}
         emptyText={text.empty}
         complete
+        toolbar={
+          <ExportButton
+            name={text.tab}
+            fileName={t.excel.files.sales}
+            period={filters}
+            sheets={report && (() => [salesSheet(report, groupBy)])}
+          />
+        }
       />
     </>
   )
@@ -55,18 +65,27 @@ function Summary({ filters, groupBy }: Readonly<{ filters: SalesReportFilters; g
 function TopProductsTable({ filters }: Readonly<{ filters: SalesReportFilters }>) {
   const { data, error, refetch, isPlaceholderData } = useTopProducts(filters)
   const title = text.topTitle(TOP_PRODUCTS_LIMIT)
+  const top = isPlaceholderData ? undefined : data
   return (
     <DataTable
       storageKey="top-products"
       title={title}
       label={title}
       columns={topProductColumns}
-      rows={isPlaceholderData ? undefined : data?.items}
+      rows={top?.items}
       getRowId={(row) => row.id}
       error={error}
       onRetry={() => void refetch()}
       emptyText={text.topEmpty}
       complete
+      toolbar={
+        <ExportButton
+          name={title}
+          fileName={t.excel.files.topProducts}
+          period={filters}
+          sheets={top && (() => [topProductsSheet(top)])}
+        />
+      }
     />
   )
 }

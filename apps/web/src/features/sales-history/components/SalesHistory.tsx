@@ -3,6 +3,7 @@
 import { InvoiceSort, InvoiceStatus } from '@kimhuyhoang/shared'
 import { Suspense, useMemo } from 'react'
 import { PageHeader } from '../../../components/layout/page-header'
+import { ExportButton } from '../../../components/ui/export-button'
 import { LoadError } from '../../../components/ui/load-error'
 import { Loading } from '../../../components/ui/loading'
 import { SelectField } from '../../../components/ui/select-field'
@@ -11,7 +12,7 @@ import { useCurrentUser } from '../../auth/queries'
 import { DocTable } from '../../inventory-docs/components/DocTable'
 import { useListState } from '../../inventory-docs/use-doc-list'
 import { useUsers } from '../../users/queries'
-import { useInvoices } from '../queries'
+import { fetchAllInvoices, useInvoices } from '../queries'
 import { CustomerFilter } from './CustomerFilter'
 import { invoiceColumns } from './InvoiceColumns'
 
@@ -111,6 +112,22 @@ function Results({ isAdmin }: Readonly<{ isAdmin: boolean }>) {
               onChange={(status) => {
                 list.setFilter({ status })
               }}
+            />
+            <ExportButton
+              name={t.nav.sales}
+              fileName={t.excel.files.invoices}
+              period={list.range}
+              sheets={
+                query.data && !query.isPlaceholderData
+                  ? // Nạp lười: JS ban đầu của trang này đã sát ngân sách (scripts/check-size.mjs).
+                    async () => [
+                      (await import('../excel')).invoiceSheet(
+                        await fetchAllInvoices({ ...list.params, ...filters }),
+                        isAdmin,
+                      ),
+                    ]
+                  : undefined
+              }
             />
           </>
         }

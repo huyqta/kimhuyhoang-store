@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation'
 import { useMemo, useState } from 'react'
 import { DataTable } from '../../../components/layout/data-table'
 import { PageHeader } from '../../../components/layout/page-header'
+import { ExportButton } from '../../../components/ui/export-button'
 import { LoadError } from '../../../components/ui/load-error'
 import { StatCard } from '../../../components/ui/stat-card'
 import { Tabs } from '../../../components/ui/tabs'
@@ -14,6 +15,7 @@ import { useCategories } from '../../categories/queries'
 import { DebtReportTab } from '../../debt-report/components/DebtReportTab'
 import { SalesReportTab } from '../../sales-report/components/SalesReportTab'
 import { useStoreChoices } from '../../stores/queries'
+import { stockSheet } from '../excel'
 import {
   type StockReportFilters,
   useLowStock,
@@ -37,7 +39,7 @@ function TotalValue({ filters }: Readonly<{ filters: StockReportFilters }>) {
 }
 
 function StockTab({ filters, showCost }: Readonly<{ filters: StockReportFilters; showCost: boolean }>) {
-  const { data, error, refetch } = useStockLines(filters)
+  const { data, error, refetch, isPlaceholderData } = useStockLines(filters)
   const columns = useMemo(() => stockColumns(showCost), [showCost])
 
   return (
@@ -54,6 +56,15 @@ function StockTab({ filters, showCost }: Readonly<{ filters: StockReportFilters;
         emptyText={t.stockReport.stockEmpty}
         complete
         search={{ label: t.stockReport.search, text: searchTextOf }}
+        toolbar={
+          <ExportButton
+            name={t.stockReport.stockTab}
+            fileName={t.excel.files.stock}
+            hint={t.excel.wholeList}
+            // Đang tải bộ lọc mới: không xuất số của bộ lọc trước.
+            sheets={data && !isPlaceholderData ? () => [stockSheet(data, showCost)] : undefined}
+          />
+        }
       />
     </>
   )
