@@ -10,6 +10,7 @@ export default defineConfig({
   test: {
     projects: [
       { test: { name: 'shared', include: ['packages/shared/src/**/*.test.ts'] } },
+      { test: { name: 'guards', include: ['scripts/agent-guards/**/*.test.mjs'] } },
       {
         plugins: [
           cloudflareTest(async () => ({

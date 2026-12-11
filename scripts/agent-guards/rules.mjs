@@ -60,7 +60,11 @@ const DENY_COMMANDS = [
   [/git\s+push\b[^\n]*(--force\b|\s-f\b|--force-with-lease\b)/, 'Cấm force push.'],
   [/git\s+push\b[^\n]*\s(\S+:)?main(\s|$)/, 'Cấm push thẳng lên main. Hãy push nhánh và mở PR.'],
   [/git\s+(reset\s+--hard|clean\s+-[a-z]*f)/, 'Lệnh xoá thay đổi không hoàn tác được; hãy hỏi chủ dự án.'],
-  [/git\s+config\b[^\n]*core\.hooksPath/, 'Không được đổi core.hooksPath (tắt git hooks).'],
+  [
+    // Chỉ cho đọc bằng --get / --get-all; mọi dạng khác có thể đổi giá trị.
+    /git\s+config\b(?!(\s+--(local|global|system|worktree|show-origin|show-scope))*\s+--get(-all)?\s+core\.hooksPath\b)[^\n]*core\.hooksPath/,
+    'Không được đổi core.hooksPath (tắt git hooks).',
+  ],
   [/--no-verify\b/, 'Không bỏ qua kiểm tra (--no-verify).'],
   [/wrangler[^\n]*\bdeploy\b[^\n]*(--env[ =]production|-e[ =]production)/, 'Chỉ CI được deploy production.'],
   [/wrangler[^\n]*\bsecret\b/, 'Secret chỉ do chủ dự án đặt.'],
@@ -79,10 +83,52 @@ const ASK_COMMANDS = [
   [/gh\s+(pr\s+merge|release|repo\s+edit|issue\s+(close|delete))/, 'Thao tác thay đổi trạng thái trên GitHub.'],
 ]
 
+// Ký tự thoát, cú pháp khó phân tích, dấu nháy, ngoặc và dấu ngăn lệnh.
+// `>|` là chuyển hướng, không phải pipe.
+const SHELL_TOKEN =
+  /\\.|\$[{(]|\$(?=')|<<|(?<![^\s;&|()])(?:#|case(?=\s))|["'`()]|&&|(?<!>)\||;|\n/gs
+// Sau các ký hiệu này không còn biết chắc đâu là nháy, đâu là dấu ngăn lệnh.
+const OPAQUE_BARE = new Set(['$', '${', '<<', '#', 'case'])
+const OPAQUE_IN_DOUBLE_QUOTES = new Set(['$(', '${', '`'])
+
+/**
+ * Tách chuỗi lệnh tại && || ; | và xuống dòng để mỗi luật chỉ xét trong một lệnh.
+ * Không tách bên trong nháy hay ngoặc: tách nhầm sẽ để lọt, vd. `git push $(a | b) main`.
+ * Gặp cú pháp không hiểu thì ngừng tách, phần còn lại được xét như một lệnh (thà chặn nhầm).
+ */
+function splitCommands(cmd) {
+  // Nối dòng của sh (`\`) và PowerShell (backtick, giữ lại vì sh có thể dùng nó để đóng lệnh con).
+  const text = cmd.replace(/\\\r?\n/g, ' ').replace(/(\s`)\r?\n/g, '$1 ')
+  const parts = []
+  let start = 0
+  let quote = ''
+  let depth = 0
+  for (const { 0: token, index } of text.matchAll(SHELL_TOKEN)) {
+    if (quote === '"' && OPAQUE_IN_DOUBLE_QUOTES.has(token)) break
+    if (quote) {
+      // Trong nháy đơn, `\` là ký tự thường nên `\'` vẫn đóng nháy.
+      if (token === quote || (quote === "'" && token === "\\'")) quote = ''
+    } else if (OPAQUE_BARE.has(token)) break
+    else if (token === '"' || token === "'" || token === '`') quote = token
+    else if (token === '(' || token === '$(') depth++
+    else if (token === ')') depth = Math.max(0, depth - 1)
+    else if (!token.startsWith('\\') && depth === 0) {
+      parts.push(text.slice(start, index))
+      start = index + token.length
+    }
+  }
+  parts.push(text.slice(start))
+  return parts
+}
+
 /** Kiểm tra một lệnh shell sắp chạy (dùng cho agent; git hooks không cần). */
 export function checkCommand(cmd) {
   if (!cmd) return allow
-  for (const [re, reason] of DENY_COMMANDS) if (re.test(cmd)) return { decision: 'deny', reason }
-  for (const [re, reason] of ASK_COMMANDS) if (re.test(cmd)) return { decision: 'ask', reason }
+  const parts = splitCommands(cmd)
+  const find = (rules) => rules.find(([re]) => parts.some((part) => re.test(part)))
+  const denied = find(DENY_COMMANDS)
+  if (denied) return { decision: 'deny', reason: denied[1] }
+  const asked = find(ASK_COMMANDS)
+  if (asked) return { decision: 'ask', reason: asked[1] }
   return allow
 }
