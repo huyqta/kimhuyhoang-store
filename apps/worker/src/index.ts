@@ -1,4 +1,4 @@
 import { app } from './app'
-import { cleanup } from './cron/cleanup'
+import { scheduled } from './cron'
 
-export default { fetch: app.fetch, scheduled: cleanup }
+export default { fetch: app.fetch, scheduled }

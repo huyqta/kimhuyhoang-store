@@ -3511,11 +3511,32 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 1000000000
+          },
+          "dailyReportHour": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 23
           }
         },
         "required": [
-          "defaultDebtLimit"
+          "defaultDebtLimit",
+          "dailyReportHour"
         ]
+      },
+      "UpdateSettingsInput": {
+        "type": "object",
+        "properties": {
+          "defaultDebtLimit": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000
+          },
+          "dailyReportHour": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 23
+          }
+        }
       },
       "Invoice": {
         "type": "object",
@@ -4303,6 +4324,41 @@
         },
         "required": [
           "items"
+        ]
+      },
+      "TelegramUpdate": {
+        "type": "object",
+        "properties": {
+          "update_id": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "message": {
+            "type": "object",
+            "properties": {
+              "chat": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 8192
+              }
+            },
+            "required": [
+              "chat"
+            ]
+          }
+        },
+        "required": [
+          "update_id"
         ]
       }
     },
@@ -11696,7 +11752,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Settings"
+                "$ref": "#/components/schemas/UpdateSettingsInput"
               }
             }
           }
@@ -12654,6 +12710,55 @@
           },
           "403": {
             "description": "Không có quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi hệ thống",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/webhooks/telegram": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TelegramUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Đã nhận; trả lời được gửi sau"
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sai secret của webhook",
             "content": {
               "application/json": {
                 "schema": {

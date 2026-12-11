@@ -2,6 +2,7 @@ import { KeyRound, Users } from 'lucide-react'
 import Link from 'next/link'
 import { PageHeader } from '../../components/layout/page-header'
 import { buttonClass } from '../../components/ui/button'
+import { DailyReportSettings } from '../../features/settings/components/DailyReportSettings'
 import { DebtSettings } from '../../features/settings/components/DebtSettings'
 import { t } from '../../i18n/vi'
 
@@ -23,7 +24,10 @@ export default function SettingsPage() {
           </>
         }
       />
-      <DebtSettings />
+      <div className="flex flex-col gap-4">
+        <DebtSettings />
+        <DailyReportSettings />
+      </div>
     </>
   )
 }

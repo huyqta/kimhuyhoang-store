@@ -15,7 +15,7 @@ Toàn bộ hệ thống chạy trên gói **Cloudflare Workers Free (0 đồng/t
 | Ảnh, file, sao lưu | Cloudflare R2 | Location hint `apac` |
 | Xác thực web | Cookie httpOnly chứa mã phiên; bảng `sessions`; PBKDF2 (WebCrypto) | Không dùng JWT |
 | Xác thực tích hợp | API token (`Authorization: Bearer`), webhook secret | Sau phiên bản 1 |
-| Tác vụ định kỳ | Cron Trigger trên cùng Worker (`scheduled`) | Sao lưu `30 17 * * *` (00:30 giờ VN; cron theo UTC) |
+| Tác vụ định kỳ | Cron Trigger trên cùng Worker (`scheduled`) | Dọn dữ liệu `0 18 * * *`; mỗi giờ `0 * * * *` cho báo cáo Telegram; sao lưu `30 17 * * *` (00:30 giờ VN; cron theo UTC) |
 
 ## Khu vực (region)
 
@@ -48,6 +48,12 @@ D1 không có `BEGIN/COMMIT` tương tác và không có `SELECT … FOR UPDATE`
 - API token gắn một cửa hàng và có quyền như nhân viên của cửa hàng đó (không thấy giá vốn, không gọi được route Admin); chỉ gọi được route có khai scope. Khác nhân viên ở một điểm: `sales:read` xem hoá đơn của mọi người bán trong cửa hàng. Chứng từ do token tạo đứng tên Admin đã tạo token; Admin đó bị khoá hoặc cửa hàng ngừng thì token ngừng theo.
 - Webhook Telegram kiểm tra header `X-Telegram-Bot-Api-Secret-Token`; Zalo kiểm tra chữ ký. Secret trong Worker secrets.
 - Webhook trả `200` ngay, xử lý nền bằng `ctx.waitUntil()`.
+
+### Bot Telegram
+
+- Chỉ đọc. Bot vào qua webhook của API v1 và gọi cùng service với giao diện web, không dùng API token: mọi chat trong danh sách của gia đình xem được số liệu của **tất cả cửa hàng** và toàn bộ công nợ, không bao giờ thấy giá vốn hay lãi (R12). Tin từ chat khác bị bỏ qua.
+- Lệnh: `/ton <mã hoặc tên>` (tối đa 5 mặt hàng, tồn từng kho), `/doanhthu` (hôm nay, theo cửa hàng đang hoạt động), `/no` (tổng nợ phải thu và 10 khách nợ nhiều nhất), `/help`.
+- Báo cáo cuối ngày gửi vào nhóm gia đình: doanh thu từng cửa hàng và 10 mặt hàng sắp hết (tính mọi kho). Gửi vào đầu giờ Admin chọn trong Cài đặt (mặc định 21:00); hoá đơn lập sau đó không có trong báo cáo hôm ấy. Chỉ production gửi.
 
 ## Yêu cầu phi chức năng
 

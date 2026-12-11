@@ -3,17 +3,21 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Settings } from '@kimhuyhoang/shared'
 import { useController, useForm } from 'react-hook-form'
-import { Card } from '../../../components/ui/card'
 import { FormShell } from '../../../components/ui/form-shell'
-import { LoadError } from '../../../components/ui/load-error'
-import { Loading } from '../../../components/ui/loading'
 import { MoneyInput } from '../../../components/ui/number-input'
 import { t } from '../../../i18n/vi'
-import { useSaveSettings, useSettings } from '../queries'
+import { useSaveSettings } from '../queries'
+import { SettingsCard } from './SettingsCard'
+
+const DebtForm = Settings.pick({ defaultDebtLimit: true })
+type DebtForm = Pick<Settings, 'defaultDebtLimit'>
 
 function DebtSettingsForm({ current }: Readonly<{ current: Settings }>) {
   const save = useSaveSettings()
-  const form = useForm<Settings>({ resolver: zodResolver(Settings), defaultValues: current })
+  const form = useForm<DebtForm>({
+    resolver: zodResolver(DebtForm),
+    defaultValues: { defaultDebtLimit: current.defaultDebtLimit },
+  })
   const { field, fieldState } = useController({ control: form.control, name: 'defaultDebtLimit' })
 
   return (
@@ -34,16 +38,9 @@ function DebtSettingsForm({ current }: Readonly<{ current: Settings }>) {
 }
 
 export function DebtSettings() {
-  const { data, error, refetch } = useSettings()
   return (
-    <Card title={t.settings.debtTitle} className="max-w-xl">
-      {data ? (
-        <DebtSettingsForm current={data} />
-      ) : error ? (
-        <LoadError error={error} onRetry={() => void refetch()} />
-      ) : (
-        <Loading />
-      )}
-    </Card>
+    <SettingsCard title={t.settings.debtTitle}>
+      {(current) => <DebtSettingsForm current={current} />}
+    </SettingsCard>
   )
 }

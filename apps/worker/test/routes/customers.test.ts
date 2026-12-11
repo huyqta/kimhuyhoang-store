@@ -98,7 +98,7 @@ describe('API cài đặt', () => {
     expect(saved.status).toBe(200)
     const read = await call('GET', '/settings', { cookie })
 
-    expect(Settings.parse(await read.json())).toEqual({ defaultDebtLimit: 750_000 })
+    expect(Settings.parse(await read.json())).toEqual({ defaultDebtLimit: 750_000, dailyReportHour: 21 })
     expect((await createOk(await cookieOf('USER'))).debtLimit).toBe(750_000)
   })
 

@@ -28,6 +28,7 @@ import { registerSystemRoutes } from './routes/system'
 import { registerTransferDocRoutes } from './routes/transfer-docs'
 import { registerUserRoutes } from './routes/users'
 import { registerWarehouseRoutes } from './routes/warehouses'
+import { registerWebhookRoutes } from './routes/webhooks'
 
 export const app = createApp()
 
@@ -62,3 +63,4 @@ registerSettingsRoutes(app)
 registerInvoiceRoutes(app)
 registerPosRoutes(app)
 registerDashboardRoutes(app)
+registerWebhookRoutes(app)

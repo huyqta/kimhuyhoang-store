@@ -6537,7 +6537,7 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": components["schemas"]["Settings"];
+                    "application/json": components["schemas"]["UpdateSettingsInput"];
                 };
             };
             responses: {
@@ -7403,6 +7403,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/webhooks/telegram": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["TelegramUpdate"];
+                };
+            };
+            responses: {
+                /** @description Đã nhận; trả lời được gửi sau */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Dữ liệu không hợp lệ */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Sai secret của webhook */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Lỗi hệ thống */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -8170,6 +8234,11 @@ export interface components {
         };
         Settings: {
             defaultDebtLimit: number;
+            dailyReportHour: number;
+        };
+        UpdateSettingsInput: {
+            defaultDebtLimit?: number;
+            dailyReportHour?: number;
         };
         Invoice: {
             id: string;
@@ -8353,6 +8422,15 @@ export interface components {
                 storeId: string;
                 storeName: string;
             }[];
+        };
+        TelegramUpdate: {
+            update_id: number;
+            message?: {
+                chat: {
+                    id: number;
+                };
+                text?: string;
+            };
         };
     };
     responses: never;

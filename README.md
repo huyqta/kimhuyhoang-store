@@ -98,6 +98,36 @@ pnpm --filter @kimhuyhoang/worker exec wrangler r2 bucket create kimhuyhoang-sto
 pnpm --filter @kimhuyhoang/worker exec wrangler r2 bucket create kimhuyhoang-store-staging --location apac
 ```
 
+### Bot Telegram (một lần, tuỳ chọn)
+
+Chưa cấu hình thì bot tắt: webhook trả 403 và không có báo cáo nào được gửi.
+
+1. Chat với [@BotFather](https://t.me/BotFather), tạo bot bằng `/newbot`, giữ lại token.
+2. Thêm bot vào nhóm gia đình, gửi `/help` trong nhóm, rồi mở `https://api.telegram.org/bot<TOKEN>/getUpdates` để lấy `chat.id` (nhóm là số âm). Ai muốn hỏi riêng bot thì nhắn bot trước và lấy thêm ID theo cách đó. Làm bước này trước khi đăng ký webhook.
+3. Nghĩ một chuỗi ngẫu nhiên dài (chỉ gồm chữ, số, `_`, `-`) làm secret của webhook.
+4. Trong dashboard Cloudflare, mở Worker `kimhuyhoang-store` → Settings → Variables and Secrets, thêm bốn mục kiểu **Secret**:
+
+| Tên | Giá trị |
+| --- | --- |
+| `TELEGRAM_BOT_TOKEN` | Token ở bước 1 |
+| `TELEGRAM_WEBHOOK_SECRET` | Chuỗi ở bước 3 |
+| `TELEGRAM_CHAT_IDS` | Các ID được hỏi bot, cách nhau bằng dấu phẩy |
+| `TELEGRAM_REPORT_CHAT_ID` | ID nhóm nhận báo cáo |
+
+5. Đăng ký webhook (PowerShell):
+
+```powershell
+$token = Read-Host 'Token của bot'
+$secret = Read-Host 'Chuỗi ở bước 3'
+Invoke-RestMethod "https://api.telegram.org/bot$token/setWebhook" -Method Post -Body @{
+  url = 'https://store.kimhuyhoang.com/api/v1/webhooks/telegram'
+  secret_token = $secret
+  allowed_updates = '["message"]'
+}
+```
+
+Giờ gửi báo cáo cuối ngày đổi trong ứng dụng, ở trang Cài đặt.
+
 ### Cài đặt GitHub (một lần)
 
 - Hai environment: `staging` (chỉ nhánh `main`) và `production` (chỉ tag `v*`, chủ dự án duyệt).
