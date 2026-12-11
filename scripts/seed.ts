@@ -5,7 +5,7 @@ import { parseArgs } from 'node:util'
 import { buildSeedSql } from '../apps/worker/src/db/seed'
 import { hashPassword } from '../apps/worker/src/lib/password'
 import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '../packages/shared/src/schemas/auth'
-import { executeSql } from './d1'
+import { executeSql, REMOTE_TARGETS } from './d1'
 
 const { values } = parseArgs({
   options: { staging: { type: 'boolean' }, production: { type: 'boolean' } },
@@ -34,9 +34,7 @@ const statements = buildSeedSql({
   passwordHash: await hashPassword(password),
 })
 
-// Production là môi trường gốc trong wrangler.jsonc, tức tên rỗng.
-const WRANGLER_TARGET = { staging: ['--remote', '--env=staging'], production: ['--remote', '--env='] }
-const target = remote ? WRANGLER_TARGET[remote] : ['--local']
+const target = remote ? REMOTE_TARGETS[remote] : ['--local']
 
 executeSql(statements, target)
 process.stdout.write('Xong. Bảng đã có dữ liệu được giữ nguyên, kể cả mật khẩu cũ.\n')

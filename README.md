@@ -56,6 +56,18 @@ pnpm db:seed --staging   # D1 thật của staging (cần đăng nhập wrangler
 pnpm db:seed --production
 ```
 
+## Đối soát tồn kho và công nợ
+
+`pnpm db:reconcile` kiểm tra tồn mỗi (hàng, kho) bằng tổng sổ kho, và dư nợ mỗi khách bằng tổng sổ công nợ. Lệnh chỉ đọc; có dòng lệch thì in ra và thoát mã 1.
+
+```bash
+pnpm db:reconcile              # D1 local
+pnpm db:reconcile --staging    # D1 thật của staging (cần đăng nhập wrangler)
+pnpm db:reconcile --production
+```
+
+CI kiểm hai bất biến này sau chuỗi thao tác ngẫu nhiên trong `apps/worker/test/invariants.test.ts`.
+
 ## Deploy
 
 Chỉ CI deploy (`.github/workflows/deploy.yml`): `pnpm verify` → áp migration D1 → `wrangler deploy` → smoke test.
