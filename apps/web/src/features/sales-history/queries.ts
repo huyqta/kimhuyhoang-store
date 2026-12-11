@@ -46,6 +46,16 @@ export function useCancelInvoice(id: string) {
   })
 }
 
+/** R5: huỷ phiếu trả. */
+export function useCancelSaleReturn(id: string) {
+  const refresh = useRefreshAfterChange()
+  return useMutation({
+    mutationFn: async (body: CancelDocInput) =>
+      unwrap(await api.POST('/api/v1/sale-returns/{id}/cancel', { params: { path: { id } }, body })),
+    onSettled: refresh,
+  })
+}
+
 /** Số còn trả được và các phiếu trả của một hoá đơn. */
 export function useReturnable(id: string) {
   return useQuery({

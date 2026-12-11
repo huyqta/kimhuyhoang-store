@@ -8,7 +8,7 @@ import {
 import { and, eq, sql } from 'drizzle-orm'
 import { runBatchOnce, type Statements } from '../../db/batch'
 import type { Database } from '../../db/client'
-import { debtReducible } from '../../db/queries/sale-returns'
+import { debtReducible, saleReturnColumns } from '../../db/queries/sale-returns'
 import { invoiceItems, invoices } from '../../db/schema/sales'
 import { buildCredit } from '../debt'
 import type { Actor, ServiceDeps } from '../deps'
@@ -89,12 +89,9 @@ export async function createSaleReturn(
       returnId: input.id,
       invoiceId,
       // R4: mọi số ở trên tính từ trạng thái đã đọc; trạng thái đó phải còn nguyên lúc ghi.
-      // Đếm số phiếu là đủ vì phiếu trả chưa huỷ được; thêm huỷ phiếu trả thì phải so cả số đã trả.
       unchanged: sql`
         (SELECT status FROM invoices WHERE id = ${invoiceId}) = 'DONE'
-        AND (SELECT COUNT(*) FROM invoices
-          WHERE original_invoice_id = ${invoiceId} AND status = 'DONE' AND id <> ${input.id}
-        ) = ${state.returns.length}
+        AND ${sameReturns(invoiceId, input.id, state.returns)}
         AND MIN(${priced.total}, ${debtReducible(invoiceId, input.id)}) = ${debtAmount}`,
     }),
     ...buildStockMovements(db, {
@@ -126,6 +123,16 @@ export async function createSaleReturn(
   const saleReturn = await read()
   if (!saleReturn) throw new DomainError(ErrorCode.NotFound, 'Không tìm thấy phiếu trả')
   return { saleReturn, replayed: false }
+}
+
+/**
+ * Chưa có phiếu trả nào được lập hay bị huỷ từ lúc đọc. Phiếu chỉ thêm và chỉ đi từ `DONE` sang
+ * `CANCELLED`, nên cả hai số đếm còn nguyên nghĩa là tập phiếu còn hiệu lực còn nguyên.
+ */
+function sameReturns(invoiceId: string, ownId: string, seen: { status: string }[]) {
+  const done = seen.filter((row) => row.status === 'DONE').length
+  return sql`(SELECT COUNT(*) = ${seen.length} AND COUNT(*) FILTER (WHERE status = 'DONE') = ${done}
+    FROM invoices WHERE original_invoice_id = ${invoiceId} AND id <> ${ownId})`
 }
 
 const CONSTRAINT_ERRORS = {
@@ -167,15 +174,7 @@ function readSaleReturn(
   { invoiceId, storeId, createdBy }: { invoiceId: string; storeId: string; createdBy: string },
 ): Promise<SaleReturn | undefined> {
   return db
-    .select({
-      id: invoices.id,
-      docNo: invoices.invoiceNo,
-      total: invoices.total,
-      debtAmount: invoices.debtAmount,
-      paidCash: invoices.paidCash,
-      paidTransfer: invoices.paidTransfer,
-      createdAt: invoices.createdAt,
-    })
+    .select(saleReturnColumns)
     .from(invoices)
     .where(
       and(

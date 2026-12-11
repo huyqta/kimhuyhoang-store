@@ -3051,6 +3051,9 @@
           "returnedSubtotal": {
             "type": "integer"
           },
+          "returnedTotal": {
+            "type": "integer"
+          },
           "debtReducible": {
             "type": "integer"
           },
@@ -3082,6 +3085,9 @@
                 },
                 "returnedQuantity": {
                   "type": "integer"
+                },
+                "returnedAmount": {
+                  "type": "integer"
                 }
               },
               "required": [
@@ -3092,7 +3098,8 @@
                 "quantity",
                 "unitPrice",
                 "lineTotal",
-                "returnedQuantity"
+                "returnedQuantity",
+                "returnedAmount"
               ]
             }
           },
@@ -3107,6 +3114,7 @@
           "subtotal",
           "total",
           "returnedSubtotal",
+          "returnedTotal",
           "debtReducible",
           "lines",
           "returns"
@@ -3120,6 +3128,13 @@
           },
           "docNo": {
             "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DONE",
+              "CANCELLED"
+            ]
           },
           "total": {
             "type": "integer"
@@ -3140,6 +3155,7 @@
         "required": [
           "id",
           "docNo",
+          "status",
           "total",
           "debtAmount",
           "paidCash",
@@ -10183,6 +10199,109 @@
           },
           "409": {
             "description": "Hoá đơn đã huỷ, đã được thu nợ hoặc đã có phiếu trả",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi hệ thống",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sale-returns/{id}/cancel": {
+      "post": {
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelDocInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Phiếu trả đã huỷ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CancelledDoc"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Không phải Admin, hoặc chưa chọn cửa hàng",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy phiếu trả",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Phiếu trả đã huỷ trước đó, hoặc hàng trả về không còn đủ tồn (R3)",
             "content": {
               "application/json": {
                 "schema": {

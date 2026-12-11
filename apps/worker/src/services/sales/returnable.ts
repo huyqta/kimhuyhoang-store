@@ -37,16 +37,19 @@ export async function findSaleToReturn(db: Database, actor: Actor, id: string) {
 /** Trạng thái trả hàng của một hoá đơn, đọc trong một batch để ba phần khớp nhau. */
 export async function readReturnState(db: Database, sale: { id: string; subtotal: number; total: number }) {
   const [lines, returned, [debt]] = await runBatch(db, [...returnStateQueries(db, sale.id)])
+  const done = returned.filter((row) => row.status === 'DONE')
   return {
     subtotal: sale.subtotal,
     total: sale.total,
-    returnedSubtotal: returned.reduce((sum, row) => sum + row.subtotal, 0),
+    returnedSubtotal: done.reduce((sum, row) => sum + row.subtotal, 0),
+    returnedTotal: done.reduce((sum, row) => sum + row.total, 0),
     debtReducible: debt?.debtReducible ?? 0,
     lines,
     // `subtotal` của từng phiếu chỉ dùng để cộng ở trên, không thuộc response.
-    returns: returned.map(({ id, docNo, total, debtAmount, paidCash, paidTransfer, createdAt }) => ({
+    returns: returned.map(({ id, docNo, status, total, debtAmount, paidCash, paidTransfer, createdAt }) => ({
       id,
       docNo,
+      status,
       total,
       debtAmount,
       paidCash,

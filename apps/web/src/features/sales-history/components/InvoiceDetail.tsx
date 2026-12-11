@@ -18,7 +18,7 @@ import { SaleReturns } from './SaleReturns'
 function Detail({ id }: Readonly<{ id: string }>) {
   const { data, error, refetch } = useInvoiceReceipt(id)
   const isAdmin = useCurrentUser().data?.role === 'ADMIN'
-  const hasReturns = (useReturnable(id).data?.returns.length ?? 0) > 0
+  const hasReturns = useReturnable(id).data?.returns.some((row) => row.status === 'DONE') ?? false
   if (!data) return error ? <LoadError error={error} onRetry={() => void refetch()} /> : <Loading />
   return (
     <>
@@ -28,7 +28,7 @@ function Detail({ id }: Readonly<{ id: string }>) {
           <Printer aria-hidden className="size-4" />
           {t.salesHistory.reprint}
         </Link>
-        {/* R5: đã có phiếu trả thì không huỷ được. */}
+        {/* R5: còn phiếu trả chưa huỷ thì không huỷ được hoá đơn. */}
         {isAdmin && data.status === 'DONE' && !hasReturns && <CancelInvoiceButton id={id} />}
       </div>
       <SaleReturns invoiceId={id} canReturn={data.status === 'DONE'} />

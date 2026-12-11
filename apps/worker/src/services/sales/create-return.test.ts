@@ -13,12 +13,21 @@ import { createDebtor } from '../../../test/factories/customers'
 import { createUser, testDeps } from '../../../test/factories/users'
 import { products } from '../../db/schema/catalog'
 import { customerDebtLedger, customers } from '../../db/schema/customers'
+import { auditLogs } from '../../db/schema/documents'
 import { stockMovements } from '../../db/schema/inventory'
 import { invoiceItems, invoices } from '../../db/schema/sales'
+import { warehouses } from '../../db/schema/stores'
 import { createDebtPayment, getCustomerOpenDebt } from '../debt-payments'
 import type { Actor, ServiceDeps } from '../deps'
 import { getStockCard } from '../stock-history'
-import { cancelInvoice, createInvoice, createSaleReturn, getReturnableInvoice, listInvoices } from '.'
+import {
+  cancelInvoice,
+  cancelSaleReturn,
+  createInvoice,
+  createSaleReturn,
+  getReturnableInvoice,
+  listInvoices,
+} from '.'
 
 const { deps } = testDeps()
 
@@ -82,6 +91,10 @@ const giveBack = async (invoiceId: string, productId: string, count: number, act
 
 const collect = (customerId: string, amount: number) =>
   createDebtPayment(deps, staff, { id: newUuid(), customerId, amount, method: 'CASH', note: '' })
+
+const reason = 'Nhập nhầm số lượng'
+
+const cancel = (returnId: string, actor = admin) => cancelSaleReturn(deps, actor, returnId, { reason })
 
 const balanceOf = async (customerId: string) =>
   (await db.select().from(customers).where(eq(customers.id, customerId)).get())?.debtBalance
@@ -500,5 +513,175 @@ describe('đồng thời và gửi lại', () => {
     const ledger = await ledgerOf(customerId)
     expect(await balanceOf(customerId)).toBe(ledger.reduce((sum, row) => sum + row.amount, 0))
     expect(await balanceOf(customerId)).toBeGreaterThanOrEqual(0)
+  })
+})
+
+describe('huỷ phiếu trả', () => {
+  it('R1, R11, R5: tồn và dư nợ trở về như trước khi trả, sổ ghi thêm bút toán đảo', async () => {
+    const productId = await withStock()
+    const customerId = await createDebtor()
+    const invoice = await sell(productId, 3, { customerId, paidCash: 5000 })
+    const saleReturn = await giveBack(invoice.id, productId, 3)
+
+    const cancelled = await cancel(saleReturn.id)
+
+    expect(cancelled).toMatchObject({ id: saleReturn.id, docNo: saleReturn.docNo, status: 'CANCELLED' })
+    expect(await quantityOf(productId, warehouseId)).toBe(7000)
+    expect(await balanceOf(customerId)).toBe(25_000)
+    const ledger = await ledgerOf(customerId)
+    expect(ledger.reduce((sum, row) => sum + row.amount, 0)).toBe(25_000)
+    expect(ledger.filter((row) => row.refId === saleReturn.id).map((row) => row.amount)).toEqual([
+      -25_000, 25_000,
+    ])
+    const card = await getStockCard(deps, admin, { productId, warehouseId, limit: 1 })
+    expect(card.items).toMatchObject([{ quantityChange: -3000, isReturn: true, isReversal: true }])
+  })
+
+  it('R5: ghi người huỷ và lý do vào audit_logs', async () => {
+    const productId = await withStock()
+    const saleReturn = await giveBack((await sell(productId, 1)).id, productId, 1)
+
+    await cancel(saleReturn.id)
+
+    expect(await db.select().from(auditLogs).where(eq(auditLogs.entityId, saleReturn.id))).toMatchObject([
+      { action: 'sale-return.cancel', actorId: admin.userId, reason },
+    ])
+  })
+
+  it('số đã huỷ trả lại được lần nữa; phiếu đã huỷ vẫn nằm trong danh sách', async () => {
+    const productId = await withStock()
+    const invoice = await sell(productId, 1)
+    const wrong = await giveBack(invoice.id, productId, 1)
+    await cancel(wrong.id)
+
+    expect(await getReturnableInvoice(deps, staff, invoice.id)).toMatchObject({
+      returnedSubtotal: 0,
+      returnedTotal: 0,
+      lines: [{ returnedQuantity: 0, returnedAmount: 0 }],
+      returns: [{ id: wrong.id, status: 'CANCELLED' }],
+    })
+    await expect(giveBack(invoice.id, productId, 1)).resolves.toMatchObject({ status: 'DONE' })
+  })
+
+  it('R9: huỷ phiếu đầu rồi trả nốt vẫn hoàn đúng tổng hoá đơn', async () => {
+    const productId = await withStock()
+    const items = [{ productId, quantity: 3000, unitPrice: 4, discount: 2 }]
+    const invoice = await sell(productId, 3, { items, paidCash: 10 })
+    const first = await giveBack(invoice.id, productId, 1)
+    const second = await giveBack(invoice.id, productId, 1)
+    const third = await giveBack(invoice.id, productId, 1)
+    await cancel(first.id)
+
+    const again = await giveBack(invoice.id, productId, 1)
+
+    expect(second.total + third.total + again.total).toBe(10)
+  })
+
+  it('R11: phần nợ được ghi lại thu được như trước', async () => {
+    const productId = await withStock()
+    const customerId = await createDebtor()
+    const invoice = await sell(productId, 1, { customerId, paidCash: 0 })
+    await cancel((await giveBack(invoice.id, productId, 1)).id)
+
+    const debt = await getCustomerOpenDebt(deps, customerId)
+
+    expect(debt.invoices).toMatchObject([{ id: invoice.id, remaining: 10_000 }])
+  })
+
+  it('R11: ghi nợ lại được cả khi khách vượt hạn mức', async () => {
+    const productId = await withStock()
+    const customerId = await createDebtor()
+    const invoice = await sell(productId, 1, { customerId, paidCash: 0 })
+    const saleReturn = await giveBack(invoice.id, productId, 1)
+    await db.update(customers).set({ debtLimit: 0 }).where(eq(customers.id, customerId))
+
+    await cancel(saleReturn.id)
+
+    expect(await balanceOf(customerId)).toBe(10_000)
+  })
+
+  it('R5: huỷ hết phiếu trả thì hoá đơn gốc huỷ được', async () => {
+    const productId = await withStock()
+    const invoice = await sell(productId, 1)
+    await cancel((await giveBack(invoice.id, productId, 1)).id)
+
+    await cancelInvoice(deps, admin, invoice.id, { reason })
+
+    expect(await quantityOf(productId, warehouseId)).toBe(10_000)
+  })
+
+  it('R3, R2: hàng trả về đã bán tiếp thì không huỷ được, không đổi gì', async () => {
+    const productId = await withStock(1000)
+    const customerId = await createDebtor()
+    const invoice = await sell(productId, 1, { customerId, paidCash: 0 })
+    const saleReturn = await giveBack(invoice.id, productId, 1)
+    await sell(productId, 1)
+
+    await expect(cancel(saleReturn.id)).rejects.toThrow(failsWith(ErrorCode.InsufficientStock))
+
+    expect(await balanceOf(customerId)).toBe(0)
+    expect((await returnsOf(invoice.id))[0]?.status).toBe('DONE')
+  })
+
+  it('R3: kho cho phép tồn âm thì huỷ được dù hàng trả về đã bán tiếp', async () => {
+    await db.update(warehouses).set({ allowNegativeStock: true }).where(eq(warehouses.id, warehouseId))
+    const productId = await withStock(1000)
+    const saleReturn = await giveBack((await sell(productId, 1)).id, productId, 1)
+    await sell(productId, 1)
+
+    await cancel(saleReturn.id)
+
+    expect(await quantityOf(productId, warehouseId)).toBe(-1000)
+  })
+
+  it('R5, R4: hai lần huỷ cùng lúc chỉ một lần được', async () => {
+    const productId = await withStock()
+    const customerId = await createDebtor()
+    const invoice = await sell(productId, 1, { customerId, paidCash: 0 })
+    const saleReturn = await giveBack(invoice.id, productId, 1)
+
+    const results = await Promise.allSettled([cancel(saleReturn.id), cancel(saleReturn.id)])
+
+    expect(results.map((result) => result.status).sort()).toEqual(['fulfilled', 'rejected'])
+    expect(await quantityOf(productId, warehouseId)).toBe(9000)
+    expect(await balanceOf(customerId)).toBe(10_000)
+    await expect(cancel(saleReturn.id)).rejects.toThrow(failsWith(ErrorCode.DocumentCompleted))
+  })
+
+  it('R4: một phiếu bị huỷ rồi có phiếu mới chen vào thì phiếu đang lập không được lưu', async () => {
+    const productId = await withStock()
+    const invoice = await sell(productId, 3)
+    const earlier = await giveBack(invoice.id, productId, 1)
+    // Số phiếu còn hiệu lực trước và sau đều là 1, nhưng số đã trả đã khác.
+    const racing = interrupted(2, async () => {
+      await cancel(earlier.id)
+      await giveBack(invoice.id, productId, 2)
+    })
+
+    await expect(createSaleReturn(racing, staff, invoice.id, returnInput(productId, 2))).rejects.toThrow(
+      failsWith(ErrorCode.InvoiceChanged),
+    )
+
+    expect(await quantityOf(productId, warehouseId)).toBe(9000)
+  })
+
+  it('R12: nhân viên không huỷ được, kể cả phiếu của mình', async () => {
+    const productId = await withStock()
+    const saleReturn = await giveBack((await sell(productId, 1)).id, productId, 1)
+
+    await expect(cancel(saleReturn.id, staff)).rejects.toThrow(failsWith(ErrorCode.Forbidden))
+  })
+
+  it('R12: phiếu của cửa hàng khác, hoặc ID là hoá đơn bán, thì báo không tìm thấy', async () => {
+    const productId = await withStock()
+    const invoice = await sell(productId, 1)
+    const saleReturn = await giveBack(invoice.id, productId, 1)
+    const elsewhere = { ...admin, currentStoreId: await createStore() }
+
+    await expect(cancel(saleReturn.id, elsewhere)).rejects.toThrow(failsWith(ErrorCode.NotFound))
+    await expect(cancel(invoice.id)).rejects.toThrow(failsWith(ErrorCode.NotFound))
+    await expect(cancelInvoice(deps, admin, saleReturn.id, { reason })).rejects.toThrow(
+      failsWith(ErrorCode.NotFound),
+    )
   })
 })

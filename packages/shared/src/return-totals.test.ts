@@ -8,13 +8,47 @@ const line = (productId: string, quantity: number, unitPrice: number, lineTotal:
   unitPrice,
   lineTotal,
   returnedQuantity: 0,
+  returnedAmount: 0,
 })
+
+interface Returned {
+  quantity: number
+  subtotal: number
+  discount: number
+  total: number
+}
+
+const sum = (returns: Returned[], key: keyof Returned) =>
+  returns.reduce((total, saleReturn) => total + saleReturn[key], 0)
+
+/** Trả `quantity` của hoá đơn một dòng, sau các phiếu còn hiệu lực. */
+function giveBack(
+  sale: { subtotal: number; total: number; line: ReturnType<typeof line> },
+  done: Returned[],
+  quantity: number,
+): Returned {
+  const result = returnTotals(
+    {
+      subtotal: sale.subtotal,
+      total: sale.total,
+      returnedSubtotal: sum(done, 'subtotal'),
+      returnedTotal: sum(done, 'total'),
+      lines: [
+        { ...sale.line, returnedQuantity: sum(done, 'quantity'), returnedAmount: sum(done, 'subtotal') },
+      ],
+    },
+    [{ productId: sale.line.productId, quantity }],
+  )
+  if (!result) throw new Error('Không trả được')
+  return { quantity, ...result }
+}
 
 /** Hai món 100.000đ, giảm giá cả đơn 20.000đ. */
 const discounted = {
   subtotal: 200_000,
   total: 180_000,
   returnedSubtotal: 0,
+  returnedTotal: 0,
   lines: [line('a', 1000, 100_000, 100_000), line('b', 1000, 100_000, 100_000)],
 }
 
@@ -33,6 +67,7 @@ describe('returnTotals', () => {
       subtotal: 25_000,
       total: 25_000,
       returnedSubtotal: 0,
+      returnedTotal: 0,
       lines: [line('a', 3000, 10_000, 25_000)],
     }
 
@@ -42,25 +77,48 @@ describe('returnTotals', () => {
   })
 
   it('R9: trả từng cái cho hết thì tổng tiền hoàn đúng bằng tổng hoá đơn', () => {
-    const sold = line('a', 3000, 3333, 9999)
-    let returnedSubtotal = 0
-    let refunded = 0
+    const sale = { subtotal: 9999, total: 9000, line: line('a', 3000, 3333, 9999) }
 
-    for (const returnedQuantity of [0, 1000, 2000]) {
-      const result = returnTotals(
-        { subtotal: 9999, total: 9000, returnedSubtotal, lines: [{ ...sold, returnedQuantity }] },
-        [{ productId: 'a', quantity: 1000 }],
-      )
-      returnedSubtotal += result?.subtotal ?? 0
-      refunded += result?.total ?? 0
+    const returns = [1000, 1000, 1000].reduce<Returned[]>(
+      (done, quantity) => [...done, giveBack(sale, done, quantity)],
+      [],
+    )
+
+    expect(sum(returns, 'subtotal')).toBe(9999)
+    expect(sum(returns, 'total')).toBe(9000)
+  })
+
+  // Huỷ một phiếu ở giữa để lại các số đã làm tròn không còn khớp với số cộng dồn.
+  it.each([
+    { subtotal: 10, total: 10 },
+    { subtotal: 10, total: 9 },
+    { subtotal: 10, total: 1 },
+    { subtotal: 1000, total: 999 },
+    { subtotal: 7, total: 3 },
+  ])('R9: huỷ bất kỳ phiếu nào rồi trả nốt vẫn hoàn đúng $total đ', ({ subtotal, total }) => {
+    const sale = { subtotal, total, line: line('a', 7000, 1, subtotal) }
+
+    for (let cancelled = 0; cancelled < 7; cancelled++) {
+      let returns: Returned[] = []
+      for (let count = 0; count < 7; count++) returns = [...returns, giveBack(sale, returns, 1000)]
+      const kept = returns.filter((_, index) => index !== cancelled)
+      const again = giveBack(sale, kept, 1000)
+
+      expect(sum([...kept, again], 'subtotal')).toBe(subtotal)
+      expect(sum([...kept, again], 'total')).toBe(total)
+      expect(again.total).toBeGreaterThanOrEqual(0)
+      expect(again.discount).toBeGreaterThanOrEqual(0)
     }
-
-    expect(returnedSubtotal).toBe(9999)
-    expect(refunded).toBe(9000)
   })
 
   it('đơn giảm hết còn 0đ thì hoàn 0đ', () => {
-    const free = { subtotal: 0, total: 0, returnedSubtotal: 0, lines: [line('a', 1000, 0, 0)] }
+    const free = {
+      subtotal: 0,
+      total: 0,
+      returnedSubtotal: 0,
+      returnedTotal: 0,
+      lines: [line('a', 1000, 0, 0)],
+    }
 
     expect(returnTotals(free, [{ productId: 'a', quantity: 1000 }])?.total).toBe(0)
   })

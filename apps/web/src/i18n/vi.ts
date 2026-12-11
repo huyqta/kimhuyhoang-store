@@ -662,6 +662,11 @@ export const t = {
     returnSaved: (docNo: string) => `Đã lưu phiếu trả ${docNo}.`,
     returnLine: (docNo: string, date: string, total: string) => `${docNo} · ${date} · ${total}`,
     returnSplit: (debt: string, refund: string) => `Trừ nợ ${debt}, hoàn khách ${refund}`,
+    returnAlreadyCancelled: (docNo: string) => `Phiếu trả ${docNo} đã bị huỷ. Không hoàn tiền cho khách.`,
+    cancelReturn: 'Huỷ phiếu trả',
+    cancelReturnOf: (docNo: string) => `Huỷ phiếu trả ${docNo}`,
+    cancelReturnWarning:
+      'Huỷ phiếu trả sẽ trừ lại số hàng đã nhập về kho, ghi nợ lại phần đã trừ nợ và không thể khôi phục. Tiền đã hoàn cho khách cần tự thu lại.',
     cancelWarning: 'Huỷ hoá đơn sẽ hoàn lại tồn kho, trừ phần đã ghi nợ của khách và không thể khôi phục.',
   },
   print: {

@@ -2,6 +2,7 @@
 
 import { formatMoney, formatVnDate, type ReturnableInvoice } from '@kimhuyhoang/shared'
 import { Undo2 } from 'lucide-react'
+import { Badge } from '../../../components/ui/badge'
 import { Button } from '../../../components/ui/button'
 import { FormDialog } from '../../../components/ui/form-dialog'
 import { LoadError } from '../../../components/ui/load-error'
@@ -10,6 +11,7 @@ import { t } from '../../../i18n/vi'
 import { useCurrentUser } from '../../auth/queries'
 import { useReturnable } from '../queries'
 import { unsentReturns } from '../unsent-return'
+import { CancelReturnButton } from './CancelReturnButton'
 import { SaleReturnForm } from './SaleReturnForm'
 
 /**
@@ -37,28 +39,35 @@ function ReturnButton({ invoiceId, state }: Readonly<{ invoiceId: string; state:
   )
 }
 
+function ReturnItem({ saleReturn }: Readonly<{ saleReturn: ReturnableInvoice['returns'][number] }>) {
+  const isAdmin = useCurrentUser().data?.role === 'ADMIN'
+  const { id, docNo, status, createdAt, total, debtAmount, paidCash, paidTransfer } = saleReturn
+  return (
+    <li className="flex flex-col gap-1">
+      <p className="font-medium">
+        {t.salesHistory.returnLine(docNo, formatVnDate(createdAt), formatMoney(total))}
+        {status === 'CANCELLED' && (
+          <Badge tone="neutral" className="ml-2">
+            {t.salesHistory.statuses.CANCELLED}
+          </Badge>
+        )}
+      </p>
+      <p className="text-muted">
+        {t.salesHistory.returnSplit(formatMoney(debtAmount), formatMoney(paidCash + paidTransfer))}
+      </p>
+      {isAdmin && status === 'DONE' && <CancelReturnButton id={id} docNo={docNo} />}
+    </li>
+  )
+}
+
 function ReturnList({ returns }: Readonly<{ returns: ReturnableInvoice['returns'] }>) {
   if (returns.length === 0) return null
   return (
     <section aria-label={t.salesHistory.returns} className="flex flex-col gap-1">
       <h3 className="text-sm font-medium">{t.salesHistory.returns}</h3>
-      <ul className="flex flex-col gap-1 text-sm">
+      <ul className="flex flex-col gap-3 text-sm">
         {returns.map((saleReturn) => (
-          <li key={saleReturn.id}>
-            <p className="font-medium">
-              {t.salesHistory.returnLine(
-                saleReturn.docNo,
-                formatVnDate(saleReturn.createdAt),
-                formatMoney(saleReturn.total),
-              )}
-            </p>
-            <p className="text-muted">
-              {t.salesHistory.returnSplit(
-                formatMoney(saleReturn.debtAmount),
-                formatMoney(saleReturn.paidCash + saleReturn.paidTransfer),
-              )}
-            </p>
-          </li>
+          <ReturnItem key={saleReturn.id} saleReturn={saleReturn} />
         ))}
       </ul>
     </section>
