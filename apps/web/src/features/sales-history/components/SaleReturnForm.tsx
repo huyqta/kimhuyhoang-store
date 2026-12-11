@@ -97,6 +97,17 @@ function Preview({ state, total }: Readonly<{ state: ReturnableInvoice; total: n
 }
 
 function Saved({ saleReturn, onClose }: Readonly<{ saleReturn: SaleReturn; onClose: () => void }>) {
+  // R13: gửi lại có thể nhận về phiếu Admin đã huỷ; báo thành công thì người bán sẽ hoàn tiền nhầm.
+  if (saleReturn.status === 'CANCELLED') {
+    return (
+      <div className="flex flex-col gap-4">
+        <ErrorAlert message={t.salesHistory.returnAlreadyCancelled(saleReturn.docNo)} />
+        <Button variant="outline" className="self-end" onClick={onClose}>
+          {t.common.close}
+        </Button>
+      </div>
+    )
+  }
   return (
     <div className="flex flex-col gap-4">
       <div role="status" className="flex flex-col gap-1">

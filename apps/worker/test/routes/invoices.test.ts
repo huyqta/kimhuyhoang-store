@@ -216,6 +216,20 @@ describe('trả hàng', () => {
     expect(await response.json()).toMatchObject({ error: { code: 'INVOICE_HAS_RETURNS' } })
   })
 
+  it('R5: Admin huỷ phiếu trả được 200, huỷ lần nữa được 409; nhân viên được 403', async () => {
+    const { cookie, adminCookie, path, returnBody } = await sold()
+    await call('POST', path, { cookie, body: returnBody })
+    const cancel = (as: string) =>
+      call('POST', `/sale-returns/${returnBody.id}/cancel`, { cookie: as, body: { reason: 'Nhầm' } })
+
+    const byStaff = await cancel(cookie)
+    const first = await cancel(adminCookie)
+    const second = await cancel(adminCookie)
+
+    expect([byStaff.status, first.status, second.status]).toEqual([403, 200, 409])
+    expect(CancelledDoc.parse(await first.json())).toMatchObject({ id: returnBody.id, status: 'CANCELLED' })
+  })
+
   it.each([{ items: [] }, { refundMethod: 'CARD' }, { id: 'abc' }])(
     'dữ liệu sai (%o) được 400',
     async (wrong) => {

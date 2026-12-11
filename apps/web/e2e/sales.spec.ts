@@ -439,7 +439,10 @@ test('F8: nợ ở cửa hàng 1, thu ở cửa hàng 2 rồi in phiếu; mất 
   await collector.close()
 })
 
-test('trả hàng cho hoá đơn ghi nợ: cộng lại tồn và giảm đúng dư nợ', async ({ page }) => {
+test('trả hàng cho hoá đơn ghi nợ giảm đúng dư nợ; Admin huỷ phiếu trả thì trở lại', async ({
+  page,
+  browser,
+}) => {
   await openPos(page)
   const stockBefore = (await stockOf(page, BOOK.code)) ?? 0
   const debtBefore = await debtOf(page)
@@ -477,4 +480,28 @@ test('trả hàng cho hoá đơn ghi nợ: cộng lại tồn và giảm đúng 
   await expect(detail.getByRole('button', { name: t.salesHistory.returnGoods })).toBeDisabled()
   expect(await debtOf(page)).toBe(debtBefore)
   expect(await stockOf(page, BOOK.code)).toBe(stockBefore)
+  // Nhân viên không có nút huỷ phiếu trả.
+  await expect(detail.getByRole('button', { name: t.salesHistory.cancelReturn })).toHaveCount(0)
+
+  const adminPage = await browser.newPage()
+  await logIn(adminPage, ACCOUNTS.admin.username)
+  await pickStore(adminPage, STORES.first.name)
+  await openHistory(adminPage)
+  await adminPage.getByRole('button', { name: t.salesHistory.open(invoiceNo) }).click()
+  const adminDetail = adminPage.getByRole('dialog', { name: t.salesHistory.detailTitle(invoiceNo) })
+  const returns = adminDetail.getByRole('region', { name: t.salesHistory.returns })
+  // Còn phiếu trả thì chưa huỷ được hoá đơn.
+  await expect(adminDetail.getByRole('button', { name: t.salesHistory.cancel, exact: true })).toHaveCount(0)
+  await returns.getByRole('button', { name: /TH-CH01-/ }).click()
+  const confirmDialog = adminPage.getByRole('dialog', { name: t.salesHistory.cancelReturn })
+  await confirmDialog.getByLabel(t.cancelDoc.reason).fill('Nhập nhầm số lượng')
+  await confirmDialog.getByRole('button', { name: t.salesHistory.cancelReturn }).click()
+
+  await expect(returns).toContainText(t.salesHistory.statuses.CANCELLED)
+  await expect(returns.getByRole('button')).toHaveCount(0)
+  await expect(adminDetail.getByRole('button', { name: t.salesHistory.returnGoods })).toBeEnabled()
+  await expect(adminDetail.getByRole('button', { name: t.salesHistory.cancel, exact: true })).toBeVisible()
+  expect(await debtOf(page)).toBe(debtBefore + 19_000)
+  expect(await stockOf(page, BOOK.code)).toBe(stockBefore - 2000)
+  await adminPage.close()
 })

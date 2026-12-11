@@ -1,4 +1,4 @@
-export { cancelInvoice } from './cancel-invoice'
+export { cancelInvoice, cancelSaleReturn } from './cancel-invoice'
 export { createInvoice } from './create-invoice'
 export { createSaleReturn } from './create-return'
 export { listInvoices } from './list-invoices'

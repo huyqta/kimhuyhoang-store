@@ -1,4 +1,4 @@
-import { and, eq, sql } from 'drizzle-orm'
+import { eq, sql } from 'drizzle-orm'
 import { products } from '../schema/catalog'
 import { invoiceItems, invoices } from '../schema/sales'
 import type { Database } from '../client'
@@ -15,6 +15,28 @@ export const debtReducible = (invoiceId: string, excludeReturnId?: string) => sq
     WHERE i.id = ${invoiceId}
   ), 0)`
 
+/** Cột của một phiếu trả đúng như response `SaleReturn`. */
+export const saleReturnColumns = {
+  id: invoices.id,
+  docNo: invoices.invoiceNo,
+  status: invoices.status,
+  total: invoices.total,
+  debtAmount: invoices.debtAmount,
+  paidCash: invoices.paidCash,
+  paidTransfer: invoices.paidTransfer,
+  createdAt: invoices.createdAt,
+}
+
+/** Tổng một cột dòng hàng đã trả của hàng đang xét, chỉ tính phiếu còn hiệu lực. */
+const returnedOfLine = (invoiceId: string, column: 'quantity' | 'line_total') =>
+  // Cột của bảng ngoài phải ghi đủ tên bảng: drizzle bỏ tiền tố trong subquery.
+  sql<number>`COALESCE((
+    SELECT SUM(ri.${sql.identifier(column)}) FROM invoices AS r
+    JOIN invoice_items AS ri ON ri.invoice_id = r.id
+    WHERE r.original_invoice_id = ${invoiceId} AND r.status = 'DONE'
+      AND ri.product_id = invoice_items.product_id
+  ), 0)`
+
 /** Dòng hàng đã bán kèm số đã trả, các phiếu trả, và phần còn trừ được vào nợ. */
 export function returnStateQueries(db: Database, invoiceId: string) {
   return [
@@ -27,31 +49,17 @@ export function returnStateQueries(db: Database, invoiceId: string) {
         quantity: invoiceItems.quantity,
         unitPrice: invoiceItems.unitPrice,
         lineTotal: invoiceItems.lineTotal,
-        // Cột của bảng ngoài phải ghi đủ tên bảng: drizzle bỏ tiền tố trong subquery.
-        returnedQuantity: sql<number>`COALESCE((
-          SELECT SUM(ri.quantity) FROM invoices AS r
-          JOIN invoice_items AS ri ON ri.invoice_id = r.id
-          WHERE r.original_invoice_id = ${invoiceId} AND r.status = 'DONE'
-            AND ri.product_id = invoice_items.product_id
-        ), 0)`,
+        returnedQuantity: returnedOfLine(invoiceId, 'quantity'),
+        returnedAmount: returnedOfLine(invoiceId, 'line_total'),
       })
       .from(invoiceItems)
       .innerJoin(products, eq(products.id, invoiceItems.productId))
       .where(eq(invoiceItems.invoiceId, invoiceId))
       .orderBy(sql`invoice_items.rowid`),
     db
-      .select({
-        id: invoices.id,
-        docNo: invoices.invoiceNo,
-        subtotal: invoices.subtotal,
-        total: invoices.total,
-        debtAmount: invoices.debtAmount,
-        paidCash: invoices.paidCash,
-        paidTransfer: invoices.paidTransfer,
-        createdAt: invoices.createdAt,
-      })
+      .select({ ...saleReturnColumns, subtotal: invoices.subtotal })
       .from(invoices)
-      .where(and(eq(invoices.originalInvoiceId, invoiceId), eq(invoices.status, 'DONE')))
+      .where(eq(invoices.originalInvoiceId, invoiceId))
       .orderBy(invoices.createdAt, sql`invoices.rowid`),
     db
       .select({ debtReducible: debtReducible(invoiceId) })

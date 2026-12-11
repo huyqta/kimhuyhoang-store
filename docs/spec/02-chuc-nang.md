@@ -64,7 +64,8 @@
   - Trả được nhiều lần, mỗi hàng không quá số đã mua trừ số đã trả. Giảm giá dòng và giảm giá cả đơn chia theo tỷ lệ; trả hết hoá đơn thì tổng tiền hoàn đúng bằng tổng hoá đơn.
   - Phần trừ nợ không quá phần còn nợ của hoá đơn đó và không quá dư nợ hiện tại của khách; còn lại hoàn bằng tiền mặt hoặc chuyển khoản.
   - Hàng trả nhập vào kho bán hàng hiện tại của cửa hàng; giá vốn bình quân không đổi.
-  - Hoá đơn đã có phiếu trả thì không huỷ được. Chưa huỷ và chưa in được phiếu trả.
+  - Chỉ Admin huỷ được phiếu trả, bắt buộc ghi lý do: hàng bị trừ lại khỏi kho đã nhận, phần đã trừ nợ được ghi nợ lại (kể cả khi vượt hạn mức). Hàng trả về đã bán tiếp làm tồn âm thì không huỷ được, trừ khi kho cho phép tồn âm (R3).
+  - Hoá đơn còn phiếu trả chưa huỷ thì không huỷ được. Chưa in được phiếu trả.
 
 ## F6. Lịch sử
 

@@ -6000,6 +6000,101 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sale-returns/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CancelDocInput"];
+                };
+            };
+            responses: {
+                /** @description Phiếu trả đã huỷ */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CancelledDoc"];
+                    };
+                };
+                /** @description Dữ liệu không hợp lệ */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Chưa đăng nhập */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Không phải Admin, hoặc chưa chọn cửa hàng */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Không tìm thấy phiếu trả */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Phiếu trả đã huỷ trước đó, hoặc hàng trả về không còn đủ tồn (R3) */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Lỗi hệ thống */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/invoices/{id}/returnable": {
         parameters: {
             query?: never;
@@ -7009,6 +7104,7 @@ export interface components {
             subtotal: number;
             total: number;
             returnedSubtotal: number;
+            returnedTotal: number;
             debtReducible: number;
             lines: {
                 productId: string;
@@ -7019,12 +7115,15 @@ export interface components {
                 unitPrice: number;
                 lineTotal: number;
                 returnedQuantity: number;
+                returnedAmount: number;
             }[];
             returns: components["schemas"]["SaleReturn"][];
         };
         SaleReturn: {
             id: string;
             docNo: string;
+            /** @enum {string} */
+            status: "DONE" | "CANCELLED";
             total: number;
             debtAmount: number;
             paidCash: number;
