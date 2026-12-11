@@ -29,6 +29,17 @@ export function useCustomers(q: string, { enabled = true } = {}) {
   })
 }
 
+/** Một khách theo id; `null` thì không hỏi. */
+export function useCustomer(id: string | null, { refetchInterval }: { refetchInterval?: number } = {}) {
+  return useQuery({
+    queryKey: [...customersKey, 'one', id],
+    queryFn: async () =>
+      unwrap(await api.GET('/api/v1/customers/{id}', { params: { path: { id: id ?? '' } } })),
+    enabled: id !== null,
+    ...(refetchInterval && { refetchInterval }),
+  })
+}
+
 /** Toàn bộ khách của cửa hàng, để tìm, nhóm, sắp xếp trên trình duyệt. */
 export function useAllCustomers() {
   return useQuery({

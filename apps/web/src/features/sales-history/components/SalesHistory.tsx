@@ -8,11 +8,11 @@ import { Loading } from '../../../components/ui/loading'
 import { SelectField } from '../../../components/ui/select-field'
 import { t } from '../../../i18n/vi'
 import { useCurrentUser } from '../../auth/queries'
-import { useAllCustomers } from '../../customers/queries'
 import { DocTable } from '../../inventory-docs/components/DocTable'
 import { useListState } from '../../inventory-docs/use-doc-list'
 import { useUsers } from '../../users/queries'
 import { useInvoices } from '../queries'
+import { CustomerFilter } from './CustomerFilter'
 import { invoiceColumns } from './InvoiceColumns'
 
 interface Option {
@@ -60,17 +60,13 @@ const known = (id: string | undefined, options: Option[] | undefined) =>
 
 function Results({ isAdmin }: Readonly<{ isAdmin: boolean }>) {
   const list = useListState('invoices', { sorts: InvoiceSort.options, defaultSort: 'soldAt' })
-  const customerQuery = useAllCustomers()
   // Danh sách tài khoản chỉ Admin được đọc.
   const userQuery = useUsers({ enabled: isAdmin })
-  const customers = customerQuery.data
   const sellers = userQuery.data?.map((user) => ({ id: user.id, name: user.fullName }))
-  // Không tải được danh sách chọn thì phải báo: ô lọc trống trơn trong khi kết quả có thể đang bị lọc.
-  const failed = [customerQuery, userQuery].find((options) => options.error)
 
   const filters = {
     status: InvoiceStatus.options.find((status) => status === list.filter('status')),
-    customerId: known(list.filter('customerId'), customers),
+    customerId: list.filter('customerId'),
     createdBy: isAdmin ? known(list.filter('createdBy'), sellers) : undefined,
   }
   const query = useInvoices({ ...list.params, ...filters })
@@ -78,7 +74,8 @@ function Results({ isAdmin }: Readonly<{ isAdmin: boolean }>) {
 
   return (
     <>
-      {failed && <LoadError error={failed.error} onRetry={() => void failed.refetch()} />}
+      {/* Không tải được danh sách chọn thì phải báo: ô lọc trống trơn trong khi kết quả có thể đang bị lọc. */}
+      {userQuery.error && <LoadError error={userQuery.error} onRetry={() => void userQuery.refetch()} />}
       <DocTable
         list={list}
         query={query}
@@ -89,10 +86,7 @@ function Results({ isAdmin }: Readonly<{ isAdmin: boolean }>) {
         filtered={Object.values(filters).some(Boolean)}
         toolbar={
           <>
-            <FilterSelect
-              label={t.salesHistory.customer}
-              all={t.salesHistory.allCustomers}
-              options={customers ?? []}
+            <CustomerFilter
               value={filters.customerId}
               onChange={(customerId) => {
                 list.setFilter({ customerId })

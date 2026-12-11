@@ -637,7 +637,7 @@ export const t = {
     total: 'Tổng tiền',
     debt: 'Ghi nợ',
     statuses: { DONE: 'Hoàn thành', CANCELLED: 'Đã huỷ' },
-    allCustomers: 'Mọi khách',
+    customerFilter: (name: string) => `Khách: ${name}`,
     allSellers: 'Mọi nhân viên',
     allStatuses: 'Mọi trạng thái',
     empty: 'Chưa có hoá đơn nào.',

@@ -238,23 +238,43 @@ test('lịch sử bán hàng: lọc, xem chi tiết, in lại; Admin lọc theo 
   // Chuỗi rỗng sẽ khớp mọi dòng của bảng.
   expect(invoiceNo).not.toBe('')
 
+  // F6: mở lịch sử không được tải cả danh sách khách.
+  const customerLists: string[] = []
+  page.on('request', (request) => {
+    if (/\/api\/v1\/customers(\?|$)/.test(request.url())) customerLists.push(request.url())
+  })
   await openHistory(page)
   await expect(historyRow(page, invoiceNo)).toContainText('7.000đ')
   await expect(historyRow(page, invoiceNo)).toContainText(t.customers.walkIn)
   await expect(page.getByLabel(t.salesHistory.seller)).toHaveCount(0)
+  expect(customerLists).toEqual([])
 
   const status = page.getByLabel(t.table.status, { exact: true })
   await status.selectOption('CANCELLED')
   await expect(page.getByText(t.salesHistory.emptyFiltered)).toBeVisible()
   await status.selectOption('')
-  await page.getByLabel(t.salesHistory.customer, { exact: true }).selectOption({ label: DEBTOR.name })
+  await page.getByLabel(t.customers.search).fill(DEBTOR.phone)
+  await page.getByRole('button', { name: t.customers.pick(DEBTOR.name) }).click()
+  const picked = page.getByText(t.salesHistory.customerFilter(DEBTOR.name))
+  await expect(picked).toBeVisible()
   await expect(historyRow(page, invoiceNo)).toHaveCount(0)
+  // Còn lại đơn ghi nợ của khách này (bán ở test trước).
+  await expect(page.getByRole('row').filter({ hasText: DEBTOR.name }).first()).toBeVisible()
   // Bộ lọc nằm trên URL nên tải lại vẫn còn.
   await page.reload()
-  await expect(
-    page.getByLabel(t.salesHistory.customer, { exact: true }).locator('option:checked'),
-  ).toHaveText(DEBTOR.name)
-  await page.getByLabel(t.salesHistory.customer, { exact: true }).selectOption('')
+  await expect(picked).toBeVisible()
+
+  // Không tải được tên khách đang lọc thì báo lỗi, bấm thử lại thì hết.
+  await page.route('**/api/v1/customers/*', (route) => route.abort())
+  await page.reload()
+  const retry = page.getByRole('button', { name: t.common.retry })
+  await expect(retry).toBeVisible({ timeout: 15_000 })
+  await page.unroute('**/api/v1/customers/*')
+  await retry.click()
+  await expect(picked).toBeVisible()
+
+  await page.getByRole('button', { name: t.customers.clear }).click()
+  await expect(historyRow(page, invoiceNo)).toBeVisible()
 
   await page.getByRole('button', { name: t.salesHistory.open(invoiceNo) }).click()
   const detail = page.getByRole('dialog', { name: t.salesHistory.detailTitle(invoiceNo) })
@@ -265,15 +285,6 @@ test('lịch sử bán hàng: lọc, xem chi tiết, in lại; Admin lọc theo 
   const printPage = await opening
   await expect(printPage.getByRole('button', { name: t.print.print })).toBeVisible()
   await expect(printPage.getByRole('article')).toContainText(invoiceNo)
-
-  // Không tải được danh sách khách để lọc thì báo lỗi, bấm thử lại thì hết.
-  await page.route('**/api/v1/customers?*', (route) => route.abort())
-  await page.reload()
-  const retry = page.getByRole('button', { name: t.common.retry })
-  await expect(retry).toBeVisible({ timeout: 15_000 })
-  await page.unroute('**/api/v1/customers?*')
-  await retry.click()
-  await expect(retry).toHaveCount(0)
 
   // Admin thấy đơn của nhân viên và lọc được theo người bán.
   const adminPage = await browser.newPage()
