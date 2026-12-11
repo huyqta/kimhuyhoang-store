@@ -19,6 +19,7 @@ import { registerProductImportRoutes } from './routes/products/import'
 import { registerStorePriceRoutes } from './routes/products/store-prices'
 import { registerSettingsRoutes } from './routes/settings'
 import { registerStockCardRoutes } from './routes/stock-card'
+import { registerSalesReportRoutes } from './routes/sales-report'
 import { registerStockReportRoutes } from './routes/stock-report'
 import { registerStoreRoutes } from './routes/stores'
 import { registerSystemRoutes } from './routes/system'
@@ -48,6 +49,7 @@ registerTransferDocRoutes(app)
 registerInventoryDocRoutes(app)
 registerStockCardRoutes(app)
 registerStockReportRoutes(app)
+registerSalesReportRoutes(app)
 registerCustomerRoutes(app)
 registerDebtRoutes(app)
 registerDebtAdjustmentRoutes(app)

@@ -27,7 +27,14 @@ export { returnTotals } from './return-totals'
 export { CreateSaleReturnInput, ReturnableInvoice, SaleReturn } from './schemas/sale-returns'
 export { formatCount } from './digits'
 export { formatQuantity, parseQuantity } from './quantity'
-export { formatVnDate, formatVnDateTime, toVnDateString, vnDayRange, vnMonthRange } from './time'
+export {
+  formatVnDate,
+  formatVnDateTime,
+  toVnDateString,
+  VN_OFFSET_MS,
+  vnDayRange,
+  vnMonthRange,
+} from './time'
 export {
   ChangePasswordForm,
   ChangePasswordInput,
@@ -186,6 +193,16 @@ export {
   DebtPaymentReceipt,
 } from './schemas/debt-payments'
 export { Dashboard, SalesSummary, StoreComparison } from './schemas/dashboard'
+export {
+  SALES_REPORT_MAX_DAYS,
+  type SalesFigures,
+  SalesReport,
+  SalesReportGroup,
+  SalesReportQuery,
+  TOP_PRODUCTS_LIMIT,
+  TopProducts,
+  TopProductsQuery,
+} from './schemas/sales-report'
 export { DbCheck, Health } from './schemas/system'
 export { normalizeVietnamese } from './text'
 export { newUuid } from './uuid'

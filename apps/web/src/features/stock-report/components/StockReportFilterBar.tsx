@@ -13,6 +13,8 @@ interface FilterBarProps {
   stores: StoreChoices['items'] | null
   warehouses: StockReportWarehouses['items']
   categories: CategoryRow[]
+  /** Báo cáo bán hàng chỉ lọc theo cửa hàng. */
+  storeOnly: boolean
 }
 
 export function StockReportFilterBar({
@@ -21,6 +23,7 @@ export function StockReportFilterBar({
   stores,
   warehouses,
   categories,
+  storeOnly,
 }: Readonly<FilterBarProps>) {
   const set = (change: Partial<StockReportFilters>) => {
     onChange({ ...filters, ...change })
@@ -45,32 +48,36 @@ export function StockReportFilterBar({
           ))}
         </SelectField>
       )}
-      <SelectField
-        className="w-52"
-        label={t.stockReport.warehouse}
-        value={filters.warehouseId ?? ''}
-        onChange={(event) => {
-          set({ warehouseId: event.target.value || undefined })
-        }}
-      >
-        <option value="">{t.stockReport.allWarehouses}</option>
-        {warehouses.map((warehouse) => (
-          <option key={warehouse.id} value={warehouse.id}>
-            {warehouse.name}
-          </option>
-        ))}
-      </SelectField>
-      <SelectField
-        className="w-52"
-        label={t.stockReport.category}
-        value={filters.categoryId ?? ''}
-        onChange={(event) => {
-          set({ categoryId: event.target.value || undefined })
-        }}
-      >
-        <option value="">{t.stockReport.allCategories}</option>
-        <CategoryOptions rows={categories} />
-      </SelectField>
+      {!storeOnly && (
+        <>
+          <SelectField
+            className="w-52"
+            label={t.stockReport.warehouse}
+            value={filters.warehouseId ?? ''}
+            onChange={(event) => {
+              set({ warehouseId: event.target.value || undefined })
+            }}
+          >
+            <option value="">{t.stockReport.allWarehouses}</option>
+            {warehouses.map((warehouse) => (
+              <option key={warehouse.id} value={warehouse.id}>
+                {warehouse.name}
+              </option>
+            ))}
+          </SelectField>
+          <SelectField
+            className="w-52"
+            label={t.stockReport.category}
+            value={filters.categoryId ?? ''}
+            onChange={(event) => {
+              set({ categoryId: event.target.value || undefined })
+            }}
+          >
+            <option value="">{t.stockReport.allCategories}</option>
+            <CategoryOptions rows={categories} />
+          </SelectField>
+        </>
+      )}
     </div>
   )
 }

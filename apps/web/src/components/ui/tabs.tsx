@@ -9,12 +9,18 @@ interface TabsProps {
   tabs: [{ title: string; content: ReactNode }, ...{ title: string; content: ReactNode }[]]
   /** Tiêu đề tab mở sẵn (liên kết từ trang khác); mặc định tab đầu. */
   defaultTab?: string | undefined
+  /** Báo tiêu đề tab vừa mở, cho phần bên ngoài phụ thuộc tab (bộ lọc dùng chung). */
+  onSelect?: (title: string) => void
 }
 
 /** Nội dung tab ẩn vẫn được giữ, nên chuyển qua lại không mất chữ đang gõ. Mỗi tab tự lưu phần mình. */
-export function Tabs({ label, tabs, defaultTab }: Readonly<TabsProps>) {
+export function Tabs({ label, tabs, defaultTab, onSelect }: Readonly<TabsProps>) {
   return (
-    <Radix.Root defaultValue={defaultTab ?? tabs[0].title} className="flex flex-col gap-4">
+    <Radix.Root
+      defaultValue={defaultTab ?? tabs[0].title}
+      {...(onSelect && { onValueChange: onSelect })}
+      className="flex flex-col gap-4"
+    >
       <Radix.List aria-label={label} className="flex border-b border-line">
         {tabs.map(({ title }) => (
           <Radix.Trigger
