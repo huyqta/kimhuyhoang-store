@@ -4,6 +4,8 @@ import type { Statements } from '../../db/batch'
 import type { Database } from '../../db/client'
 import { customerDebtLedger, customers } from '../../db/schema/customers'
 
+export { getDebtLedger } from './ledger'
+
 export interface DebtEntryInput {
   customerId: string
   /** Cửa hàng phát sinh bút toán; nợ vẫn gắn với khách, không gắn với cửa hàng (R11). */

@@ -505,3 +505,76 @@ test('trả hàng cho hoá đơn ghi nợ giảm đúng dư nợ; Admin huỷ ph
   expect(await stockOf(page, BOOK.code)).toBe(stockBefore - 2000)
   await adminPage.close()
 })
+
+test('F8: lọc khách đang nợ, xem sổ công nợ và thu hết nợ ngay trên danh sách', async ({ page }) => {
+  const name = 'Khách sổ nợ E2E'
+  await logIn(page, ACCOUNTS.admin.username)
+  await pickStore(page, STORES.first.name)
+  await expect(page.getByRole('navigation', { name: t.nav.label })).toBeVisible()
+  const created = await post(page, '/customers', {
+    name,
+    phone: '0911222444',
+    address: '',
+    groupName: '',
+    note: '',
+    debtLimit: 1_000_000,
+  })
+  const { id: customerId } = (await created.json()) as { id: string }
+  const catalog = await page.request.get('/api/v1/pos/catalog')
+  const { items } = (await catalog.json()) as { items: { id: string; code: string }[] }
+  const sold = await post(page, '/invoices', {
+    id: newUuid(),
+    customerId,
+    items: [
+      {
+        productId: items.find((item) => item.code === PEN.code)?.id,
+        quantity: 1000,
+        unitPrice: 5000,
+        discount: 0,
+      },
+    ],
+    discount: 0,
+    paidCash: 0,
+    paidTransfer: 0,
+  })
+  expect(sold.status()).toBe(201)
+
+  await page
+    .getByRole('navigation', { name: t.nav.label })
+    .getByRole('link', { name: t.nav.customers })
+    .click()
+  await page.getByRole('tab', { name: t.debt.owingTab }).click()
+  const debtors = page.getByRole('table', { name: t.debt.debtors })
+  const row = debtors.getByRole('row').filter({ hasText: name })
+  await expect(row).toContainText(t.debt.ages.UP_TO_30)
+
+  await page.getByLabel(t.debt.store, { exact: true }).selectOption({ label: STORES.first.name })
+  await page.getByLabel(t.debt.minAmount).fill('5000')
+  await page.getByLabel(t.debt.maxAmount).fill('5000')
+  await expect(row).toContainText('5.000đ')
+  await page.getByLabel(t.debt.age).selectOption({ label: t.debt.ages.OVER_60 })
+  await expect(row).toHaveCount(0)
+  await page.getByLabel(t.debt.age).selectOption({ label: t.debt.allAges })
+
+  await row.getByRole('button', { name: t.debt.openLedger(name) }).click()
+  const ledger = page.getByRole('dialog', { name: t.debt.ledgerTitle(name) })
+  await expect(ledger.getByRole('row').filter({ hasText: t.debt.kinds.SALE })).toContainText('+5.000đ')
+  await ledger.getByRole('button', { name: t.common.close }).click()
+
+  await row.getByRole('button', { name: t.debtPayments.collect(name) }).click()
+  const dialog = page.getByRole('dialog', { name: t.debtPayments.title })
+  await dialog.getByLabel(t.debtPayments.amount).fill('5000')
+  const refreshed = page.waitForResponse((response) => response.url().includes('/api/v1/debtors'))
+  await dialog.getByRole('button', { name: t.debtPayments.submit }).click()
+  await refreshed
+  // Khách đã hết nợ nhưng phiếu vừa lưu còn đó để in.
+  await expect(dialog.getByRole('link', { name: t.debtPayments.print })).toBeVisible()
+  await dialog.getByRole('button', { name: t.common.close }).first().click()
+  await expect(row).toHaveCount(0)
+
+  await page.getByRole('tab', { name: t.debt.allTab }).click()
+  await page.getByRole('button', { name: t.debt.openLedger(name) }).click()
+  const payment = ledger.getByRole('row').filter({ hasText: t.debt.kinds.PAYMENT })
+  await expect(payment).toContainText('-5.000đ')
+  await expect(payment).toContainText('0đ')
+})

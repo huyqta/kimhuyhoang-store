@@ -9,6 +9,7 @@ import { FormDialog } from '../../../components/ui/form-dialog'
 import { IconButton } from '../../../components/ui/icon-button'
 import { t } from '../../../i18n/vi'
 import { CollectDebtButton } from '../../debt-payments/components/CollectDebtButton'
+import { DebtLedgerButton } from '../../debt/components/DebtLedgerButton'
 import { useDeleteCustomer } from '../queries'
 import { EditCustomerForm } from './CustomerForms'
 
@@ -58,7 +59,7 @@ export function customerColumns(canDelete: boolean): DataColumn<Customer>[] {
       header: t.customers.columns.customer,
       cell: (customer) => (
         <div className="min-w-44">
-          <p className="font-medium break-words">{customer.name}</p>
+          <DebtLedgerButton customer={customer} />
           <p className="text-xs text-muted">{customer.code}</p>
         </div>
       ),

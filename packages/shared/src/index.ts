@@ -189,3 +189,12 @@ export { newUuid } from './uuid'
 export { invoiceTotals, settlePayment } from './invoice-totals'
 export { enterChoice, mergeCatalog, searchCatalog } from './pos-catalog'
 export { PosCatalog, PosCatalogQuery, PosProduct } from './schemas/pos'
+export {
+  DebtEntryKind,
+  DebtLedger,
+  DebtLedgerEntry,
+  DebtLedgerQuery,
+  Debtor,
+  DebtorList,
+} from './schemas/debt'
+export { DEBT_AGES, type DebtAge, debtAge, debtorView, type DebtorFilter, matchesDebtor } from './debtors'

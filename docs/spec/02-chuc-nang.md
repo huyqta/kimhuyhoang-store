@@ -99,5 +99,9 @@
   - Chọn hoá đơn cụ thể (chọn trong tối đa 100 hoá đơn nợ cũ nhất) thì số tiền không được vượt phần còn nợ của các hoá đơn đó. Khi tự phân bổ, phần nợ không thuộc hoá đơn nào (nợ điều chỉnh) vẫn thu được.
   - Hoá đơn đã được thu nợ (một phần hoặc toàn bộ) thì không huỷ được.
 - Sổ công nợ từng khách: từng dòng phát sinh nợ, thu nợ, điều chỉnh, kèm dư nợ sau mỗi dòng.
+  - Mọi người đã đăng nhập xem được, gồm bút toán của mọi cửa hàng (R11); mới nhất trước.
 - Danh sách khách đang nợ, lọc theo cửa hàng, số tiền, tuổi nợ (0–30, 31–60, trên 60 ngày).
+  - Tuổi nợ tính theo hoá đơn cũ nhất còn nợ, đếm ngày theo giờ Việt Nam từ ngày bán.
+  - Lọc theo cửa hàng: khách còn hoá đơn chưa trả ở cửa hàng đó; số tiền và tuổi nợ tính theo các hoá đơn ấy, kèm cột tổng nợ.
+  - Nợ không gắn hoá đơn nào (nợ điều chỉnh) nằm trong tổng nợ nhưng không có tuổi và không thuộc cửa hàng nào.
 - Phiếu điều chỉnh công nợ (xoá nợ, sửa sai) chỉ Admin được tạo, bắt buộc ghi lý do.

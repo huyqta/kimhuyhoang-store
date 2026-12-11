@@ -2,11 +2,14 @@ import {
   type Customer,
   type CustomerList,
   type CustomerQuery,
+  type DebtorList,
   DomainError,
   ErrorCode,
+  type PageQuery,
 } from '@kimhuyhoang/shared'
 import { eq } from 'drizzle-orm'
-import { customerListClauses } from '../../db/queries/customer-list'
+import { type CustomerFilter, customerListClauses } from '../../db/queries/customer-list'
+import { openDebtByStore } from '../../db/queries/open-invoices'
 import { customers } from '../../db/schema/customers'
 import { decodeIdCursor, toPage } from '../../lib/cursor'
 import type { ServiceDeps } from '../deps'
@@ -25,12 +28,13 @@ async function rowAfter({ db }: ServiceDeps, cursor: string) {
   return row
 }
 
-export async function listCustomers(
+async function customerPage(
   deps: ServiceDeps,
-  { limit, cursor, q }: CustomerQuery,
-): Promise<CustomerList> {
+  { limit, cursor }: PageQuery,
+  filter: Omit<CustomerFilter, 'after'>,
+) {
   const { where, orderBy } = customerListClauses({
-    q,
+    ...filter,
     after: cursor ? await rowAfter(deps, cursor) : undefined,
   })
   const rows = await deps.db
@@ -40,6 +44,26 @@ export async function listCustomers(
     .orderBy(...orderBy)
     .limit(limit + 1)
   return toPage(rows, limit, (row) => ({ id: row.id }))
+}
+
+export function listCustomers(deps: ServiceDeps, { q, ...page }: CustomerQuery): Promise<CustomerList> {
+  return customerPage(deps, page, { q })
+}
+
+type OpenDebtRow = DebtorList['items'][number]['openByStore'][number] & { customerId: string }
+
+/** F8: khách còn dư nợ (R11), kèm phần hoá đơn chưa trả ở từng cửa hàng. */
+export async function listDebtors(deps: ServiceDeps, page: PageQuery): Promise<DebtorList> {
+  const { items, nextCursor } = await customerPage(deps, page, { owing: true })
+  const open = await deps.db.all<OpenDebtRow>(openDebtByStore(items.map((customer) => customer.id)))
+  const byCustomer = new Map<string, DebtorList['items'][number]['openByStore']>()
+  for (const { customerId, ...store } of open) {
+    byCustomer.set(customerId, [...(byCustomer.get(customerId) ?? []), store])
+  }
+  return {
+    items: items.map((customer) => ({ ...customer, openByStore: byCustomer.get(customer.id) ?? [] })),
+    nextCursor,
+  }
 }
 
 export async function getCustomer({ db }: ServiceDeps, id: string): Promise<Customer> {

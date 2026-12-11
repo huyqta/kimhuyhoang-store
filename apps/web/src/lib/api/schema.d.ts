@@ -5360,6 +5360,147 @@ export interface paths {
         };
         trace?: never;
     };
+    "/api/v1/customers/{id}/debt-ledger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                    pageSize?: number;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Sổ công nợ */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DebtLedger"];
+                    };
+                };
+                /** @description Dữ liệu không hợp lệ */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Chưa đăng nhập */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Không tìm thấy khách */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Lỗi hệ thống */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/debtors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    limit?: number;
+                    cursor?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Khách đang nợ */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DebtorList"];
+                    };
+                };
+                /** @description Dữ liệu không hợp lệ */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Chưa đăng nhập */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Lỗi hệ thống */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/debt-payments": {
         parameters: {
             query?: never;
@@ -6964,6 +7105,44 @@ export interface components {
             groupName?: string;
             note?: string;
             debtLimit?: number;
+        };
+        DebtLedger: {
+            items: components["schemas"]["DebtLedgerEntry"][];
+            total: number;
+            page: number;
+            pageSize: number;
+        };
+        DebtLedgerEntry: {
+            id: string;
+            createdAt: number;
+            /** @enum {string} */
+            kind: "SALE" | "SALE_CANCEL" | "RETURN" | "RETURN_CANCEL" | "PAYMENT" | "PAYMENT_CANCEL" | "ADJUSTMENT";
+            docNo: string | null;
+            storeName: string;
+            createdByName: string;
+            amount: number;
+            balanceAfter: number;
+        };
+        DebtorList: {
+            items: components["schemas"]["Debtor"][];
+            nextCursor: string | null;
+        };
+        Debtor: {
+            id: string;
+            code: string;
+            name: string;
+            phone: string;
+            address: string;
+            groupName: string;
+            debtLimit: number;
+            debtBalance: number;
+            note: string;
+            openByStore: {
+                storeId: string;
+                storeName: string;
+                remaining: number;
+                oldestSoldAt: number;
+            }[];
         };
         DebtPayment: {
             id: string;
