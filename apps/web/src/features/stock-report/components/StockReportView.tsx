@@ -1,6 +1,7 @@
 'use client'
 
 import { flattenCategoryTree, formatMoney } from '@kimhuyhoang/shared'
+import { useSearchParams } from 'next/navigation'
 import { useMemo, useState } from 'react'
 import { DataTable } from '../../../components/layout/data-table'
 import { PageHeader } from '../../../components/layout/page-header'
@@ -18,6 +19,7 @@ import {
   useStockLines,
   useStockValue,
 } from '../queries'
+import { LOW_STOCK_PARAM } from '../links'
 import { lowStockColumns, searchTextOf, stockColumns } from './StockColumns'
 import { StockReportFilterBar } from './StockReportFilterBar'
 
@@ -80,6 +82,7 @@ export function StockReportView() {
   const categoryRows = useCategories().data
   const categories = useMemo(() => flattenCategoryTree(categoryRows ?? []), [categoryRows])
   const [chosen, setChosen] = useState(NO_FILTERS)
+  const openLowStock = useSearchParams().get('tab') === LOW_STOCK_PARAM
 
   const choosable = (warehouses ?? []).filter((w) => !chosen.storeId || w.storeId === chosen.storeId)
   // Vừa đổi cửa hàng đang làm việc: bỏ kho không còn trong danh sách, nếu không API báo không tìm thấy.
@@ -100,6 +103,7 @@ export function StockReportView() {
       />
       <Tabs
         label={t.stockReport.tabs}
+        defaultTab={openLowStock ? t.stockReport.lowStockTab : undefined}
         tabs={[
           {
             title: t.stockReport.stockTab,

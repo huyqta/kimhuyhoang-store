@@ -1,4 +1,5 @@
-import { and, eq, gt, ne, sql } from 'drizzle-orm'
+import { and, count, eq, gt, ne, sql } from 'drizzle-orm'
+import type { Database } from '../client'
 import { products } from '../schema/catalog'
 import { stock } from '../schema/stock'
 import { warehouses } from '../schema/stores'
@@ -61,3 +62,7 @@ export function lowStockClauses({ categoryId, ...scope }: StockReportFilter, aft
     orderBy: [products.id] as const,
   }
 }
+
+/** Số hàng sắp hết trong phạm vi. */
+export const lowStockCountQuery = (db: Database, filter: StockReportFilter) =>
+  db.select({ total: count() }).from(products).where(lowStockClauses(filter).where)

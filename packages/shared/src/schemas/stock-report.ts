@@ -65,7 +65,7 @@ export const StockReport = pageOf(StockLine).meta({ id: 'StockReport' })
 export type StockReport = z.infer<typeof StockReport>
 
 /** F7: hàng đang kinh doanh có tổng tồn (trong phạm vi lọc) thấp hơn tồn tối thiểu. */
-const LowStockLine = z.object({
+export const LowStockLine = z.object({
   /** Id của hàng. */
   id: z.string(),
   ...productFields,

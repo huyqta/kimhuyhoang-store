@@ -141,6 +141,30 @@ export const t = {
     reports: 'Tồn kho & báo cáo',
     settings: 'Cài đặt',
   },
+  dashboard: {
+    adminScope: 'Hôm nay. Doanh thu và số hoá đơn của cửa hàng đang làm việc.',
+    userScope: 'Hôm nay. Doanh thu và số hoá đơn do bạn nhập ở cửa hàng đang làm việc.',
+    deductReturns: 'Trừ tiền hàng trả',
+    revenue: 'Doanh thu hôm nay',
+    grossHint: (returns: string) => `Chưa trừ hàng trả hôm nay: ${returns}`,
+    netHint: (sales: string, returns: string) => `Tổng bán ${sales}, trừ hàng trả ${returns}`,
+    invoiceCount: 'Số hoá đơn hôm nay',
+    totalDebt: 'Tổng nợ phải thu',
+    totalDebtHint: 'Mọi khách, mọi cửa hàng',
+    lowStock: 'Mặt hàng sắp hết',
+    lowStockHintAll: 'Tồn thấp hơn mức tối thiểu, tính mọi kho',
+    lowStockHintStore: 'Tồn thấp hơn mức tối thiểu ở cửa hàng này',
+    lowStockPreview: 'Hàng sắp hết',
+    openStockReport: 'Xem tất cả hàng sắp hết',
+    comparison: 'So sánh giữa các cửa hàng',
+    comparisonEmpty: 'Không có cửa hàng đang hoạt động.',
+    columns: {
+      store: 'Cửa hàng',
+      revenue: 'Doanh thu',
+      returnTotal: 'Hàng trả',
+      invoiceCount: 'Số hoá đơn',
+    },
+  },
   stockReport: {
     tabs: 'Loại báo cáo',
     stockTab: 'Tồn hiện tại',
@@ -756,7 +780,6 @@ export const t = {
     defaultDebtLimitHint: 'Áp dụng cho khách tạo từ nay về sau. Khách đã có giữ nguyên hạn mức.',
   },
   pages: {
-    underConstruction: 'Chức năng này đang được xây dựng.',
     forbidden: 'Bạn không có quyền xem trang này.',
   },
   notFound: {

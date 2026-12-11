@@ -1,6 +1,5 @@
-import { UnderConstruction } from '../features/shell/components/UnderConstruction'
-import { t } from '../i18n/vi'
+import { DashboardView } from '../features/dashboard/components/DashboardView'
 
 export default function DashboardPage() {
-  return <UnderConstruction title={t.nav.dashboard} />
+  return <DashboardView />
 }
