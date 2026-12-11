@@ -1,10 +1,12 @@
 import { normalizePhone, normalizeVietnamese } from '@kimhuyhoang/shared'
-import { and, asc, eq, or, sql } from 'drizzle-orm'
+import { and, asc, eq, gt, or, sql } from 'drizzle-orm'
 import { customers } from '../schema/customers'
 
 export interface CustomerFilter {
   /** Chữ người dùng gõ: tên (không cần dấu), một phần số điện thoại, hoặc đúng mã khách. */
   q?: string | undefined
+  /** Chỉ khách còn dư nợ. */
+  owing?: boolean
   /** Dòng cuối của trang trước. */
   after?: { id: string; nameUnaccent: string } | undefined
 }
@@ -20,10 +22,11 @@ function matches(q: string) {
   )
 }
 
-export function customerListClauses({ q, after }: CustomerFilter) {
+export function customerListClauses({ q, owing, after }: CustomerFilter) {
   return {
     where: and(
       q ? matches(q) : undefined,
+      owing ? gt(customers.debtBalance, 0) : undefined,
       after
         ? sql`(${customers.nameUnaccent}, ${customers.id}) > (${after.nameUnaccent}, ${after.id})`
         : undefined,

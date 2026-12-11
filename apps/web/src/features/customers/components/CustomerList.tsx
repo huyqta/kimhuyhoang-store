@@ -7,8 +7,10 @@ import { DataTable } from '../../../components/layout/data-table'
 import { PageHeader } from '../../../components/layout/page-header'
 import { Button } from '../../../components/ui/button'
 import { FormDialog } from '../../../components/ui/form-dialog'
+import { Tabs } from '../../../components/ui/tabs'
 import { t } from '../../../i18n/vi'
 import { useCurrentUser } from '../../auth/queries'
+import { DebtorList } from '../../debt/components/DebtorList'
 import { useAllCustomers } from '../queries'
 import { customerColumns } from './CustomerColumns'
 import { CreateCustomerForm } from './CustomerForms'
@@ -39,17 +41,28 @@ export function CustomerList() {
           </FormDialog>
         }
       />
-      <DataTable
-        storageKey="customers"
-        label={t.customers.list}
-        columns={columns}
-        rows={data}
-        getRowId={(customer) => customer.id}
-        error={error}
-        onRetry={() => void refetch()}
-        emptyText={t.customers.empty}
-        complete
-        search={{ label: t.customers.search, text: searchTextOf, alternative: normalizePhone }}
+      <Tabs
+        label={t.debt.tabs}
+        tabs={[
+          {
+            title: t.debt.allTab,
+            content: (
+              <DataTable
+                storageKey="customers"
+                label={t.customers.list}
+                columns={columns}
+                rows={data}
+                getRowId={(customer) => customer.id}
+                error={error}
+                onRetry={() => void refetch()}
+                emptyText={t.customers.empty}
+                complete
+                search={{ label: t.customers.search, text: searchTextOf, alternative: normalizePhone }}
+              />
+            ),
+          },
+          { title: t.debt.owingTab, content: <DebtorList /> },
+        ]}
       />
     </>
   )

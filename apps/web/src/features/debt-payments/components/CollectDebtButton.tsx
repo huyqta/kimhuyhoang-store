@@ -13,11 +13,15 @@ import { DebtPaymentForm } from './DebtPaymentForm'
  * Nút thu nợ trên một dòng khách. Hết nợ thì mờ đi chứ không gỡ, để hộp thoại vừa lưu không mất;
  * còn phiếu gửi dở thì vẫn bấm được, vì có thể chính phiếu đó đã thu hết nợ (R13).
  */
-export function CollectDebtButton({ customer }: Readonly<{ customer: Customer }>) {
+export function CollectDebtButton({
+  customer,
+  onOpenChange,
+}: Readonly<{ customer: Customer; onOpenChange?: (open: boolean) => void }>) {
   const key = useUnsentKey(customer.id)
   return (
     <FormDialog
       title={t.debtPayments.title}
+      onOpenChange={onOpenChange}
       trigger={
         <IconButton
           icon={HandCoins}

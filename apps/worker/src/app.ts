@@ -3,6 +3,7 @@ import { attachDeps } from './middleware/db'
 import { registerAuthRoutes } from './routes/auth'
 import { registerCategoryRoutes } from './routes/categories'
 import { registerCustomerRoutes } from './routes/customers'
+import { registerDebtRoutes } from './routes/debt'
 import { registerDebtPaymentRoutes } from './routes/debt-payments'
 import { registerDocsRoutes } from './routes/docs'
 import { registerExportDocRoutes } from './routes/export-docs'
@@ -46,6 +47,7 @@ registerInventoryDocRoutes(app)
 registerStockCardRoutes(app)
 registerStockReportRoutes(app)
 registerCustomerRoutes(app)
+registerDebtRoutes(app)
 registerDebtPaymentRoutes(app)
 registerSettingsRoutes(app)
 registerInvoiceRoutes(app)
