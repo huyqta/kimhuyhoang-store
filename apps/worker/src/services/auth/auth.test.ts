@@ -113,6 +113,35 @@ describe('đăng nhập', () => {
     await expect(attempt(PASSWORD)).resolves.toHaveProperty('token')
   })
 
+  it('IPv6 cùng /64 dùng chung bộ đếm, /64 khác đếm riêng', async () => {
+    const { deps } = testDeps()
+    const user = await createUser()
+    const attempt = (password: string, ip: string) =>
+      login(deps, { username: user.username, password }, { ip })
+
+    for (const host of ['1', '2', '3', '4', '5']) {
+      await expect(attempt('sai', `2001:db8:1:2::${host}`)).rejects.toMatchObject(wrongCredentials)
+    }
+
+    await expect(attempt(PASSWORD, '2001:db8:1:2:a:b:c:d')).rejects.toMatchObject({
+      code: ErrorCode.RateLimited,
+    })
+    await expect(attempt(PASSWORD, '2001:db8:1:3::1')).resolves.toHaveProperty('token')
+  })
+
+  it('đăng nhập đúng từ địa chỉ khác trong cùng /64 cũng xoá bộ đếm sai', async () => {
+    const { deps } = testDeps()
+    const user = await createUser()
+    const attempt = (password: string, ip: string) =>
+      login(deps, { username: user.username, password }, { ip })
+
+    await expect(attempt('sai', '2001:db8:1:2::1')).rejects.toThrow()
+    await attempt(PASSWORD, '2001:db8:1:2::2')
+
+    const rows = await db.select().from(loginAttempts).where(eq(loginAttempts.username, user.username))
+    expect(rows).toEqual([])
+  })
+
   it('đăng nhập đúng thì xoá bộ đếm sai', async () => {
     const { deps } = testDeps()
     const user = await createUser()

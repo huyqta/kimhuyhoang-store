@@ -2,6 +2,7 @@ import { type CurrentUser, DomainError, ErrorCode, type LoginInput } from '@kimh
 import { and, eq, sql } from 'drizzle-orm'
 import { runBatch } from '../../db/batch'
 import { loginAttempts, sessions, users } from '../../db/schema/users'
+import { rateLimitKey } from '../../lib/ip'
 import { verifyPassword } from '../../lib/password'
 import { hashToken, newToken } from '../../lib/session-token'
 import type { Actor, ServiceDeps } from '../deps'
@@ -47,7 +48,8 @@ export async function login(
   { username, password }: LoginInput,
   { ip, userAgent }: { ip: string; userAgent?: string | undefined },
 ): Promise<{ token: string; user: CurrentUser }> {
-  await countAttempt(deps, username, ip)
+  const attemptKey = rateLimitKey(ip)
+  await countAttempt(deps, username, attemptKey)
 
   const { db, now } = deps
   const user = await db.select().from(users).where(eq(users.username, username)).get()
@@ -68,7 +70,7 @@ export async function login(
       .where(
         and(
           eq(loginAttempts.username, username),
-          eq(loginAttempts.ip, ip),
+          eq(loginAttempts.ip, attemptKey),
           sql`EXISTS (SELECT 1 FROM ${users} WHERE ${stillValid})`,
         ),
       ),
