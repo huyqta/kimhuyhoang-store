@@ -57,11 +57,6 @@ export function hasScript(name) {
   }
 }
 
-export function hasLocalBin(name) {
-  const bin = path.join(projectDir, 'node_modules', '.bin', name)
-  return existsSync(bin) || existsSync(`${bin}.cmd`)
-}
-
 /** Báo lỗi cho Claude (exit 2: stderr được gửi lại cho AI). */
 export function feedback(message) {
   process.stderr.write(`${message}\n`)
