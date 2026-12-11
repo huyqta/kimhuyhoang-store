@@ -438,3 +438,43 @@ test('F8: nợ ở cửa hàng 1, thu ở cửa hàng 2 rồi in phiếu; mất 
   await expect(receipt.getByLabel(t.print.totals)).toContainText(`${t.print.debtAfter}0đ`)
   await collector.close()
 })
+
+test('trả hàng cho hoá đơn ghi nợ: cộng lại tồn và giảm đúng dư nợ', async ({ page }) => {
+  await openPos(page)
+  const stockBefore = (await stockOf(page, BOOK.code)) ?? 0
+  const debtBefore = await debtOf(page)
+  await scan(page, BOOK.code)
+  await scan(page, BOOK.code)
+  // Trả trước 5.000đ, nợ 19.000đ.
+  await page.getByLabel(t.pos.cashGiven).fill('5000')
+  await page.getByLabel(t.customers.search).fill(DEBTOR.phone)
+  await page.getByRole('button', { name: t.customers.pick(DEBTOR.name) }).click()
+  await page.getByRole('button', { name: t.pos.pay }).click()
+  await expect(savedNotice(page)).toContainText('24.000đ')
+  const invoiceNo = /HD-CH01-[\d-]+\d/.exec(await savedNotice(page).innerText())?.[0] ?? ''
+  expect(invoiceNo).not.toBe('')
+
+  await openHistory(page)
+  await page.getByRole('button', { name: t.salesHistory.open(invoiceNo) }).click()
+  const detail = page.getByRole('dialog', { name: t.salesHistory.detailTitle(invoiceNo) })
+  await detail.getByRole('button', { name: t.salesHistory.returnGoods }).click()
+  const dialog = page.getByRole('dialog', { name: t.salesHistory.returnGoods })
+  const quantity = dialog.getByLabel(t.salesHistory.returnQuantity(BOOK.name))
+  const submit = dialog.getByRole('button', { name: t.salesHistory.submitReturn })
+  await expect(submit).toBeDisabled()
+  await quantity.fill('3')
+  await expect(dialog.getByText(t.salesHistory.returnTooMany)).toBeVisible()
+  await expect(submit).toBeDisabled()
+  await quantity.fill('2')
+  // Trừ hết 19.000đ còn nợ, hoàn lại 5.000đ đã trả.
+  await expect(dialog.getByRole('definition')).toHaveText(['24.000đ', '19.000đ', '5.000đ'])
+  await submit.click()
+
+  await expect(dialog.getByRole('status')).toContainText(t.salesHistory.returnSplit('19.000đ', '5.000đ'))
+  await dialog.getByRole('button', { name: t.common.close }).last().click()
+  await expect(detail.getByRole('region', { name: t.salesHistory.returns })).toContainText('TH-CH01-')
+  // Trả hết rồi thì không trả thêm được.
+  await expect(detail.getByRole('button', { name: t.salesHistory.returnGoods })).toBeDisabled()
+  expect(await debtOf(page)).toBe(debtBefore)
+  expect(await stockOf(page, BOOK.code)).toBe(stockBefore)
+})

@@ -1,0 +1,1 @@
+CREATE INDEX `invoices_by_original` ON `invoices` (`original_invoice_id`) WHERE "original_invoice_id" IS NOT NULL;

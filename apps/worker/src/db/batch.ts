@@ -11,6 +11,7 @@ const TRIGGER_ERRORS = [
   { code: ErrorCode.InsufficientStock, message: 'Không đủ tồn kho' },
   { code: ErrorCode.DocumentCompleted, message: 'Phiếu đã hoàn thành, không sửa được' },
   { code: ErrorCode.InvoiceHasPayments, message: 'Hoá đơn đã được thu nợ nên không huỷ được' },
+  { code: ErrorCode.InvoiceHasReturns, message: 'Hoá đơn đã có phiếu trả hàng nên không huỷ được' },
 ]
 
 // Drizzle có thể bọc lỗi D1 nên phải dò cả chuỗi `cause`.

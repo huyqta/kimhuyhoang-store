@@ -6,7 +6,7 @@ import { Amount } from './products'
 import { Store } from './stores'
 
 // Giới hạn cỡ một chứng từ: CPU và số dòng ghi D1 của một request.
-const INVOICE_MAX_ITEMS = 100
+export const INVOICE_MAX_ITEMS = 100
 /** Nhân viên nhập đơn sau khi bán, nên ngày bán được lùi trong khoảng này. */
 export const INVOICE_MAX_BACKDATE_DAYS = 30
 // Tổng tiền của cả đơn được lớn hơn trần của một đơn giá.

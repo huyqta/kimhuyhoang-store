@@ -24,6 +24,19 @@ export function lineAmount(unitPrice: number, quantityMilli: number): number {
   return amount
 }
 
+/**
+ * R9: phần của `amount` ứng với `part` trên `whole`, làm tròn half-up về đồng. `whole` bằng 0 thì
+ * không có gì để chia.
+ */
+export function proportion(amount: number, part: number, whole: number): number {
+  const isValid = (value: number) => Number.isSafeInteger(value) && value >= 0
+  if (![amount, part, whole].every(isValid) || part > whole) {
+    throw new RangeError('Chỉ chia được theo tỷ lệ các số nguyên không âm, phần không lớn hơn tổng')
+  }
+  if (whole === 0) return 0
+  return Number((BigInt(amount) * BigInt(part) * 2n + BigInt(whole)) / (BigInt(whole) * 2n))
+}
+
 /** Số tiền người dùng gõ (`125000`, `125.000`) → số nguyên VNĐ; `null` khi không đọc được. */
 export function parseMoney(text: string): number | null {
   const typed = text.trim()

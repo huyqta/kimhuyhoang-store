@@ -1,5 +1,7 @@
 export { cancelInvoice } from './cancel-invoice'
 export { createInvoice } from './create-invoice'
+export { createSaleReturn } from './create-return'
 export { listInvoices } from './list-invoices'
 export { getPosCatalog } from './pos-catalog'
 export { getInvoiceReceipt } from './receipt'
+export { getReturnableInvoice } from './returnable'
