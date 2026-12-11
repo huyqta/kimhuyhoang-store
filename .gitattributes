@@ -1,0 +1,5 @@
+# Repo lưu và checkout bằng LF trên mọi máy, kể cả khi core.autocrlf=true (Git for Windows):
+# Prettier và api:check so từng byte nên CRLF làm `pnpm verify` đỏ.
+* text=auto eol=lf
+
+*.png binary
