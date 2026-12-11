@@ -80,7 +80,7 @@ const cancelRoute = defineRoute({
     200: { content: { 'application/json': { schema: CancelledDoc } }, description: 'Hoá đơn đã huỷ' },
     403: { description: 'Không phải Admin, hoặc chưa chọn cửa hàng' },
     404: { description: 'Không tìm thấy hoá đơn' },
-    409: { description: 'Hoá đơn đã huỷ, đã được thu nợ hoặc đã có phiếu trả' },
+    409: { description: 'Hoá đơn đã huỷ, đã được thu nợ, đã điều chỉnh giảm nợ hoặc đã có phiếu trả' },
   },
 })
 

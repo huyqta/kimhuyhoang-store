@@ -67,6 +67,35 @@ export const debtPayments = sqliteTable(
   ],
 )
 
+/** F8: phiếu điều chỉnh công nợ (xoá nợ, sửa sai). Chỉ thêm; sai thì lập phiếu ngược lại (R5). */
+export const debtAdjustments = sqliteTable(
+  'debt_adjustments',
+  {
+    /** R13: UUID v7 do trình duyệt sinh. */
+    id: text('id').primaryKey(),
+    customerId: text('customer_id')
+      .notNull()
+      .references(() => customers.id),
+    storeId: text('store_id')
+      .notNull()
+      .references(() => stores.id),
+    /** Dương là tăng nợ, âm là giảm nợ. */
+    amount: integer('amount').notNull(),
+    reason: text('reason').notNull(),
+    createdBy: text('created_by')
+      .notNull()
+      .references(() => users.id),
+    createdAt: integer('created_at').notNull(),
+  },
+  (table) => [
+    check(
+      'debt_adjustments_amount_valid',
+      sql`typeof(${bare(table.amount)}) = 'integer' AND ${bare(table.amount)} <> 0`,
+    ),
+    check('debt_adjustments_reason_not_empty', sql`${bare(table.reason)} <> ''`),
+  ],
+)
+
 /** Sổ công nợ (R11). Chỉ thêm, không sửa. */
 export const customerDebtLedger = sqliteTable(
   'customer_debt_ledger',

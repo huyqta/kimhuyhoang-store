@@ -33,6 +33,8 @@
                   "DEBT_PAYMENT_EXCEEDED",
                   "INVOICE_HAS_PAYMENTS",
                   "INVOICE_HAS_RETURNS",
+                  "INVOICE_HAS_ADJUSTMENTS",
+                  "DEBT_ADJUSTMENT_EXCEEDED",
                   "RETURN_QUANTITY_EXCEEDED",
                   "INVOICE_CHANGED",
                   "DUPLICATE_BARCODE",
@@ -2510,6 +2512,12 @@
               "null"
             ]
           },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "storeName": {
             "type": "string"
           },
@@ -2528,6 +2536,7 @@
           "createdAt",
           "kind",
           "docNo",
+          "reason",
           "storeName",
           "createdByName",
           "amount",
@@ -2623,6 +2632,71 @@
           "debtBalance",
           "note",
           "openByStore"
+        ]
+      },
+      "DebtAdjustment": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "customerId": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "integer"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "customerId",
+          "amount",
+          "reason",
+          "createdAt"
+        ]
+      },
+      "CreateDebtAdjustmentInput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "customerId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "DECREASE",
+              "INCREASE"
+            ]
+          },
+          "amount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000000000
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "id",
+          "customerId",
+          "direction",
+          "amount",
+          "reason"
         ]
       },
       "DebtPayment": {
@@ -9818,6 +9892,107 @@
         }
       }
     },
+    "/api/v1/debt-adjustments": {
+      "post": {
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDebtAdjustmentInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Phiếu đã được lưu từ lần gửi trước",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DebtAdjustment"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Phiếu điều chỉnh công nợ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DebtAdjustment"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Dữ liệu không hợp lệ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Chưa đăng nhập",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Không có quyền",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Không tìm thấy khách",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Giảm vượt dư nợ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Lỗi hệ thống",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/debt-payments": {
       "post": {
         "security": [
@@ -10535,7 +10710,7 @@
             }
           },
           "409": {
-            "description": "Hoá đơn đã huỷ, đã được thu nợ hoặc đã có phiếu trả",
+            "description": "Hoá đơn đã huỷ, đã được thu nợ, đã điều chỉnh giảm nợ hoặc đã có phiếu trả",
             "content": {
               "application/json": {
                 "schema": {

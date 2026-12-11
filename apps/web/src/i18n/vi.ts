@@ -637,6 +637,19 @@ export const t = {
     total: 'Tổng nợ',
     oldest: 'Nợ từ ngày',
   },
+  debtAdjustments: {
+    title: 'Điều chỉnh nợ',
+    adjust: (name: string) => `Điều chỉnh nợ khách ${name}`,
+    direction: 'Loại điều chỉnh',
+    directions: { DECREASE: 'Giảm nợ', INCREASE: 'Tăng nợ' },
+    decreaseHint:
+      'Trừ vào nợ không thuộc hoá đơn nào trước, rồi tới hoá đơn nợ cũ nhất. Hoá đơn đã được trừ thì không huỷ được nữa.',
+    amount: 'Số tiền điều chỉnh (đồng)',
+    reason: 'Lý do',
+    reasonRequired: 'Nhập lý do điều chỉnh.',
+    submit: 'Lưu điều chỉnh',
+    resendHint: 'Chưa biết phiếu đã được lưu hay chưa. Bấm Gửi lại: không bị điều chỉnh trùng.',
+  },
   debtPayments: {
     title: 'Thu nợ',
     collect: (name: string) => `Thu nợ khách ${name}`,

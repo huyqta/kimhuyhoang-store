@@ -11,6 +11,7 @@ import {
 import type { DataColumn } from '../../../components/layout/data-table'
 import { Badge } from '../../../components/ui/badge'
 import { t } from '../../../i18n/vi'
+import { AdjustDebtButton } from '../../debt-adjustments/components/AdjustDebtButton'
 import { CollectDebtButton } from '../../debt-payments/components/CollectDebtButton'
 import { DebtLedgerButton } from './DebtLedgerButton'
 
@@ -24,10 +25,13 @@ interface ColumnOptions {
   /** Đang lọc một cửa hàng: số tiền và tuổi nợ tính theo hoá đơn ở đó. */
   storeId: string | undefined
   now: number
-  onCollectOpenChange: (open: boolean) => void
+  isAdmin: boolean
+  /** Hộp thoại thu nợ hoặc điều chỉnh nợ trên một dòng vừa mở hay đóng. */
+  onDialogOpenChange: (open: boolean) => void
 }
 
-export function debtorColumns({ storeId, now, onCollectOpenChange }: ColumnOptions): DataColumn<Debtor>[] {
+export function debtorColumns(options: ColumnOptions): DataColumn<Debtor>[] {
+  const { storeId, now, isAdmin, onDialogOpenChange } = options
   const amountOf = (debtor: Debtor) => debtorView(debtor, storeId)?.amount ?? 0
   const oldestOf = (debtor: Debtor) => debtorView(debtor, storeId)?.oldestSoldAt ?? null
   const totalColumn: DataColumn<Debtor> = {
@@ -86,7 +90,8 @@ export function debtorColumns({ storeId, now, onCollectOpenChange }: ColumnOptio
       header: t.table.actions,
       cell: (debtor) => (
         <div className="flex justify-end">
-          <CollectDebtButton customer={debtor} onOpenChange={onCollectOpenChange} />
+          <CollectDebtButton customer={debtor} onOpenChange={onDialogOpenChange} />
+          {isAdmin && <AdjustDebtButton customer={debtor} onOpenChange={onDialogOpenChange} />}
         </div>
       ),
       fixed: true,

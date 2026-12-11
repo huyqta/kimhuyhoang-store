@@ -1,7 +1,7 @@
 import { type CreateDebtPaymentInput, type DebtPayment, DomainError, ErrorCode } from '@kimhuyhoang/shared'
 import { sql } from 'drizzle-orm'
 import { FOREIGN_KEY_FAILED, runBatchOnce, type Statements } from '../../db/batch'
-import { openInvoices } from '../../db/queries/open-invoices'
+import { oldestFirstAllocation } from '../../db/queries/open-invoices'
 import { customers, debtPayments } from '../../db/schema/customers'
 import { debtPaymentAllocations } from '../../db/schema/sales'
 import { customerNotFound } from '../customers'
@@ -97,19 +97,10 @@ const CONSTRAINT_ERRORS = {
   [FOREIGN_KEY_FAILED]: customerNotFound,
 }
 
-/** Rải số tiền vào các hoá đơn còn nợ, cũ nhất trước; phần còn nợ tính ngay trong batch (R4). */
 function buildAllocations(
   { db }: ServiceDeps,
   { id, customerId, amount, invoiceIds }: CreateDebtPaymentInput,
 ) {
   // `insert().select(sql)` ghi theo thứ tự cột khai báo trong schema.
-  return db.insert(debtPaymentAllocations).select(
-    sql`SELECT ${id}, id, MIN(remaining, ${amount} - paid_before)
-      FROM (
-        SELECT id, remaining,
-          SUM(remaining) OVER (ORDER BY sold_at, created_at, id) - remaining AS paid_before
-        FROM (${openInvoices(customerId, invoiceIds)})
-      )
-      WHERE paid_before < ${amount}`,
-  )
+  return db.insert(debtPaymentAllocations).select(oldestFirstAllocation(id, customerId, amount, invoiceIds))
 }

@@ -10,7 +10,7 @@ import {
 } from 'drizzle-orm/sqlite-core'
 import { products } from './catalog'
 import { bare, cancelInfo, isNonNegativeInteger, isPositiveInteger } from './checks'
-import { customers, debtPayments } from './customers'
+import { customers, debtAdjustments, debtPayments } from './customers'
 import { stores, warehouses } from './stores'
 import { users } from './users'
 
@@ -109,6 +109,25 @@ export const debtPaymentAllocations = sqliteTable(
     primaryKey({ columns: [table.paymentId, table.invoiceId] }),
     index('debt_payment_allocations_by_invoice').on(table.invoiceId),
     isPositiveInteger('debt_payment_allocations_amount_valid', table.amount),
+  ],
+)
+
+/** F8: phần của phiếu điều chỉnh giảm trừ vào từng hoá đơn, để hoá đơn đó không còn bị tính nợ. */
+export const debtAdjustmentAllocations = sqliteTable(
+  'debt_adjustment_allocations',
+  {
+    adjustmentId: text('adjustment_id')
+      .notNull()
+      .references(() => debtAdjustments.id),
+    invoiceId: text('invoice_id')
+      .notNull()
+      .references(() => invoices.id),
+    amount: integer('amount').notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.adjustmentId, table.invoiceId] }),
+    index('debt_adjustment_allocations_by_invoice').on(table.invoiceId),
+    isPositiveInteger('debt_adjustment_allocations_amount_valid', table.amount),
   ],
 )
 

@@ -5501,6 +5501,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/debt-adjustments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateDebtAdjustmentInput"];
+                };
+            };
+            responses: {
+                /** @description Phiếu đã được lưu từ lần gửi trước */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DebtAdjustment"];
+                    };
+                };
+                /** @description Phiếu điều chỉnh công nợ */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DebtAdjustment"];
+                    };
+                };
+                /** @description Dữ liệu không hợp lệ */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Chưa đăng nhập */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Không có quyền */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Không tìm thấy khách */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Giảm vượt dư nợ */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+                /** @description Lỗi hệ thống */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/debt-payments": {
         parameters: {
             query?: never;
@@ -6115,7 +6217,7 @@ export interface paths {
                         "application/json": components["schemas"]["ErrorResponse"];
                     };
                 };
-                /** @description Hoá đơn đã huỷ, đã được thu nợ hoặc đã có phiếu trả */
+                /** @description Hoá đơn đã huỷ, đã được thu nợ, đã điều chỉnh giảm nợ hoặc đã có phiếu trả */
                 409: {
                     headers: {
                         [name: string]: unknown;
@@ -6584,7 +6686,7 @@ export interface components {
         ErrorResponse: {
             error: {
                 /** @enum {string} */
-                code: "VALIDATION_ERROR" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "INSUFFICIENT_STOCK" | "DEBT_LIMIT_EXCEEDED" | "DEBT_CUSTOMER_REQUIRED" | "DOCUMENT_COMPLETED" | "DEBT_PAYMENT_EXCEEDED" | "INVOICE_HAS_PAYMENTS" | "INVOICE_HAS_RETURNS" | "RETURN_QUANTITY_EXCEEDED" | "INVOICE_CHANGED" | "DUPLICATE_BARCODE" | "CANNOT_DEACTIVATE_SELF" | "CANNOT_MODIFY_SELF" | "DUPLICATE_USERNAME" | "WRONG_CURRENT_PASSWORD" | "DUPLICATE_CATEGORY_NAME" | "CATEGORY_IN_USE" | "CATEGORY_CYCLE" | "DUPLICATE_PRODUCT_CODE" | "PRODUCT_IN_USE" | "DUPLICATE_STORE_CODE" | "WAREHOUSE_HAS_STOCK" | "DEFAULT_WAREHOUSE_REQUIRED" | "WAREHOUSE_NOT_ELIGIBLE" | "DUPLICATE_CUSTOMER_PHONE" | "CUSTOMER_IN_USE" | "RATE_LIMITED" | "INTERNAL_ERROR";
+                code: "VALIDATION_ERROR" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "INSUFFICIENT_STOCK" | "DEBT_LIMIT_EXCEEDED" | "DEBT_CUSTOMER_REQUIRED" | "DOCUMENT_COMPLETED" | "DEBT_PAYMENT_EXCEEDED" | "INVOICE_HAS_PAYMENTS" | "INVOICE_HAS_RETURNS" | "INVOICE_HAS_ADJUSTMENTS" | "DEBT_ADJUSTMENT_EXCEEDED" | "RETURN_QUANTITY_EXCEEDED" | "INVOICE_CHANGED" | "DUPLICATE_BARCODE" | "CANNOT_DEACTIVATE_SELF" | "CANNOT_MODIFY_SELF" | "DUPLICATE_USERNAME" | "WRONG_CURRENT_PASSWORD" | "DUPLICATE_CATEGORY_NAME" | "CATEGORY_IN_USE" | "CATEGORY_CYCLE" | "DUPLICATE_PRODUCT_CODE" | "PRODUCT_IN_USE" | "DUPLICATE_STORE_CODE" | "WAREHOUSE_HAS_STOCK" | "DEFAULT_WAREHOUSE_REQUIRED" | "WAREHOUSE_NOT_ELIGIBLE" | "DUPLICATE_CUSTOMER_PHONE" | "CUSTOMER_IN_USE" | "RATE_LIMITED" | "INTERNAL_ERROR";
                 message: string;
                 details?: unknown;
             };
@@ -7118,6 +7220,7 @@ export interface components {
             /** @enum {string} */
             kind: "SALE" | "SALE_CANCEL" | "RETURN" | "RETURN_CANCEL" | "PAYMENT" | "PAYMENT_CANCEL" | "ADJUSTMENT";
             docNo: string | null;
+            reason: string | null;
             storeName: string;
             createdByName: string;
             amount: number;
@@ -7143,6 +7246,22 @@ export interface components {
                 remaining: number;
                 oldestSoldAt: number;
             }[];
+        };
+        DebtAdjustment: {
+            id: string;
+            customerId: string;
+            amount: number;
+            reason: string;
+            createdAt: number;
+        };
+        CreateDebtAdjustmentInput: {
+            /** Format: uuid */
+            id: string;
+            customerId: string;
+            /** @enum {string} */
+            direction: "DECREASE" | "INCREASE";
+            amount: number;
+            reason: string;
         };
         DebtPayment: {
             id: string;
