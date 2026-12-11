@@ -14,6 +14,11 @@ export function toVnDateString(timestamp: number): string {
   return new Date(timestamp + VN_OFFSET_MS).toISOString().slice(0, 10)
 }
 
+/** Giờ (0–23) theo giờ Việt Nam. */
+export function vnHour(timestamp: number): number {
+  return new Date(timestamp + VN_OFFSET_MS).getUTCHours()
+}
+
 /** Unix ms → `dd/mm/yyyy HH:mm` theo giờ Việt Nam, không phụ thuộc múi giờ của máy. */
 export function formatVnDateTime(timestamp: number): string {
   // Dịch +7 giờ rồi đọc chuỗi ISO (UTC) để lấy đúng các thành phần của giờ Việt Nam.

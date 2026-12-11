@@ -9,6 +9,7 @@ import { debtPaymentAllocations, invoiceItems, invoices } from '../../src/db/sch
 import { settings } from '../../src/db/schema/settings'
 import { stock } from '../../src/db/schema/stock'
 import { stores, warehouses } from '../../src/db/schema/stores'
+import { telegramUpdates } from '../../src/db/schema/telegram'
 import { sessions, userStores, users } from '../../src/db/schema/users'
 
 const TABLES = [
@@ -33,6 +34,7 @@ const TABLES = [
   invoiceItems,
   debtPaymentAllocations,
   settings,
+  telegramUpdates,
 ].map((table) => getTableConfig(table))
 
 const names = async (query: string, ...values: string[]) => {

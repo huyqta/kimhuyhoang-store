@@ -1,5 +1,6 @@
 import { normalizePhone, normalizeVietnamese } from '@kimhuyhoang/shared'
-import { and, asc, eq, gt, or, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, gt, or, sql } from 'drizzle-orm'
+import type { Database } from '../client'
 import { customers } from '../schema/customers'
 
 export interface CustomerFilter {
@@ -21,6 +22,18 @@ function matches(q: string) {
     /^\d+$/.test(phone) ? sql`instr(${customers.phone}, ${phone}) > 0` : undefined,
   )
 }
+
+/**
+ * Khách đang nợ, nợ nhiều nhất trước. Số 0 viết thẳng trong SQL để dùng được partial index
+ * `customers_in_debt`.
+ */
+export const topDebtorsQuery = (db: Database, limit: number) =>
+  db
+    .select({ name: customers.name, debtBalance: customers.debtBalance })
+    .from(customers)
+    .where(sql`${customers.debtBalance} > 0`)
+    .orderBy(desc(customers.debtBalance))
+    .limit(limit)
 
 export function customerListClauses({ q, owing, after }: CustomerFilter) {
   return {

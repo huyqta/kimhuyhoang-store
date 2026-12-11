@@ -41,6 +41,7 @@ export {
   toVnDateString,
   VN_OFFSET_MS,
   vnDayRange,
+  vnHour,
   vnMonthRange,
 } from './time'
 export {
@@ -180,7 +181,8 @@ export {
   normalizePhone,
   UpdateCustomerInput,
 } from './schemas/customers'
-export { Settings } from './schemas/settings'
+export { Settings, UpdateSettingsInput } from './schemas/settings'
+export { TelegramUpdate } from './schemas/telegram'
 export {
   CreateInvoiceInput,
   Invoice,

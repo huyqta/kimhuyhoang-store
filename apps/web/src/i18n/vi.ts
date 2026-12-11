@@ -886,6 +886,12 @@ export const t = {
     debtTitle: 'Công nợ',
     defaultDebtLimit: 'Hạn mức nợ mặc định (đồng)',
     defaultDebtLimitHint: 'Áp dụng cho khách tạo từ nay về sau. Khách đã có giữ nguyên hạn mức.',
+    telegramTitle: 'Bot Telegram',
+    dailyReportHour: 'Giờ gửi báo cáo cuối ngày',
+    dailyReportHint:
+      'Doanh thu trong ngày và hàng sắp hết, gửi vào nhóm gia đình theo giờ Việt Nam. Hoá đơn lập sau giờ này không có trong báo cáo hôm đó.',
+    hourOption: (hour: number) => `${String(hour).padStart(2, '0')}:00`,
+    saveReportHour: 'Đổi giờ gửi',
   },
   pages: {
     forbidden: 'Bạn không có quyền xem trang này.',

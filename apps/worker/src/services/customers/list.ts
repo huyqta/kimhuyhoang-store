@@ -8,7 +8,7 @@ import {
   type PageQuery,
 } from '@kimhuyhoang/shared'
 import { eq } from 'drizzle-orm'
-import { type CustomerFilter, customerListClauses } from '../../db/queries/customer-list'
+import { type CustomerFilter, customerListClauses, topDebtorsQuery } from '../../db/queries/customer-list'
 import { openDebtByStore } from '../../db/queries/open-invoices'
 import { customers } from '../../db/schema/customers'
 import { decodeIdCursor, toPage } from '../../lib/cursor'
@@ -65,6 +65,9 @@ export async function listDebtors(deps: ServiceDeps, page: PageQuery): Promise<D
     nextCursor,
   }
 }
+
+/** Vài khách nợ nhiều nhất (R11). */
+export const listTopDebtors = ({ db }: ServiceDeps, limit: number) => topDebtorsQuery(db, limit)
 
 export async function getCustomer({ db }: ServiceDeps, id: string): Promise<Customer> {
   const customer = await db.select(customerColumns).from(customers).where(eq(customers.id, id)).get()

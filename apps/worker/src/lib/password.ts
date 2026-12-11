@@ -1,3 +1,5 @@
+import { constantTimeEqual } from './constant-time'
+
 // PBKDF2 qua WebCrypto (ADR 0003). workerd không cho quá 100.000 vòng; số vòng lưu kèm hash
 // nên hạ xuống (nếu đo CPU trên staging thấy vượt) không làm hỏng mật khẩu cũ.
 const ITERATIONS = 100_000
@@ -24,10 +26,6 @@ export async function hashPassword(password: string): Promise<string> {
   const hash = await derive(password, salt, ITERATIONS)
   return `pbkdf2$${String(ITERATIONS)}$${toBase64(salt)}$${toBase64(hash)}`
 }
-
-// So hết mọi byte để thời gian không phụ thuộc vị trí sai đầu tiên.
-const constantTimeEqual = (a: Uint8Array, b: Uint8Array) =>
-  a.length === b.length && a.reduce((diff, byte, i) => diff | (byte ^ (b[i] ?? 0)), 0) === 0
 
 export async function verifyPassword(password: string, stored = NO_ACCOUNT_HASH): Promise<boolean> {
   const [scheme, iterations, salt, hash] = stored.split('$')

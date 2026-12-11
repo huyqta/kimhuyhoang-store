@@ -1,4 +1,4 @@
-import { Settings } from '@kimhuyhoang/shared'
+import { Settings, UpdateSettingsInput } from '@kimhuyhoang/shared'
 import type { App } from '../../create-app'
 import { getSettings, updateSettings } from '../../services/settings'
 import { defineRoute } from '../define-route'
@@ -16,7 +16,7 @@ const updateRoute = defineRoute({
   method: 'patch',
   path: '/settings',
   auth: 'admin',
-  request: { body: { content: { 'application/json': { schema: Settings } } } },
+  request: { body: { content: { 'application/json': { schema: UpdateSettingsInput } } } },
   responses: { 200: current },
 })
 

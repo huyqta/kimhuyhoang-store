@@ -15,7 +15,7 @@ export function useSettings() {
 export function useSaveSettings() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: async (body: Settings) => unwrap(await api.PATCH('/api/v1/settings', { body })),
+    mutationFn: async (body: Partial<Settings>) => unwrap(await api.PATCH('/api/v1/settings', { body })),
     onSettled: () => client.invalidateQueries({ queryKey: settingsKey }),
   })
 }

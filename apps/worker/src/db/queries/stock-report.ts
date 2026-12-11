@@ -1,4 +1,4 @@
-import { and, count, eq, gt, ne, sql } from 'drizzle-orm'
+import { and, asc, count, eq, gt, inArray, ne, sql } from 'drizzle-orm'
 import type { Database } from '../client'
 import { products } from '../schema/catalog'
 import { stock } from '../schema/stock'
@@ -22,6 +22,15 @@ export const warehousesIn = ({ storeId, warehouseId }: StockScope) =>
     storeId ? eq(warehouses.storeId, storeId) : undefined,
     warehouseId ? eq(warehouses.id, warehouseId) : undefined,
   )
+
+/** Các dòng tồn khác 0 của những hàng đưa vào, kèm tên kho. */
+export const stockOfProductsQuery = (db: Database, productIds: string[]) =>
+  db
+    .select({ productId: stock.productId, warehouseName: warehouses.name, quantity: stock.quantity })
+    .from(stock)
+    .innerJoin(warehouses, stockWarehouse)
+    .where(and(inArray(stock.productId, productIds), ne(stock.quantity, 0)))
+    .orderBy(asc(stock.productId), asc(warehouses.name))
 
 /**
  * Các dòng tồn khác 0, đi theo khoá chính (hàng, kho) của `stock`. Dùng cùng join `products` và
