@@ -30,6 +30,7 @@ const createRoute = defineRoute({
   method: 'post',
   path: '/invoices',
   auth: 'user',
+  scopes: ['sales:write'],
   request: { body: { content: { 'application/json': { schema: CreateInvoiceInput } } } },
   responses: {
     200: { ...saved, description: 'Hoá đơn đã được lưu từ lần gửi trước' },
@@ -44,6 +45,7 @@ const listRoute = defineRoute({
   method: 'get',
   path: '/invoices',
   auth: 'user',
+  scopes: ['sales:read'],
   request: { query: InvoiceListQuery },
   responses: {
     200: { content: { 'application/json': { schema: InvoiceList } }, description: 'Lịch sử bán hàng' },
@@ -56,6 +58,7 @@ const receiptRoute = defineRoute({
   method: 'get',
   path: '/invoices/{id}/receipt',
   auth: 'user',
+  scopes: ['sales:read'],
   request: { params: IdParams },
   responses: {
     200: {

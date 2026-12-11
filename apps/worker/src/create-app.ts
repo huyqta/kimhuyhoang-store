@@ -1,6 +1,7 @@
 import { OpenAPIHono } from '@hono/zod-openapi'
 import { ErrorCode, errorBody } from '@kimhuyhoang/shared'
 import type { AppEnv } from './env'
+import { API_TOKEN_SECURITY_SCHEME } from './middleware/bearer-token'
 import { handleError, validationHook } from './middleware/error-handler'
 import { requireSameOrigin } from './middleware/require-same-origin'
 import { securityHeaders } from './middleware/security-headers'
@@ -18,8 +19,9 @@ export function createApp() {
   app.notFound((c) => c.json(errorBody(ErrorCode.NotFound, 'Không tìm thấy'), 404))
   app.onError(handleError)
   app.use('*', requireSameOrigin)
-  const { id, definition } = SESSION_SECURITY_SCHEME
-  app.openAPIRegistry.registerComponent('securitySchemes', id, definition)
+  for (const { id, definition } of [SESSION_SECURITY_SCHEME, API_TOKEN_SECURITY_SCHEME]) {
+    app.openAPIRegistry.registerComponent('securitySchemes', id, definition)
+  }
   return app
 }
 

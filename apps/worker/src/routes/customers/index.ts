@@ -25,6 +25,7 @@ const listRoute = defineRoute({
   method: 'get',
   path: '/customers',
   auth: 'user',
+  scopes: ['customers:read'],
   request: { query: CustomerQuery },
   responses: {
     200: { content: { 'application/json': { schema: CustomerList } }, description: 'Khách hàng' },
@@ -35,6 +36,7 @@ const getRoute = defineRoute({
   method: 'get',
   path: '/customers/{id}',
   auth: 'user',
+  scopes: ['customers:read'],
   request: { params: IdParams },
   responses: { 200: one, ...notFound },
 })

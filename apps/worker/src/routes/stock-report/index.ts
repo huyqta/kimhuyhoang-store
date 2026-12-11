@@ -25,6 +25,7 @@ const stockRoute = defineRoute({
   method: 'get',
   path: '/stock-report',
   auth: 'user',
+  scopes: ['stock:read'],
   request: { query: StockReportQuery },
   responses: {
     200: { content: { 'application/json': { schema: StockReport } }, description: 'Tồn theo kho' },
@@ -47,6 +48,7 @@ const lowStockRoute = defineRoute({
   method: 'get',
   path: '/stock-report/low-stock',
   auth: 'user',
+  scopes: ['stock:read'],
   request: { query: StockReportQuery },
   responses: {
     200: {
@@ -75,6 +77,7 @@ const warehousesRoute = defineRoute({
   method: 'get',
   path: '/stock-report/warehouses',
   auth: 'user',
+  scopes: ['stock:read'],
   responses: {
     200: { content: { 'application/json': { schema: StockReportWarehouses } }, description: 'Kho được xem' },
   },

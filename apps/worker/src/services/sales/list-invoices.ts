@@ -5,10 +5,11 @@ import { invoiceListClauses } from '../../db/queries/invoice-list'
 import { invoices } from '../../db/schema/sales'
 import type { Actor, ServiceDeps } from '../deps'
 import { workingStore } from '../inventory-docs'
+import { seesAllSellers } from './read'
 
 /**
  * F6: một trang lịch sử bán hàng của cửa hàng đang làm việc, kèm tổng số dòng khớp bộ lọc.
- * R12: User chỉ thấy hoá đơn của mình, dù gửi `createdBy` nào.
+ * R12: User chỉ thấy hoá đơn của mình, dù gửi `createdBy` nào; API token (R14) thấy cả cửa hàng.
  */
 export async function listInvoices(
   { db }: ServiceDeps,
@@ -18,7 +19,7 @@ export async function listInvoices(
   const { where, orderBy } = invoiceListClauses({
     ...query,
     storeId: workingStore(actor),
-    createdBy: actor.role === 'ADMIN' ? query.createdBy : actor.userId,
+    createdBy: seesAllSellers(actor) ? query.createdBy : actor.userId,
   })
   const [counted, items] = await runBatch(db, [
     db.select({ total: count() }).from(invoices).where(where),

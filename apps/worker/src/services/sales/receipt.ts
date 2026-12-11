@@ -8,17 +8,18 @@ import { users } from '../../db/schema/users'
 import type { Actor, ServiceDeps } from '../deps'
 import { workingStore } from '../inventory-docs'
 import { toStore } from '../stores'
-import { type InvoiceScope, readInvoice } from './read'
+import { type InvoiceScope, readInvoice, seesAllSellers } from './read'
 
-/** F5: dữ liệu in một hoá đơn. R12: User chỉ in được hoá đơn của mình ở cửa hàng đang làm việc. */
+/**
+ * F5: dữ liệu in một hoá đơn. R12: User chỉ in được hoá đơn của mình ở cửa hàng đang làm việc;
+ * API token (R14) đọc được mọi hoá đơn của cửa hàng nó gắn vào.
+ */
 export async function getInvoiceReceipt(
   { db }: ServiceDeps,
   actor: Actor,
   id: string,
 ): Promise<InvoiceReceipt> {
-  const scope: InvoiceScope =
-    actor.role === 'ADMIN' ? 'all' : { storeId: workingStore(actor), createdBy: actor.userId }
-  const invoice = await readInvoice(db, id, scope)
+  const invoice = await readInvoice(db, id, scopeFor(actor))
   const header = invoice && (await readHeader(db, id))
   if (!invoice || !header) throw new DomainError(ErrorCode.NotFound, 'Không tìm thấy hoá đơn')
   const { sellerName, customerName, customerPhone } = header
@@ -30,6 +31,12 @@ export async function getInvoiceReceipt(
     customer: customerName === null ? null : { name: customerName, phone: customerPhone },
     debt: invoice.customerId === null ? null : await debtAround(db, invoice.customerId, invoice),
   }
+}
+
+function scopeFor(actor: Actor): InvoiceScope {
+  if (actor.role === 'ADMIN') return 'all'
+  const storeId = workingStore(actor)
+  return seesAllSellers(actor) ? { storeId } : { storeId, createdBy: actor.userId }
 }
 
 const readHeader = (db: Database, id: string) =>

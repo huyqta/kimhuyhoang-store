@@ -9,6 +9,7 @@ const ledgerRoute = defineRoute({
   method: 'get',
   path: '/customers/{id}/debt-ledger',
   auth: 'user',
+  scopes: ['debt:read'],
   request: { params: IdParams, query: DebtLedgerQuery },
   responses: {
     200: { content: { 'application/json': { schema: DebtLedger } }, description: 'Sổ công nợ' },
@@ -20,6 +21,7 @@ const debtorsRoute = defineRoute({
   method: 'get',
   path: '/debtors',
   auth: 'user',
+  scopes: ['debt:read'],
   request: { query: PageQuery },
   responses: {
     200: { content: { 'application/json': { schema: DebtorList } }, description: 'Khách đang nợ' },

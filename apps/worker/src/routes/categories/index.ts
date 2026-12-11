@@ -18,6 +18,7 @@ const listRoute = defineRoute({
   method: 'get',
   path: '/categories',
   auth: 'user',
+  scopes: ['products:read'],
   request: { query: PageQuery },
   responses: {
     200: { content: { 'application/json': { schema: CategoryList } }, description: 'Nhóm hàng' },

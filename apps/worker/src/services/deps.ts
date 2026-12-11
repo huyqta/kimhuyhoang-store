@@ -11,13 +11,16 @@ export interface ServiceDeps {
   newId: () => string
 }
 
-/** Người đang gọi, lấy từ phiên (không bao giờ từ dữ liệu client gửi – R12). */
+/** Người đang gọi, lấy từ phiên hoặc API token (không bao giờ từ dữ liệu client gửi – R12). */
 export interface Actor {
   userId: string
   username: string
   fullName: string
   role: CurrentUser['role']
+  /** Rỗng khi gọi bằng API token. */
   sessionId: string
+  /** R14: chỉ có khi gọi bằng API token. */
+  apiTokenId?: string
   /** R12: cửa hàng đang làm việc, đã kiểm tra còn quyền ở request này; `null` khi chưa chọn. */
   currentStoreId: string | null
 }

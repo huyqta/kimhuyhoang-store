@@ -1,9 +1,6 @@
 import { CustomerOpenDebt, DebtPayment, DebtPaymentReceipt, newUuid } from '@kimhuyhoang/shared'
 import { describe, expect, it } from 'vitest'
-import { runBatch } from '../../src/db/batch'
-import { buildAdjustment } from '../../src/services/debt'
-import { db } from '../factories/catalog'
-import { createDebtor } from '../factories/customers'
+import { addDebt, createDebtor } from '../factories/customers'
 import { adminInStore, call, cookieFor } from '../factories/http'
 import { assignStores, createUser } from '../factories/users'
 
@@ -15,19 +12,7 @@ async function setup() {
   const cookie = await cookieFor(staff.username)
   await call('POST', '/auth/current-store', { cookie, body: { storeId } })
   const customerId = await createDebtor()
-  const author = await createUser({ role: 'ADMIN' })
-  await runBatch(
-    db,
-    buildAdjustment(db, {
-      customerId,
-      storeId,
-      amount: 100_000,
-      refId: newUuid(),
-      createdBy: author.id,
-      now: Date.now(),
-      newId: newUuid,
-    }),
-  )
+  await addDebt(customerId, storeId, 100_000)
   const body = { id: newUuid(), customerId, amount: 40_000, method: 'CASH', note: '' }
   return { cookie, body, customerId }
 }

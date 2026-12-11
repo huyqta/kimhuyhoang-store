@@ -1,6 +1,9 @@
 import { newUuid } from '@kimhuyhoang/shared'
+import { runBatch } from '../../src/db/batch'
 import { customers } from '../../src/db/schema/customers'
+import { buildAdjustment } from '../../src/services/debt'
 import { db } from './catalog'
+import { createUser } from './users'
 
 let lastPhone = 0
 
@@ -20,4 +23,21 @@ export async function createDebtor(
     ...values,
   })
   return id
+}
+
+/** Cho khách nợ thêm bằng bút toán điều chỉnh, không cần dựng hoá đơn. */
+export async function addDebt(customerId: string, storeId: string, amount: number) {
+  const author = await createUser({ role: 'ADMIN' })
+  await runBatch(
+    db,
+    buildAdjustment(db, {
+      customerId,
+      storeId,
+      amount,
+      refId: newUuid(),
+      createdBy: author.id,
+      now: Date.now(),
+      newId: newUuid,
+    }),
+  )
 }
