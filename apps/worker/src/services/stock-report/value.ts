@@ -1,11 +1,11 @@
-import { DomainError, ErrorCode, type StockValue, type StockValueQuery } from '@kimhuyhoang/shared'
+import type { StockValue, StockValueQuery } from '@kimhuyhoang/shared'
 import { eq } from 'drizzle-orm'
 import { stockLineClauses, stockValueSum } from '../../db/queries/stock-report'
 import { products } from '../../db/schema/catalog'
 import { stock } from '../../db/schema/stock'
 import { warehouses } from '../../db/schema/stores'
 import type { Actor, ServiceDeps } from '../deps'
-import { filterFor } from './scope'
+import { filterFor, requireAdmin } from './scope'
 
 /** F7: tổng giá trị tồn khớp bộ lọc, tính bằng SQL trên đúng các dòng của báo cáo tồn (R1). */
 export async function getStockValue(
@@ -13,8 +13,8 @@ export async function getStockValue(
   actor: Actor,
   query: StockValueQuery,
 ): Promise<StockValue> {
-  // R12: giá trị tồn suy ra từ giá vốn.
-  if (actor.role !== 'ADMIN') throw new DomainError(ErrorCode.Forbidden, 'Không có quyền')
+  // Giá trị tồn suy ra từ giá vốn.
+  requireAdmin(actor)
   const { where } = stockLineClauses(await filterFor(deps, actor, query))
   const row = await deps.db
     .select({ totalValue: stockValueSum })

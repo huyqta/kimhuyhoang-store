@@ -1,4 +1,12 @@
-import { LowStockList, newUuid, StockReport, StockReportWarehouses, StockValue } from '@kimhuyhoang/shared'
+import {
+  LowStockList,
+  newUuid,
+  StockMovementReport,
+  StockReport,
+  StockReportWarehouses,
+  StockValue,
+  toVnDateString,
+} from '@kimhuyhoang/shared'
 import { describe, expect, it } from 'vitest'
 import { createProduct } from '../factories/catalog'
 import { adminInStore, call, cookieFor } from '../factories/http'
@@ -75,6 +83,44 @@ describe('API báo cáo tồn kho', () => {
       mine.warehouseId,
     ])
   })
+
+  it('R1: xuất – nhập – tồn đến hôm nay khớp với hàng vừa nhập', async () => {
+    const { storeId, warehouseId, cookie } = await adminInStore()
+    await importStock(cookie, warehouseId, await createProduct())
+    const today = toVnDateString(Date.now())
+
+    const response = await call(
+      'GET',
+      `/stock-report/movements?storeId=${storeId}&from=${today}&to=${today}`,
+      {
+        cookie,
+      },
+    )
+
+    expect(response.status).toBe(200)
+    expect(StockMovementReport.parse(await response.json()).items).toMatchObject([
+      { openingQuantity: 0, inQuantity: 3000, outQuantity: 0, closingQuantity: 3000 },
+    ])
+  })
+
+  it('R12: nhân viên gọi báo cáo xuất – nhập – tồn bị từ chối', async () => {
+    const staff = await staffOf((await adminInStore()).storeId)
+
+    const response = await call('GET', '/stock-report/movements?from=2026-03-01&to=2026-03-31', {
+      cookie: staff,
+    })
+
+    expect(response.status).toBe(403)
+  })
+
+  it.each(['', 'from=2026-03-01', 'from=2026-03-02&to=2026-03-01', 'from=01/03/2026&to=2026-03-31'])(
+    'kỳ báo cáo sai "%s" trả 400',
+    async (params) => {
+      const { cookie } = await adminInStore()
+
+      expect((await call('GET', `/stock-report/movements?${params}`, { cookie })).status).toBe(400)
+    },
+  )
 
   it.each(['limit=201', 'warehouseId=', 'cursor=@@@'])('bộ lọc sai "%s" trả 400', async (param) => {
     const { cookie } = await adminInStore()

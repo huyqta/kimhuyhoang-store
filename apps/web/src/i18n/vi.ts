@@ -181,6 +181,11 @@ export const t = {
     search: 'Tìm theo mã, tên hàng',
     stockEmpty: 'Không có hàng nào còn tồn.',
     lowStockEmpty: 'Không có hàng nào dưới mức tối thiểu.',
+    movementTab: 'Xuất – nhập – tồn',
+    movementEmpty: 'Không có hàng nào còn tồn hoặc phát sinh trong kỳ.',
+    from: 'Từ ngày',
+    to: 'Đến ngày',
+    invalidPeriod: 'Chọn ngày bắt đầu và ngày kết thúc, ngày kết thúc không trước ngày bắt đầu.',
     columns: {
       product: 'Hàng hoá',
       warehouse: 'Kho',
@@ -189,6 +194,10 @@ export const t = {
       stockValue: 'Giá trị tồn',
       minStock: 'Tối thiểu',
       shortfall: 'Còn thiếu',
+      opening: 'Tồn đầu kỳ',
+      incoming: 'Nhập',
+      outgoing: 'Xuất',
+      closing: 'Tồn cuối kỳ',
     },
   },
   stockHistory: {

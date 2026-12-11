@@ -82,6 +82,9 @@
   - Lọc theo kho và nhóm hàng (gồm cả nhóm con). Chỉ liệt kê dòng có tồn khác 0, gồm cả hàng ngừng kinh doanh.
   - Giá trị tồn = số lượng × giá vốn hiện tại, làm tròn về đồng ở từng dòng; tổng là cộng các dòng.
 - Báo cáo xuất – nhập – tồn theo kỳ: tồn đầu kỳ, tổng nhập, tổng xuất, tồn cuối kỳ cho từng mặt hàng.
+  - Chỉ Admin. Kỳ là ngày giờ Việt Nam, tính cả hai đầu; lọc được theo cửa hàng, kho và nhóm hàng.
+  - Số liệu cộng trên các kho đang lọc, lấy thẳng từ sổ kho: chuyển kho giữa hai kho cùng trong phạm vi tính cả xuất lẫn nhập, bút toán đảo của chứng từ huỷ cũng vậy.
+  - Chỉ liệt kê hàng có tồn đầu kỳ khác 0 hoặc có phát sinh trong kỳ, gồm cả hàng ngừng kinh doanh.
 - Báo cáo bán hàng: doanh thu, giá vốn, lãi gộp theo ngày / tháng / cửa hàng; top hàng bán chạy.
 - Danh sách hàng dưới mức tồn tối thiểu: hàng đang kinh doanh có tổng tồn của các kho đang lọc thấp hơn tồn tối thiểu.
 - Xuất các báo cáo ra Excel (tạo file trên trình duyệt).

@@ -14,6 +14,8 @@ export {
   StockLine,
   StockLineForAdmin,
   StockLineForUser,
+  StockMovementReport,
+  StockMovementReportQuery,
   StockReport,
   StockReportQuery,
   StockReportWarehouses,

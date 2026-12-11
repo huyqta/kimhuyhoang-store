@@ -1,9 +1,16 @@
-import { formatMoney, formatQuantity, type LowStockList, type StockLine } from '@kimhuyhoang/shared'
+import {
+  formatMoney,
+  formatQuantity,
+  type LowStockList,
+  type StockLine,
+  type StockMovementReport,
+} from '@kimhuyhoang/shared'
 import type { DataColumn } from '../../../components/layout/data-table'
 import { Badge } from '../../../components/ui/badge'
 import { t } from '../../../i18n/vi'
 
 type LowStockLine = LowStockList['items'][number]
+type MovementLine = StockMovementReport['items'][number]
 
 const columnText = t.stockReport.columns
 
@@ -91,4 +98,12 @@ export const lowStockColumns: DataColumn<LowStockLine>[] = [
   quantityColumn<LowStockLine>('quantity', columnText.quantity, (line) => line.quantity),
   quantityColumn<LowStockLine>('minStock', columnText.minStock, (line) => line.minStock),
   quantityColumn<LowStockLine>('shortfall', columnText.shortfall, (line) => line.minStock - line.quantity),
+]
+
+export const movementColumns: DataColumn<MovementLine>[] = [
+  productColumn<MovementLine>((line) => !line.isActive),
+  quantityColumn<MovementLine>('opening', columnText.opening, (line) => line.openingQuantity),
+  quantityColumn<MovementLine>('in', columnText.incoming, (line) => line.inQuantity),
+  quantityColumn<MovementLine>('out', columnText.outgoing, (line) => line.outQuantity),
+  quantityColumn<MovementLine>('closing', columnText.closing, (line) => line.closingQuantity),
 ]

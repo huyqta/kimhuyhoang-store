@@ -8,6 +8,11 @@ import { workingStore } from '../inventory-docs'
 export const storeScope = (actor: Actor, requested?: string) =>
   actor.role === 'ADMIN' ? requested : workingStore(actor)
 
+/** R12: số liệu chỉ dành cho Admin; service tự kiểm tra, không dựa vào route. */
+export function requireAdmin(actor: Actor): void {
+  if (actor.role !== 'ADMIN') throw new DomainError(ErrorCode.Forbidden, 'Không có quyền')
+}
+
 /** Bộ lọc đã áp quyền. Kho ngoài phạm vi được báo là không tìm thấy (R12). */
 export async function filterFor(
   { db }: ServiceDeps,

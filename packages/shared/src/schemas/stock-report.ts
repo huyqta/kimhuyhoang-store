@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { Id } from './id'
-import { PageQuery, pageOf } from './pagination'
+import { dateRangeOrder, PageQuery, pageOf } from './pagination'
 
 /** F7: bộ lọc báo cáo tồn kho. */
 export const StockReportQuery = PageQuery.extend({
@@ -76,6 +76,31 @@ export const LowStockLine = z.object({
 export const LowStockList = pageOf(LowStockLine).meta({ id: 'LowStockList' })
 
 export type LowStockList = z.infer<typeof LowStockList>
+
+/** F7: báo cáo xuất – nhập – tồn. Kỳ là ngày giờ Việt Nam, tính cả hai đầu. */
+export const StockMovementReportQuery = StockReportQuery.extend({
+  from: z.iso.date(),
+  to: z.iso.date(),
+}).refine(...dateRangeOrder)
+
+export type StockMovementReportQuery = z.infer<typeof StockMovementReportQuery>
+
+/** Số lượng × 1000 (R9), cộng trên các kho trong phạm vi lọc. */
+const StockMovementLine = z.object({
+  /** Id của hàng. */
+  id: z.string(),
+  ...productFields,
+  isActive: z.boolean(),
+  openingQuantity: z.number().int(),
+  inQuantity: z.number().int(),
+  /** Số dương. */
+  outQuantity: z.number().int(),
+  closingQuantity: z.number().int(),
+})
+
+export const StockMovementReport = pageOf(StockMovementLine).meta({ id: 'StockMovementReport' })
+
+export type StockMovementReport = z.infer<typeof StockMovementReport>
 
 /** Kho người dùng được xem trong báo cáo, cho ô lọc. */
 export const StockReportWarehouses = z
