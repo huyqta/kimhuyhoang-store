@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { CreateExportDocInput, EXPORT_REASONS, newUuid } from '@kimhuyhoang/shared'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
+import { DocumentEditor, DocumentFields, DocumentHeader } from '../../../components/layout/document-editor'
 import { ErrorAlert } from '../../../components/ui/error-alert'
 import { SelectField } from '../../../components/ui/select-field'
 import { TextField } from '../../../components/ui/text-field'
@@ -29,32 +30,51 @@ export function ExportDocForm({ warehouses }: Readonly<{ warehouses: { id: strin
 
   const { errors } = formState
   return (
-    <form noValidate className="flex max-w-2xl flex-col gap-4" onSubmit={onSubmit}>
-      <WarehouseSelect label={t.exportDocs.warehouse} warehouses={warehouses} {...register('warehouseId')} />
-      <SelectField label={t.exportDocs.reason} defaultValue="" {...register('reason')}>
-        <option value="" disabled>
-          {t.exportDocs.reasonPlaceholder}
-        </option>
-        {EXPORT_REASONS.map((value) => (
-          <option key={value} value={value}>
-            {t.exportDocs.reasons[value]}
-          </option>
-        ))}
-      </SelectField>
-      {errors.reason && <ErrorAlert message={t.exportDocs.reasonInvalid} />}
-      <TextField
-        label={t.exportDocs.note}
-        autoComplete="off"
-        error={errors.note && t.exportDocs.tooLong}
-        {...register('note')}
-      />
-      <SettledDocLines
-        control={control}
-        quantity={t.exportDocs.quantity}
-        quantityInvalid={t.exportDocs.quantityInvalid}
-      />
-      {errors.warehouseId && <ErrorAlert message={t.exportDocs.warehouseInvalid} />}
-      <SettledDocFooter save={save} note={t.exportDocs.completeNote} submit={t.exportDocs.complete} />
+    <form noValidate onSubmit={onSubmit}>
+      <DocumentEditor>
+        <DocumentHeader>
+          <DocumentFields>
+            <div className="flex flex-col gap-1.5">
+              <WarehouseSelect
+                label={t.exportDocs.warehouse}
+                warehouses={warehouses}
+                {...register('warehouseId')}
+              />
+              {errors.warehouseId && <ErrorAlert message={t.exportDocs.warehouseInvalid} />}
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <SelectField label={t.exportDocs.reason} defaultValue="" {...register('reason')}>
+                <option value="" disabled>
+                  {t.exportDocs.reasonPlaceholder}
+                </option>
+                {EXPORT_REASONS.map((value) => (
+                  <option key={value} value={value}>
+                    {t.exportDocs.reasons[value]}
+                  </option>
+                ))}
+              </SelectField>
+              {errors.reason && <ErrorAlert message={t.exportDocs.reasonInvalid} />}
+            </div>
+            <TextField
+              label={t.exportDocs.note}
+              autoComplete="off"
+              error={errors.note && t.exportDocs.tooLong}
+              {...register('note')}
+            />
+          </DocumentFields>
+        </DocumentHeader>
+        <SettledDocLines
+          control={control}
+          quantity={t.exportDocs.quantity}
+          quantityInvalid={t.exportDocs.quantityInvalid}
+        />
+        <SettledDocFooter
+          control={control}
+          save={save}
+          note={t.exportDocs.completeNote}
+          submit={t.exportDocs.complete}
+        />
+      </DocumentEditor>
     </form>
   )
 }

@@ -1,30 +1,24 @@
 'use client'
 
-import { formatVnDateTime, type TransferDoc } from '@kimhuyhoang/shared'
+import type { TransferDoc } from '@kimhuyhoang/shared'
 import { t } from '../../../i18n/vi'
 import { useTransferDoc } from '../transfer-queries'
-import { CancelDocButton } from './CancelDocButton'
-import { CancellationInfo } from './CancellationInfo'
 import { DocEditorFrame } from './DocEditorFrame'
-import { ReadOnlyLines, SettledDocEditor } from './SettledDocParts'
+import { SettledDocEditor, SettledDocView } from './SettledDocParts'
 import { TransferDocForm } from './TransferDocForm'
 
 function ReadOnlyDoc({
   doc,
   nameOf,
 }: Readonly<{ doc: TransferDoc; nameOf: (warehouseId: string) => string }>) {
+  const route = t.transferDocs.route(nameOf(doc.warehouseId), nameOf(doc.toWarehouseId))
   return (
-    <div className="flex max-w-2xl flex-col gap-3">
-      <p className="text-sm">
-        {doc.docNo} · {t.transferDocs.statuses[doc.status]} ·{' '}
-        {t.transferDocs.route(nameOf(doc.warehouseId), nameOf(doc.toWarehouseId))} ·{' '}
-        {formatVnDateTime(doc.createdAt)}
-      </p>
-      {doc.note && <p>{`${t.transferDocs.note}: ${doc.note}`}</p>}
-      <ReadOnlyLines label={t.transferDocs.lines} items={doc.items} />
-      <CancellationInfo cancellation={doc.cancellation} />
-      <CancelDocButton id={doc.id} status={doc.status} />
-    </div>
+    <SettledDocView
+      doc={doc}
+      facts={[{ label: t.docTable.route, value: route }]}
+      noteLabel={t.transferDocs.note}
+      linesLabel={t.transferDocs.lines}
+    />
   )
 }
 

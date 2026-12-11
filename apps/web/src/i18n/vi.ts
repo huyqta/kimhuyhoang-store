@@ -379,6 +379,13 @@ export const t = {
       NOT_FOUND: 'Nhóm hàng không còn',
     },
   },
+  documentEditor: {
+    header: 'Thông tin phiếu',
+    product: 'Hàng hoá',
+    amount: 'Thành tiền',
+    total: 'Tổng tiền',
+    unknownAmount: '—',
+  },
   docTable: {
     docNo: 'Số phiếu',
     reason: 'Lý do',
@@ -440,7 +447,6 @@ export const t = {
     backToList: 'Về danh sách phiếu',
     empty: 'Chưa có phiếu xuất nào.',
     open: (docNo: string) => `Mở phiếu ${docNo}`,
-    statuses: { DONE: 'Hoàn thành', CANCELLED: 'Đã huỷ' },
     reasons: {
       DISPOSAL: 'Huỷ hàng hỏng',
       INTERNAL_USE: 'Dùng nội bộ',
@@ -477,7 +483,6 @@ export const t = {
     backToList: 'Về danh sách phiếu',
     empty: 'Chưa có phiếu chuyển kho nào.',
     open: (docNo: string) => `Mở phiếu ${docNo}`,
-    statuses: { DONE: 'Hoàn thành', CANCELLED: 'Đã huỷ' },
     fromWarehouse: 'Kho xuất',
     toWarehouse: 'Kho nhận',
     toWarehousePlaceholder: 'Chọn kho nhận',

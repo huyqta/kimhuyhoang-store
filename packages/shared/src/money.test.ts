@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatMoney, lineAmount, parseMoney } from './money'
+import { formatMoney, lineAmount, parseMoney, sumLineAmounts } from './money'
 
 describe('formatMoney', () => {
   it.each([
@@ -57,5 +57,28 @@ describe('lineAmount', () => {
     [1000, -1],
   ])('R9: từ chối đơn giá %d, số lượng %d', (unitPrice, quantity) => {
     expect(() => lineAmount(unitPrice, quantity)).toThrow(RangeError)
+  })
+})
+
+describe('sumLineAmounts', () => {
+  it('R9: cộng thành tiền đã làm tròn của từng dòng', () => {
+    const half = { unitPrice: 1, quantity: 500 }
+    expect(sumLineAmounts([half, half, { unitPrice: 3000, quantity: 50_000 }])).toBe(150_002)
+  })
+
+  it('R9: không có dòng nào thì tổng là 0', () => {
+    expect(sumLineAmounts([])).toBe(0)
+  })
+
+  it.each([
+    ['ô số lượng chưa đọc được', [{ unitPrice: 1000, quantity: Number.NaN }]],
+    ['ô đơn giá chưa đọc được', [{ unitPrice: Number.NaN, quantity: 1000 }]],
+    ['một dòng quá lớn', [{ unitPrice: Number.MAX_SAFE_INTEGER, quantity: 2000 }]],
+    [
+      'tổng quá lớn',
+      Array.from({ length: 2 }, () => ({ unitPrice: Number.MAX_SAFE_INTEGER, quantity: 1000 })),
+    ],
+  ])('R9: %s thì chưa có tổng', (_, lines) => {
+    expect(sumLineAmounts(lines)).toBeNull()
   })
 })

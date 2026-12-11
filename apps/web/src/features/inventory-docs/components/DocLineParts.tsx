@@ -1,7 +1,10 @@
+import { Trash2 } from 'lucide-react'
 import type { ComponentProps, ReactNode } from 'react'
-import { Button } from '../../../components/ui/button'
+import { DocumentBody, LineGrid, LineRow } from '../../../components/layout/document-editor'
 import { ErrorAlert } from '../../../components/ui/error-alert'
+import { IconButton } from '../../../components/ui/icon-button'
 import { SelectField } from '../../../components/ui/select-field'
+import { Tooltip } from '../../../components/ui/tooltip'
 import { t } from '../../../i18n/vi'
 
 type WarehouseSelectProps = Omit<ComponentProps<typeof SelectField>, 'children'> & {
@@ -28,45 +31,54 @@ export function WarehouseSelect({ warehouses, placeholder, ...props }: Readonly<
   )
 }
 
-/** Khung danh sách dòng hàng của form phiếu kho; mỗi dòng là một `DocLineItem`. */
-export function DocLines({
-  isEmpty,
-  hasError,
-  children,
-}: Readonly<{ isEmpty: boolean; hasError: boolean; children: ReactNode }>) {
+interface DocLinesProps {
+  /** Ô tìm hàng đặt trên lưới. */
+  picker: ReactNode
+  /** Tiêu đề các cột số. */
+  columns: string[]
+  isEmpty: boolean
+  hasError: boolean
+  /** Mỗi dòng là một `DocLineItem`. */
+  children: ReactNode
+}
+
+/** Phần dòng hàng của form phiếu kho. */
+export function DocLines({ picker, columns, isEmpty, hasError, children }: Readonly<DocLinesProps>) {
   return (
-    <section aria-label={t.importDocs.lines} className="flex flex-col gap-3">
-      <h2 className="text-lg font-semibold">{t.importDocs.lines}</h2>
-      {isEmpty && <p className="text-muted">{t.importDocs.noLines}</p>}
-      <ul className="flex flex-col gap-4">{children}</ul>
+    <DocumentBody title={t.importDocs.lines}>
+      {picker}
+      {isEmpty ? (
+        <p className="text-sm text-muted">{t.importDocs.noLines}</p>
+      ) : (
+        <LineGrid label={t.importDocs.lines} columns={columns} hasActions>
+          {children}
+        </LineGrid>
+      )}
       {hasError && <ErrorAlert message={t.importDocs.linesInvalid} />}
-    </section>
+    </DocumentBody>
   )
 }
 
 interface DocLineItemProps {
   name: string
-  code: string
+  detail: string
   onRemove: () => void
-  /** Các ô nhập của dòng (số lượng, đơn giá…). */
+  /** Các cột của dòng (số lượng, đơn giá…). */
   children: ReactNode
 }
 
-export function DocLineItem({ name, code, onRemove, children }: Readonly<DocLineItemProps>) {
+export function DocLineItem({ name, detail, onRemove, children }: Readonly<DocLineItemProps>) {
   return (
-    <li aria-label={name} className="flex flex-col gap-2 border-l-4 border-line-strong pl-3">
-      <p className="font-medium">
-        {name} <span className="text-sm font-normal text-muted">{code}</span>
-      </p>
+    <LineRow
+      name={name}
+      detail={detail}
+      action={
+        <Tooltip content={t.importDocs.removeLine(name)} side="bottom">
+          <IconButton icon={Trash2} aria-label={t.importDocs.removeLine(name)} onClick={onRemove} />
+        </Tooltip>
+      }
+    >
       {children}
-      <Button
-        variant="ghost"
-        className="self-start"
-        aria-label={t.importDocs.removeLine(name)}
-        onClick={onRemove}
-      >
-        {t.common.delete}
-      </Button>
-    </li>
+    </LineRow>
   )
 }

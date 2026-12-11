@@ -79,6 +79,8 @@ test('Admin nhập tồn đầu kỳ từ Excel: dòng lỗi báo theo số dòn
     page.getByRole('alert').filter({ hasText: t.openingStock.ignoredColumns('Cột thừa') }),
   ).toBeVisible()
   await expect(page.getByText(t.openingStock.validRows(1, 1))).toBeVisible()
+  // R9: 12,5 × 7.000đ
+  await expect(page.getByRole('definition').filter({ hasText: '87.500đ' })).toBeVisible()
   const problems = page.getByRole('list', { name: t.openingStock.invalidRows(3) })
   await expect(problems.getByRole('listitem')).toHaveText([
     t.openingStock.line(3, t.openingStock.problems.unknown(COLUMNS.code)),

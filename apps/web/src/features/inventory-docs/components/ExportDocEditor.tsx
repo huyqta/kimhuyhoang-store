@@ -1,26 +1,20 @@
 'use client'
 
-import { type ExportDoc, formatVnDateTime } from '@kimhuyhoang/shared'
+import type { ExportDoc } from '@kimhuyhoang/shared'
 import { t } from '../../../i18n/vi'
 import { useExportDoc } from '../export-queries'
-import { CancelDocButton } from './CancelDocButton'
-import { CancellationInfo } from './CancellationInfo'
 import { DocEditorFrame } from './DocEditorFrame'
 import { ExportDocForm } from './ExportDocForm'
-import { ReadOnlyLines, SettledDocEditor } from './SettledDocParts'
+import { SettledDocEditor, SettledDocView } from './SettledDocParts'
 
 function ReadOnlyDoc({ doc }: Readonly<{ doc: ExportDoc }>) {
   return (
-    <div className="flex max-w-2xl flex-col gap-3">
-      <p className="text-sm">
-        {doc.docNo} · {t.exportDocs.statuses[doc.status]} · {t.exportDocs.reasons[doc.reason]} ·{' '}
-        {formatVnDateTime(doc.createdAt)}
-      </p>
-      {doc.note && <p>{`${t.exportDocs.note}: ${doc.note}`}</p>}
-      <ReadOnlyLines label={t.exportDocs.lines} items={doc.items} />
-      <CancellationInfo cancellation={doc.cancellation} />
-      <CancelDocButton id={doc.id} status={doc.status} />
-    </div>
+    <SettledDocView
+      doc={doc}
+      facts={[{ label: t.exportDocs.reason, value: t.exportDocs.reasons[doc.reason] }]}
+      noteLabel={t.exportDocs.note}
+      linesLabel={t.exportDocs.lines}
+    />
   )
 }
 

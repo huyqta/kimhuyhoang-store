@@ -91,6 +91,7 @@ test('Admin xuất kho: xuất vượt tồn bị chặn, sửa lại số lư�
   ).toContainText(t.exportDocs.reasons.DISPOSAL)
   await docs.getByRole('link').first().click()
   await expect(page.getByRole('list', { name: t.exportDocs.lines })).toContainText(PRODUCT)
+  await expect(page.getByRole('definition').filter({ hasText: t.stockHistory.statuses.DONE })).toBeVisible()
   await retireProduct(page, productId)
 })
 

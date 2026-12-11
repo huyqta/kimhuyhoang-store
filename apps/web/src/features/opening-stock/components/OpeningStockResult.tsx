@@ -1,10 +1,13 @@
 'use client'
 
+import { formatCount } from '@kimhuyhoang/shared'
 import { useEffect } from 'react'
+import { DocumentActionBar, DocumentBody } from '../../../components/layout/document-editor'
 import { Button } from '../../../components/ui/button'
 import { ErrorAlert } from '../../../components/ui/error-alert'
 import { t } from '../../../i18n/vi'
 import { errorMessage } from '../../../lib/api/errors'
+import { formatTotal } from '../../inventory-docs/format-total'
 import { type RefusedBatch, useSendOpeningStock } from '../queries'
 import type { OpeningStockFile } from '../read-file'
 
@@ -82,31 +85,51 @@ export function OpeningStockResult({ file, onHold, onAbandon }: Readonly<Opening
     }
   }, [unfinished])
 
+  // Phiếu bị từ chối không được tính vào tổng.
+  const refusedIds = new Set(refused?.map(({ batch }) => batch.id))
+  const counted = batches.filter(({ id }) => !refusedIds.has(id)).flatMap(({ lines }) => lines)
+
   return (
-    <div className="flex flex-col gap-3">
-      {file.ignoredColumns.length > 0 && (
-        <ErrorAlert message={t.openingStock.ignoredColumns(file.ignoredColumns.join(', '))} />
-      )}
-      <p className="text-sm">{t.openingStock.validRows(lineCount, batches.length)}</p>
-      {invalid.length > 0 && (
-        <ProblemList
-          title={t.openingStock.invalidRows(invalid.length)}
-          items={invalid.map(({ line, problems }) => ({
-            key: String(line),
-            text: t.openingStock.line(line, problems.map(problemText).join('; ')),
-          }))}
-        />
-      )}
-      {error && (
-        <>
-          <ErrorAlert message={errorMessage(error)} />
-          <p className="text-sm">{t.openingStock.interrupted(sent, batches.length)}</p>
-        </>
-      )}
-      {refused ? (
-        <Outcome file={file} refused={refused} />
-      ) : (
-        lineCount > 0 && (
+    <>
+      <DocumentBody title={t.importDocs.lines}>
+        {file.ignoredColumns.length > 0 && (
+          <ErrorAlert message={t.openingStock.ignoredColumns(file.ignoredColumns.join(', '))} />
+        )}
+        <p className="text-sm">{t.openingStock.validRows(lineCount, batches.length)}</p>
+        {invalid.length > 0 && (
+          <ProblemList
+            title={t.openingStock.invalidRows(invalid.length)}
+            items={invalid.map(({ line, problems }) => ({
+              key: String(line),
+              text: t.openingStock.line(line, problems.map(problemText).join('; ')),
+            }))}
+          />
+        )}
+        {refused && <Outcome file={file} refused={refused} />}
+      </DocumentBody>
+      <DocumentActionBar
+        totals={[
+          { label: t.docTable.lines, value: formatCount(counted.length) },
+          { label: t.documentEditor.total, value: formatTotal(counted) },
+        ]}
+        notice={
+          <>
+            {error && (
+              <>
+                <ErrorAlert message={errorMessage(error)} />
+                <p className="text-sm">{t.openingStock.interrupted(sent, batches.length)}</p>
+              </>
+            )}
+            {unfinished && <p className="text-xs text-muted">{t.openingStock.held}</p>}
+          </>
+        }
+      >
+        {error && (
+          <Button variant="outline" onClick={onAbandon}>
+            {t.openingStock.abandon}
+          </Button>
+        )}
+        {!refused && lineCount > 0 && (
           <Button disabled={isPending} onClick={send}>
             {isPending
               ? t.openingStock.progress(sent, batches.length)
@@ -114,14 +137,8 @@ export function OpeningStockResult({ file, onHold, onAbandon }: Readonly<Opening
                 ? t.openingStock.resend
                 : t.openingStock.submit(lineCount)}
           </Button>
-        )
-      )}
-      {(isPending || error) && <p className="text-sm text-muted">{t.openingStock.held}</p>}
-      {error && (
-        <Button variant="outline" onClick={onAbandon}>
-          {t.openingStock.abandon}
-        </Button>
-      )}
-    </div>
+        )}
+      </DocumentActionBar>
+    </>
   )
 }

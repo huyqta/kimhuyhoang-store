@@ -1,17 +1,8 @@
 import { formatVnDateTime } from '@kimhuyhoang/shared'
 import Link from 'next/link'
 import type { DataColumn } from '../../../components/layout/data-table'
-import { Badge } from '../../../components/ui/badge'
+import { type DocStatus, StatusBadge } from '../../../components/ui/status-badge'
 import { t } from '../../../i18n/vi'
-
-type DocStatus = keyof typeof t.stockHistory.statuses
-
-// Màu theo bảng trạng thái trong docs/conventions/ui.md §1.
-const STATUS_TONES = { DRAFT: 'info', DONE: 'success', CANCELLED: 'neutral' } as const
-
-function DocStatusBadge({ status }: Readonly<{ status: DocStatus }>) {
-  return <Badge tone={STATUS_TONES[status]}>{t.stockHistory.statuses[status]}</Badge>
-}
 
 interface DocListItem {
   id: string
@@ -51,7 +42,7 @@ export function docColumns<Row extends DocListItem>({
       fixed: true,
       priority: true,
     },
-    { id: 'status', header: t.table.status, cell: (doc) => <DocStatusBadge status={doc.status} /> },
+    { id: 'status', header: t.table.status, cell: (doc) => <StatusBadge status={doc.status} /> },
     ...extra,
     { id: 'lines', header: t.docTable.lines, cell: (doc) => doc.itemCount, numeric: true },
     {

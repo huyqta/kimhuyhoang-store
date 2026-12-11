@@ -1,19 +1,34 @@
 'use client'
 
 import type { UseQueryResult } from '@tanstack/react-query'
-import { formatQuantity } from '@kimhuyhoang/shared'
+import { type DocCancellation, formatCount, formatQuantity, formatVnDateTime } from '@kimhuyhoang/shared'
 import { useRouter } from 'next/navigation'
 import type { BaseSyntheticEvent, ReactNode } from 'react'
-import { type Control, Controller, useFieldArray, useFormState } from 'react-hook-form'
+import { type Control, Controller, useFieldArray, useFormState, useWatch } from 'react-hook-form'
+import {
+  DocumentActionBar,
+  DocumentBody,
+  DocumentEditor,
+  type DocumentFact,
+  DocumentFacts,
+  DocumentHeader,
+  LineCell,
+  LineGrid,
+  LineRow,
+  LineValue,
+} from '../../../components/layout/document-editor'
 import { Button } from '../../../components/ui/button'
 import { ErrorAlert } from '../../../components/ui/error-alert'
 import { LoadError } from '../../../components/ui/load-error'
 import { Loading } from '../../../components/ui/loading'
 import { QuantityInput } from '../../../components/ui/number-input'
+import { type DocStatus, StatusBadge } from '../../../components/ui/status-badge'
 import { t } from '../../../i18n/vi'
 import { errorMessage } from '../../../lib/api/errors'
 import { useProductLabels } from '../use-product-labels'
 import { useDocEditorData } from '../use-usable-warehouses'
+import { CancelDocButton } from './CancelDocButton'
+import { CancellationInfo } from './CancellationInfo'
 import { DocLineItem, DocLines } from './DocLineParts'
 import { type PickedProduct, ProductPicker } from './ProductPicker'
 
@@ -54,22 +69,56 @@ export function SettledDocEditor<D>({
   return form({ usable, active })
 }
 
-interface ReadOnlyLinesProps {
-  label: string
-  items: { productId: string; productName: string; quantity: number; unit: string }[]
+const countTotal = (count: number) => ({ label: t.docTable.lines, value: formatCount(count) })
+
+interface SettledDocViewProps {
+  doc: {
+    id: string
+    docNo: string
+    status: DocStatus
+    createdAt: number
+    note: string
+    cancellation: DocCancellation
+    items: { productId: string; productCode: string; productName: string; quantity: number; unit: string }[]
+  }
+  /** Thông tin riêng của loại phiếu (lý do, đường chuyển kho). */
+  facts: DocumentFact[]
+  noteLabel: string
+  linesLabel: string
 }
 
-/** Dòng hàng của phiếu đã lưu. */
-export function ReadOnlyLines({ label, items }: Readonly<ReadOnlyLinesProps>) {
+/** Phiếu xuất, chuyển đã lưu: chỉ xem, huỷ được khi đã hoàn thành (R5). */
+export function SettledDocView({ doc, facts, noteLabel, linesLabel }: Readonly<SettledDocViewProps>) {
   return (
-    <ul aria-label={label} className="divide-y divide-line border-y border-line">
-      {items.map((item) => (
-        <li key={item.productId} className="flex flex-wrap items-baseline gap-x-4 py-2">
-          <span className="font-medium">{item.productName}</span>
-          <span className="text-sm tabular-nums">{`${formatQuantity(item.quantity)} ${item.unit}`}</span>
-        </li>
-      ))}
-    </ul>
+    <DocumentEditor>
+      <DocumentHeader>
+        <DocumentFacts
+          facts={[
+            { label: t.docTable.docNo, value: doc.docNo },
+            { label: t.table.status, value: <StatusBadge status={doc.status} /> },
+            ...facts,
+            { label: t.docTable.createdAt, value: formatVnDateTime(doc.createdAt) },
+            { label: noteLabel, value: doc.note },
+          ]}
+        />
+        <CancellationInfo cancellation={doc.cancellation} />
+      </DocumentHeader>
+      <DocumentBody title={linesLabel}>
+        <LineGrid label={linesLabel} columns={[t.importDocs.quantity]}>
+          {doc.items.map((item) => (
+            <LineRow key={item.productId} name={item.productName} detail={item.productCode}>
+              <LineValue
+                label={t.importDocs.quantity}
+                value={`${formatQuantity(item.quantity)} ${item.unit}`}
+              />
+            </LineRow>
+          ))}
+        </LineGrid>
+      </DocumentBody>
+      <DocumentActionBar totals={[countTotal(doc.items.length)]}>
+        <CancelDocButton id={doc.id} status={doc.status} />
+      </DocumentActionBar>
+    </DocumentEditor>
   )
 }
 
@@ -105,39 +154,41 @@ export function SettledDocLines<T extends QuantityLines>({
   }
 
   return (
-    <>
-      <ProductPicker onPick={addProduct} />
-      <DocLines
-        isEmpty={lines.fields.length === 0}
-        hasError={Boolean(errors.items?.message ?? errors.items?.root)}
-      >
-        {lines.fields.map((line, index) => {
-          const label = labelOf(line.productId)
-          return (
-            <DocLineItem
-              key={line.id}
-              name={label.name}
-              code={label.code}
-              onRemove={() => {
-                lines.remove(index)
-              }}
-            >
+    <DocLines
+      picker={<ProductPicker onPick={addProduct} />}
+      columns={[quantity]}
+      isEmpty={lines.fields.length === 0}
+      hasError={Boolean(errors.items?.message ?? errors.items?.root)}
+    >
+      {lines.fields.map((line, index) => {
+        const label = labelOf(line.productId)
+        return (
+          <DocLineItem
+            key={line.id}
+            name={label.name}
+            detail={`${label.code} · ${label.unit}`}
+            onRemove={() => {
+              lines.remove(index)
+            }}
+          >
+            <LineCell>
               <Controller
                 control={typed}
                 name={`items.${String(index)}.quantity` as `items.${number}.quantity`}
                 render={({ field }) => (
                   <QuantityInput
                     label={`${quantity} (${label.unit})`}
+                    labelClassName="md:sr-only"
                     error={errors.items?.[index]?.quantity && quantityInvalid}
                     {...field}
                   />
                 )}
               />
-            </DocLineItem>
-          )
-        })}
-      </DocLines>
-    </>
+            </LineCell>
+          </DocLineItem>
+        )
+      })}
+    </DocLines>
   )
 }
 
@@ -164,22 +215,35 @@ export function useSubmitToList<V>(
   }
 }
 
-interface FooterProps<V> {
+interface FooterProps<V, T extends QuantityLines> {
+  control: Control<T>
   save: SaveState<V>
   note: string
   submit: string
 }
 
-/** Lỗi lưu, lưu ý "không sửa được nữa" và nút hoàn thành phiếu. */
-export function SettledDocFooter<V>({ save, note, submit }: Readonly<FooterProps<V>>) {
+/** Số dòng, lỗi lưu, lưu ý "không sửa được nữa" và nút hoàn thành phiếu. */
+export function SettledDocFooter<V, T extends QuantityLines>({
+  control,
+  save,
+  note,
+  submit,
+}: Readonly<FooterProps<V, T>>) {
+  const items = useWatch({ control: control as unknown as Control<QuantityLines>, name: 'items' })
   return (
-    <>
-      {Boolean(save.error) && <ErrorAlert message={errorMessage(save.error)} />}
-      <p className="text-sm text-muted">{note}</p>
-      <Button type="submit" className="self-start" disabled={save.isPending}>
+    <DocumentActionBar
+      totals={[countTotal(items.length)]}
+      notice={
+        <>
+          {Boolean(save.error) && <ErrorAlert message={errorMessage(save.error)} />}
+          <p className="text-xs text-muted">{note}</p>
+        </>
+      }
+    >
+      <Button type="submit" disabled={save.isPending}>
         {save.isPending ? t.common.saving : submit}
       </Button>
-    </>
+    </DocumentActionBar>
   )
 }
 
