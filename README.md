@@ -35,6 +35,15 @@ gh auth login
 
 Yêu cầu: Node.js 26 (xem `.nvmrc`), pnpm 9, Git, GitHub CLI.
 
+**Bản checkout có từ trước khi repo có `.gitattributes` (Windows):** file đang CRLF không tự đổi sang LF, nên `format:check` và `api:check` vẫn đỏ. Làm mới một lần, sau khi đã pull `.gitattributes` về.
+
+Lệnh `git reset --hard` bên dưới xoá mọi thay đổi chưa commit, nên commit hoặc `git stash` trước. Chỉ chạy tiếp khi `git status` báo `working tree clean`. Sau đó, ở thư mục gốc của repo:
+
+```bash
+git rm -r --cached --quiet .
+git reset --hard
+```
+
 ## Cài đặt và chạy
 
 ```bash
