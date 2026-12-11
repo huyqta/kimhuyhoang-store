@@ -7764,6 +7764,11 @@ export interface components {
             note: string;
             createdBy: string;
             createdAt: number;
+            cancellation: {
+                cancelledByName: string;
+                cancelledAt: number;
+                reason: string;
+            } | null;
             items: {
                 productId: string;
                 productCode: string;
@@ -7827,6 +7832,11 @@ export interface components {
             note: string;
             createdBy: string;
             createdAt: number;
+            cancellation: {
+                cancelledByName: string;
+                cancelledAt: number;
+                reason: string;
+            } | null;
             items: {
                 productId: string;
                 productCode: string;
@@ -7872,6 +7882,11 @@ export interface components {
             note: string;
             createdBy: string;
             createdAt: number;
+            cancellation: {
+                cancelledByName: string;
+                cancelledAt: number;
+                reason: string;
+            } | null;
             items: {
                 productId: string;
                 productCode: string;

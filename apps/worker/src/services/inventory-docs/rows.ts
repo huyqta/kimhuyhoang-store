@@ -1,9 +1,17 @@
-import { DomainError, ErrorCode, type ImportDoc, ImportReason } from '@kimhuyhoang/shared'
+import {
+  type DocCancellation,
+  DomainError,
+  ErrorCode,
+  type ImportDoc,
+  ImportReason,
+} from '@kimhuyhoang/shared'
 import { and, eq, isNull, or, sql } from 'drizzle-orm'
 import type { Database } from '../../db/client'
 import { products } from '../../db/schema/catalog'
+import { auditLogs } from '../../db/schema/documents'
 import { inventoryDocItems, inventoryDocs } from '../../db/schema/inventory'
 import { warehouses } from '../../db/schema/stores'
+import { users } from '../../db/schema/users'
 import type { Actor } from '../deps'
 
 /** R12: cửa hàng của phiếu luôn lấy từ phiên. */
@@ -73,8 +81,37 @@ export async function readImportDoc(
     note: doc.note ?? '',
     createdBy: doc.createdBy,
     createdAt: doc.createdAt,
+    cancellation: await readCancellation(db, doc),
     items,
   }
+}
+
+/**
+ * R5: thông tin huỷ của phiếu. Người và thời điểm nằm trên phiếu, lý do nằm ở dòng audit ghi cùng
+ * batch huỷ. Chỉ gọi sau khi phiếu đã được lọc theo cửa hàng (R12).
+ */
+async function readCancellation(
+  db: Database,
+  { id, cancelledAt }: Pick<typeof inventoryDocs.$inferSelect, 'id' | 'cancelledAt'>,
+): Promise<DocCancellation> {
+  // CHECK của bảng: `cancelled_at` có giá trị khi và chỉ khi phiếu ở trạng thái CANCELLED.
+  if (cancelledAt === null) return null
+  const row = await db
+    .select({ cancelledByName: users.fullName, reason: auditLogs.reason })
+    .from(inventoryDocs)
+    .innerJoin(users, eq(users.id, inventoryDocs.cancelledBy))
+    .leftJoin(
+      auditLogs,
+      and(
+        eq(auditLogs.entity, 'inventory_doc'),
+        eq(auditLogs.entityId, inventoryDocs.id),
+        eq(auditLogs.action, 'inventory-doc.cancel'),
+      ),
+    )
+    .where(eq(inventoryDocs.id, id))
+    .get()
+  if (!row) throw new DomainError(ErrorCode.InternalError, 'Phiếu đã huỷ nhưng không rõ người huỷ')
+  return { cancelledByName: row.cancelledByName, cancelledAt, reason: row.reason ?? '' }
 }
 
 /** Dòng hàng của một phiếu kho, theo thứ tự người dùng nhập. */
@@ -114,7 +151,8 @@ export async function readSettledDoc(db: Database, storeId: string, id: string, 
       quantity,
     }),
   )
-  return { doc: { ...doc, status: doc.status, note: doc.note ?? '' }, items }
+  const cancellation = await readCancellation(db, doc)
+  return { doc: { ...doc, status: doc.status, note: doc.note ?? '', cancellation }, items }
 }
 
 /** Phiếu xuất / chuyển chỉ có hai trạng thái hiển thị. */

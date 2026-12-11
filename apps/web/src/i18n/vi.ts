@@ -467,6 +467,9 @@ export const t = {
     warning: 'Huỷ phiếu sẽ hoàn lại tồn kho bằng bút toán đảo và không thể khôi phục.',
     reason: 'Lý do huỷ',
     confirm: 'Huỷ phiếu',
+    info: 'Thông tin huỷ',
+    by: 'Người huỷ',
+    at: 'Thời điểm huỷ',
   },
   transferDocs: {
     title: 'Phiếu chuyển kho',

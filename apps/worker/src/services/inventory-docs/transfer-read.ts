@@ -32,6 +32,7 @@ export async function readTransferDoc(
     note: doc.note,
     createdBy: doc.createdBy,
     createdAt: doc.createdAt,
+    cancellation: doc.cancellation,
     items,
   }
 }

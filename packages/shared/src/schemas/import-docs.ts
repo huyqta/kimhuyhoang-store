@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { DocCancellation } from './cancel-doc'
 import { DocLineView } from './doc-lines'
 import { Id } from './id'
 import { dateRangeOrder, DocListQuery, pagedOf } from './pagination'
@@ -72,6 +73,7 @@ export const ImportDoc = z
     note: z.string(),
     createdBy: z.string(),
     createdAt: z.number().int(),
+    cancellation: DocCancellation,
     items: z.array(DocLineView.extend({ unitPrice: z.number().int() })),
   })
   .meta({ id: 'ImportDoc' })

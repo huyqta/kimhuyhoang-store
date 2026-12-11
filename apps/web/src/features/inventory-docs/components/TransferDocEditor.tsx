@@ -4,6 +4,7 @@ import { formatVnDateTime, type TransferDoc } from '@kimhuyhoang/shared'
 import { t } from '../../../i18n/vi'
 import { useTransferDoc } from '../transfer-queries'
 import { CancelDocButton } from './CancelDocButton'
+import { CancellationInfo } from './CancellationInfo'
 import { DocEditorFrame } from './DocEditorFrame'
 import { ReadOnlyLines, SettledDocEditor } from './SettledDocParts'
 import { TransferDocForm } from './TransferDocForm'
@@ -21,6 +22,7 @@ function ReadOnlyDoc({
       </p>
       {doc.note && <p>{`${t.transferDocs.note}: ${doc.note}`}</p>}
       <ReadOnlyLines label={t.transferDocs.lines} items={doc.items} />
+      <CancellationInfo cancellation={doc.cancellation} />
       <CancelDocButton id={doc.id} status={doc.status} />
     </div>
   )

@@ -7,6 +7,7 @@ import { t } from '../../../i18n/vi'
 import { useImportDoc } from '../queries'
 import { useDocEditorData } from '../use-usable-warehouses'
 import { CancelDocButton } from './CancelDocButton'
+import { CancellationInfo } from './CancellationInfo'
 import { DocEditorFrame } from './DocEditorFrame'
 import { ImportDocForm } from './ImportDocForm'
 
@@ -28,6 +29,7 @@ function ReadOnlyDoc({ doc }: Readonly<{ doc: ImportDoc }>) {
           </li>
         ))}
       </ul>
+      <CancellationInfo cancellation={doc.cancellation} />
       <CancelDocButton id={doc.id} status={doc.status} />
     </div>
   )

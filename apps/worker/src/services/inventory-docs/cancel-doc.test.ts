@@ -14,7 +14,15 @@ import {
 } from '../../../test/factories/catalog'
 import { createUser, testDeps } from '../../../test/factories/users'
 import type { Actor } from '../deps'
-import { cancelInventoryDoc, createExportDoc, createImportDoc, createTransferDoc } from './index'
+import {
+  cancelInventoryDoc,
+  createExportDoc,
+  createImportDoc,
+  createTransferDoc,
+  getExportDoc,
+  getImportDoc,
+  getTransferDoc,
+} from './index'
 
 const { deps } = testDeps()
 
@@ -102,6 +110,54 @@ describe('huỷ phiếu kho', () => {
     const row = await db.select().from(inventoryDocs).where(eq(inventoryDocs.id, doc.id)).get()
     expect(row?.status).toBe('DONE')
     expect(await db.select().from(auditLogs).where(eq(auditLogs.entityId, doc.id))).toHaveLength(0)
+  })
+
+  it('R5: đọc phiếu nhập đã huỷ trả người huỷ, thời điểm, lý do; phiếu chưa huỷ thì null', async () => {
+    const productId = await createProduct()
+    const doc = await importDoc(productId, 1000)
+    expect(doc.cancellation).toBeNull()
+
+    const { cancelledAt } = await cancelInventoryDoc(deps, admin, doc.id, { reason: 'Nhập nhầm' })
+
+    expect((await getImportDoc(deps, admin, doc.id)).cancellation).toEqual({
+      cancelledByName: admin.fullName,
+      cancelledAt,
+      reason: 'Nhập nhầm',
+    })
+  })
+
+  it('R5: đọc phiếu xuất và phiếu chuyển đã huỷ cũng có thông tin huỷ của đúng phiếu đó', async () => {
+    const productId = await createProduct()
+    await changeStock(productId, warehouseId, 5000).run()
+    const items = [{ productId, quantity: 1000 }]
+    const exported = await createExportDoc(deps, admin, {
+      id: newUuid(),
+      warehouseId,
+      reason: 'DISPOSAL',
+      note: '',
+      items,
+    })
+    const transferred = await createTransferDoc(deps, admin, {
+      id: newUuid(),
+      warehouseId,
+      toWarehouseId: otherId,
+      note: '',
+      items,
+    })
+    expect(exported.doc.cancellation).toBeNull()
+    expect(transferred.doc.cancellation).toBeNull()
+
+    await cancelInventoryDoc(deps, admin, exported.doc.id, { reason: 'Xuất nhầm' })
+    await cancelInventoryDoc(deps, admin, transferred.doc.id, { reason: 'Chuyển nhầm' })
+
+    expect((await getExportDoc(deps, admin, exported.doc.id)).cancellation).toMatchObject({
+      cancelledByName: admin.fullName,
+      reason: 'Xuất nhầm',
+    })
+    expect((await getTransferDoc(deps, admin, transferred.doc.id)).cancellation).toMatchObject({
+      cancelledByName: admin.fullName,
+      reason: 'Chuyển nhầm',
+    })
   })
 
   it('R5, R1: huỷ phiếu xuất hoàn lại tồn', async () => {
