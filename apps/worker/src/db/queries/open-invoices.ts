@@ -1,8 +1,9 @@
 import { type SQL, sql } from 'drizzle-orm'
 
 /**
- * Phần còn nợ của hoá đơn `i`: phần ghi nợ trừ tiền đã thu bằng các phiếu chưa huỷ và trừ phần đã
- * bù bằng hàng trả. `excludeReturnId` bỏ qua phiếu trả đang được ghi trong cùng batch.
+ * Phần còn nợ của hoá đơn `i`: phần ghi nợ trừ tiền đã thu bằng các phiếu chưa huỷ, trừ phần đã bù
+ * bằng hàng trả và phần đã điều chỉnh giảm. `excludeReturnId` bỏ qua phiếu trả đang được ghi trong
+ * cùng batch.
  */
 export const remainingDebt = (excludeReturnId = '') => sql`
   i.debt_amount - COALESCE((
@@ -12,6 +13,8 @@ export const remainingDebt = (excludeReturnId = '') => sql`
   ), 0) - COALESCE((
     SELECT SUM(r.debt_amount) FROM invoices AS r
     WHERE r.original_invoice_id = i.id AND r.status = 'DONE' AND r.id <> ${excludeReturnId}
+  ), 0) - COALESCE((
+    SELECT SUM(d.amount) FROM debt_adjustment_allocations AS d WHERE d.invoice_id = i.id
   ), 0)`
 
 /** Hoá đơn còn nợ khớp `filter`, ở mọi cửa hàng (R11). */
@@ -32,6 +35,35 @@ const inList = (values: string[]) => sql`IN (SELECT value FROM json_each(${JSON.
 export function openInvoices(customerId: string, invoiceIds?: string[]) {
   const chosen = invoiceIds ? sql`AND i.id ${inList(invoiceIds)}` : sql``
   return openInvoicesWhere(sql`i.customer_id = ${customerId} ${chosen}`)
+}
+
+/**
+ * Rải `amount` vào các hoá đơn còn nợ, cũ nhất trước; phần còn nợ tính ngay trong batch (R4). Trả
+ * về các dòng (`ownerId`, hoá đơn, số tiền) của bảng phân bổ.
+ */
+export function oldestFirstAllocation(
+  ownerId: string,
+  customerId: string,
+  amount: number | SQL,
+  invoiceIds?: string[],
+) {
+  return sql`SELECT ${ownerId}, id, MIN(remaining, ${amount} - paid_before)
+    FROM (
+      SELECT id, remaining,
+        SUM(remaining) OVER (ORDER BY sold_at, created_at, id) - remaining AS paid_before
+      FROM (${openInvoices(customerId, invoiceIds)})
+    )
+    WHERE paid_before < ${amount}`
+}
+
+/**
+ * Phần của `amount` còn phải trừ vào hoá đơn sau khi đã trừ hết nợ không gắn hoá đơn (dư nợ trừ
+ * tổng còn nợ của các hoá đơn). Bằng 0 hoặc âm thì không đụng hoá đơn nào. Đứng trước câu đổi dư nợ.
+ */
+export function beyondUninvoicedDebt(customerId: string, amount: number) {
+  return sql`(${amount} - MAX(0,
+    (SELECT debt_balance FROM customers WHERE id = ${customerId})
+    - (SELECT COALESCE(SUM(remaining), 0) FROM (${openInvoices(customerId)}))))`
 }
 
 /** F8: phần chưa trả và ngày bán cũ nhất của từng khách ở từng cửa hàng. */

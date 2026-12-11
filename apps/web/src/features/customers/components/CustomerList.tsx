@@ -20,8 +20,8 @@ const searchTextOf = (customer: Customer) =>
 
 export function CustomerList() {
   const { data, error, refetch } = useAllCustomers()
-  const canDelete = useCurrentUser().data?.role === 'ADMIN'
-  const columns = useMemo(() => customerColumns(canDelete), [canDelete])
+  const isAdmin = useCurrentUser().data?.role === 'ADMIN'
+  const columns = useMemo(() => customerColumns(isAdmin), [isAdmin])
 
   return (
     <>

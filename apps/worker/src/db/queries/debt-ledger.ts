@@ -1,6 +1,6 @@
 import type { DebtEntryKind } from '@kimhuyhoang/shared'
 import { desc, eq, sql } from 'drizzle-orm'
-import { customerDebtLedger, debtPayments } from '../schema/customers'
+import { customerDebtLedger, debtAdjustments, debtPayments } from '../schema/customers'
 import { invoices } from '../schema/sales'
 import { stores } from '../schema/stores'
 import { users } from '../schema/users'
@@ -26,6 +26,7 @@ export function debtLedgerRows(db: Database, customerId: string, limit: number, 
       createdAt: customerDebtLedger.createdAt,
       kind: kind.as('kind'),
       docNo: sql<string | null>`COALESCE(${invoices.invoiceNo}, ${debtPayments.docNo})`.as('entry_doc_no'),
+      reason: debtAdjustments.reason,
       storeName: sql<string>`${stores.name}`.as('store_name'),
       createdByName: users.fullName,
       amount: customerDebtLedger.amount,
@@ -36,6 +37,7 @@ export function debtLedgerRows(db: Database, customerId: string, limit: number, 
     .innerJoin(users, eq(users.id, customerDebtLedger.createdBy))
     .leftJoin(invoices, eq(invoices.id, customerDebtLedger.refId))
     .leftJoin(debtPayments, eq(debtPayments.id, customerDebtLedger.refId))
+    .leftJoin(debtAdjustments, eq(debtAdjustments.id, customerDebtLedger.refId))
     .where(eq(customerDebtLedger.customerId, customerId))
     .orderBy(desc(customerDebtLedger.createdAt), sql`customer_debt_ledger.rowid DESC`)
     .limit(limit)

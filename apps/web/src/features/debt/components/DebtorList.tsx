@@ -4,6 +4,7 @@ import { type Debtor, type DebtorFilter, matchesDebtor, normalizePhone } from '@
 import { useMemo, useState } from 'react'
 import { DataTable } from '../../../components/layout/data-table'
 import { t } from '../../../i18n/vi'
+import { useCurrentUser } from '../../auth/queries'
 import { useDebtors } from '../queries'
 import { debtorColumns } from './DebtorColumns'
 import { DebtorFilters } from './DebtorFilters'
@@ -22,9 +23,10 @@ function storesOf(debtors: Debtor[]) {
 export function DebtorList() {
   const { data, error, refetch } = useDebtors()
   const [chosen, setChosen] = useState<DebtorFilter>({})
-  // Thu hết nợ thì khách rời danh sách, kéo theo hộp thoại có phiếu vừa lưu: đang thu thì giữ nguyên.
+  // Hết nợ thì khách rời danh sách, kéo theo hộp thoại đang mở: còn mở thì giữ nguyên.
   const [frozen, setFrozen] = useState<Debtor[]>()
   const [now] = useState(() => Date.now())
+  const isAdmin = useCurrentUser().data?.role === 'ADMIN'
   const debtors = frozen ?? data
   const stores = useMemo(() => storesOf(debtors ?? []), [debtors])
   // Cửa hàng đang chọn hết khách nợ thì bỏ lọc, nếu không ô chọn hiện "Mọi cửa hàng" mà vẫn lọc.
@@ -36,11 +38,12 @@ export function DebtorList() {
       debtorColumns({
         storeId,
         now,
-        onCollectOpenChange: (open) => {
+        isAdmin,
+        onDialogOpenChange: (open) => {
           setFrozen(open ? data : undefined)
         },
       }),
-    [storeId, now, data],
+    [storeId, now, isAdmin, data],
   )
 
   return (

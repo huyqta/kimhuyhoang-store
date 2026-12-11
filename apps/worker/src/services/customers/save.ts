@@ -109,7 +109,7 @@ export async function deleteCustomer(deps: ServiceDeps, actor: Actor, id: string
       deps.db.delete(customers).where(eq(customers.id, id)).returning({ id: customers.id }),
     ],
     {
-      // Hoá đơn, phiếu thu và sổ nợ trỏ tới khách bằng khoá ngoại.
+      // Hoá đơn, phiếu thu, phiếu điều chỉnh và sổ nợ trỏ tới khách bằng khoá ngoại.
       [FOREIGN_KEY_FAILED]: () =>
         new DomainError(ErrorCode.CustomerInUse, 'Khách đã có giao dịch nên không xoá được'),
     },

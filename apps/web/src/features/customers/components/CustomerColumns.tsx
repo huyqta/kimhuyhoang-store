@@ -8,6 +8,7 @@ import { Confirm } from '../../../components/ui/confirm'
 import { FormDialog } from '../../../components/ui/form-dialog'
 import { IconButton } from '../../../components/ui/icon-button'
 import { t } from '../../../i18n/vi'
+import { AdjustDebtButton } from '../../debt-adjustments/components/AdjustDebtButton'
 import { CollectDebtButton } from '../../debt-payments/components/CollectDebtButton'
 import { DebtLedgerButton } from '../../debt/components/DebtLedgerButton'
 import { useDeleteCustomer } from '../queries'
@@ -28,18 +29,19 @@ function DeleteConfirm({ customer, onDone }: Readonly<{ customer: Customer; onDo
   )
 }
 
-function RowActions({ customer, canDelete }: Readonly<{ customer: Customer; canDelete: boolean }>) {
+function RowActions({ customer, isAdmin }: Readonly<{ customer: Customer; isAdmin: boolean }>) {
   const { name } = customer
   return (
     <div className="flex justify-end">
       <CollectDebtButton customer={customer} />
+      {isAdmin && <AdjustDebtButton customer={customer} />}
       <FormDialog
         title={t.customers.editTitle}
         trigger={<IconButton icon={Pencil} aria-label={t.customers.edit(name)} />}
       >
         {(close) => <EditCustomerForm customer={customer} onDone={close} />}
       </FormDialog>
-      {canDelete && (
+      {isAdmin && (
         <FormDialog
           title={t.customers.removeTitle}
           trigger={<IconButton icon={Trash2} aria-label={t.customers.remove(name)} />}
@@ -51,8 +53,8 @@ function RowActions({ customer, canDelete }: Readonly<{ customer: Customer; canD
   )
 }
 
-/** Cột của bảng Khách hàng. Nhân viên sửa được thông tin nhưng không xoá. */
-export function customerColumns(canDelete: boolean): DataColumn<Customer>[] {
+/** Cột của bảng Khách hàng. Nhân viên sửa được thông tin nhưng không xoá, không điều chỉnh nợ. */
+export function customerColumns(isAdmin: boolean): DataColumn<Customer>[] {
   return [
     {
       id: 'name',
@@ -111,7 +113,7 @@ export function customerColumns(canDelete: boolean): DataColumn<Customer>[] {
     {
       id: 'actions',
       header: t.table.actions,
-      cell: (customer) => <RowActions customer={customer} canDelete={canDelete} />,
+      cell: (customer) => <RowActions customer={customer} isAdmin={isAdmin} />,
       fixed: true,
     },
   ]

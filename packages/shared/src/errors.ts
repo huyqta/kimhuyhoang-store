@@ -11,6 +11,8 @@ export const ErrorCode = {
   DebtPaymentExceeded: 'DEBT_PAYMENT_EXCEEDED',
   InvoiceHasPayments: 'INVOICE_HAS_PAYMENTS',
   InvoiceHasReturns: 'INVOICE_HAS_RETURNS',
+  InvoiceHasAdjustments: 'INVOICE_HAS_ADJUSTMENTS',
+  DebtAdjustmentExceeded: 'DEBT_ADJUSTMENT_EXCEEDED',
   ReturnQuantityExceeded: 'RETURN_QUANTITY_EXCEEDED',
   InvoiceChanged: 'INVOICE_CHANGED',
   DuplicateBarcode: 'DUPLICATE_BARCODE',

@@ -105,3 +105,8 @@
   - Lọc theo cửa hàng: khách còn hoá đơn chưa trả ở cửa hàng đó; số tiền và tuổi nợ tính theo các hoá đơn ấy, kèm cột tổng nợ.
   - Nợ không gắn hoá đơn nào (nợ điều chỉnh) nằm trong tổng nợ nhưng không có tuổi và không thuộc cửa hàng nào.
 - Phiếu điều chỉnh công nợ (xoá nợ, sửa sai) chỉ Admin được tạo, bắt buộc ghi lý do.
+  - Chọn giảm nợ hoặc tăng nợ và nhập số tiền. Giảm không được vượt dư nợ; tăng được vượt hạn mức. Ghi tại cửa hàng đang làm việc, ghi `audit_logs`.
+  - Tăng nợ không gắn hoá đơn nào. Giảm nợ trừ vào phần nợ không gắn hoá đơn trước, phần còn lại trừ vào các hoá đơn nợ cũ nhất trước; nhờ vậy lập phiếu giảm để sửa một phiếu tăng nhầm không đụng tới hoá đơn.
+  - Hoá đơn đã được điều chỉnh giảm (một phần hoặc toàn bộ) thì không huỷ được.
+  - Phiếu đã lưu không sửa, không huỷ; nhập sai thì lập phiếu ngược lại để sửa dư nợ. Phiếu tăng không gỡ phần một phiếu giảm đã trừ vào hoá đơn: hoá đơn đó vẫn coi là đã trừ và không huỷ được.
+  - Sổ công nợ hiện lý do ở dòng điều chỉnh.

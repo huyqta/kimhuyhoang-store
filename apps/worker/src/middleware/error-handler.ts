@@ -17,6 +17,8 @@ const STATUS = {
   [ErrorCode.DocumentCompleted]: 409,
   [ErrorCode.DebtPaymentExceeded]: 409,
   [ErrorCode.InvoiceHasPayments]: 409,
+  [ErrorCode.InvoiceHasAdjustments]: 409,
+  [ErrorCode.DebtAdjustmentExceeded]: 409,
   [ErrorCode.InvoiceHasReturns]: 409,
   [ErrorCode.ReturnQuantityExceeded]: 409,
   [ErrorCode.InvoiceChanged]: 409,

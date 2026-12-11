@@ -23,6 +23,8 @@ export const DebtLedgerEntry = z
     kind: DebtEntryKind,
     /** `null` với bút toán điều chỉnh. */
     docNo: z.string().nullable(),
+    /** Lý do của phiếu điều chỉnh; `null` với các loại khác. */
+    reason: z.string().nullable(),
     storeName: z.string(),
     createdByName: z.string(),
     /** R9: VNĐ, dương là ghi nợ, âm là giảm nợ. */

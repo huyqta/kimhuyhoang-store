@@ -197,4 +197,10 @@ export {
   Debtor,
   DebtorList,
 } from './schemas/debt'
+export {
+  CreateDebtAdjustmentInput,
+  DEBT_ADJUSTMENT_REASON_MAX_LENGTH,
+  DebtAdjustment,
+  DebtAdjustmentDirection,
+} from './schemas/debt-adjustments'
 export { DEBT_AGES, type DebtAge, debtAge, debtorView, type DebtorFilter, matchesDebtor } from './debtors'

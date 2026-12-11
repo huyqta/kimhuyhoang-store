@@ -4,6 +4,7 @@ import { registerAuthRoutes } from './routes/auth'
 import { registerCategoryRoutes } from './routes/categories'
 import { registerCustomerRoutes } from './routes/customers'
 import { registerDebtRoutes } from './routes/debt'
+import { registerDebtAdjustmentRoutes } from './routes/debt-adjustments'
 import { registerDebtPaymentRoutes } from './routes/debt-payments'
 import { registerDocsRoutes } from './routes/docs'
 import { registerExportDocRoutes } from './routes/export-docs'
@@ -48,6 +49,7 @@ registerStockCardRoutes(app)
 registerStockReportRoutes(app)
 registerCustomerRoutes(app)
 registerDebtRoutes(app)
+registerDebtAdjustmentRoutes(app)
 registerDebtPaymentRoutes(app)
 registerSettingsRoutes(app)
 registerInvoiceRoutes(app)

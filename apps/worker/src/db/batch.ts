@@ -12,6 +12,7 @@ const TRIGGER_ERRORS = [
   { code: ErrorCode.DocumentCompleted, message: 'Phiếu đã hoàn thành, không sửa được' },
   { code: ErrorCode.InvoiceHasPayments, message: 'Hoá đơn đã được thu nợ nên không huỷ được' },
   { code: ErrorCode.InvoiceHasReturns, message: 'Hoá đơn còn phiếu trả chưa huỷ; hãy huỷ phiếu trả trước' },
+  { code: ErrorCode.InvoiceHasAdjustments, message: 'Hoá đơn đã được điều chỉnh giảm nợ nên không huỷ được' },
 ]
 
 // Drizzle có thể bọc lỗi D1 nên phải dò cả chuỗi `cause`.
