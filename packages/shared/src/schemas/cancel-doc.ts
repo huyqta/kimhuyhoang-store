@@ -9,6 +9,17 @@ export const CancelDocInput = z
 
 export type CancelDocInput = z.infer<typeof CancelDocInput>
 
+/** R5: ai huỷ, lúc nào, vì sao; `null` khi chứng từ chưa huỷ. */
+export const DocCancellation = z
+  .object({
+    cancelledByName: z.string(),
+    cancelledAt: z.number().int(),
+    reason: z.string(),
+  })
+  .nullable()
+
+export type DocCancellation = z.infer<typeof DocCancellation>
+
 export const CancelledDoc = z
   .object({
     id: z.string(),

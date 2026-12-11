@@ -253,6 +253,13 @@
       "when": 1797004120659,
       "tag": "0035_block_duplicate_opening_stock",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "6",
+      "when": 1797006754689,
+      "tag": "0036_index_audit_logs_by_entity",
+      "breakpoints": true
     }
   ]
 }

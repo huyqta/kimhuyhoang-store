@@ -4,6 +4,7 @@ import { type ExportDoc, formatVnDateTime } from '@kimhuyhoang/shared'
 import { t } from '../../../i18n/vi'
 import { useExportDoc } from '../export-queries'
 import { CancelDocButton } from './CancelDocButton'
+import { CancellationInfo } from './CancellationInfo'
 import { DocEditorFrame } from './DocEditorFrame'
 import { ExportDocForm } from './ExportDocForm'
 import { ReadOnlyLines, SettledDocEditor } from './SettledDocParts'
@@ -17,6 +18,7 @@ function ReadOnlyDoc({ doc }: Readonly<{ doc: ExportDoc }>) {
       </p>
       {doc.note && <p>{`${t.exportDocs.note}: ${doc.note}`}</p>}
       <ReadOnlyLines label={t.exportDocs.lines} items={doc.items} />
+      <CancellationInfo cancellation={doc.cancellation} />
       <CancelDocButton id={doc.id} status={doc.status} />
     </div>
   )

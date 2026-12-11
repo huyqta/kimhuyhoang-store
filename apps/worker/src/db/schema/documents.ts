@@ -1,4 +1,4 @@
-import { integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core'
+import { index, integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core'
 import { isNonNegativeInteger } from './checks'
 import { stores } from './stores'
 import { users } from './users'
@@ -20,15 +20,20 @@ export const docCounters = sqliteTable(
 )
 
 /** Dấu vết cho huỷ, điều chỉnh, thay đổi quyền. */
-export const auditLogs = sqliteTable('audit_logs', {
-  id: text('id').primaryKey(),
-  actorId: text('actor_id')
-    .notNull()
-    .references(() => users.id),
-  action: text('action').notNull(),
-  entity: text('entity').notNull(),
-  entityId: text('entity_id').notNull(),
-  reason: text('reason'),
-  payload: text('payload'),
-  createdAt: integer('created_at').notNull(),
-})
+export const auditLogs = sqliteTable(
+  'audit_logs',
+  {
+    id: text('id').primaryKey(),
+    actorId: text('actor_id')
+      .notNull()
+      .references(() => users.id),
+    action: text('action').notNull(),
+    entity: text('entity').notNull(),
+    entityId: text('entity_id').notNull(),
+    reason: text('reason'),
+    payload: text('payload'),
+    createdAt: integer('created_at').notNull(),
+  },
+  // Đọc dấu vết của một đối tượng, ví dụ lý do huỷ phiếu (R5).
+  (table) => [index('audit_logs_entity_idx').on(table.entity, table.entityId)],
+)

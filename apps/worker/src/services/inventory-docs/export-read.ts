@@ -31,6 +31,7 @@ export async function readExportDoc(
     note: doc.note,
     createdBy: doc.createdBy,
     createdAt: doc.createdAt,
+    cancellation: doc.cancellation,
     items,
   }
 }

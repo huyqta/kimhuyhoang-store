@@ -44,7 +44,9 @@ async function createImportedDoc(page: Page) {
   return { productId, docId }
 }
 
-test('Admin huỷ phiếu nhập: bắt buộc lý do, huỷ xong phiếu thành Đã huỷ và hết nút huỷ', async ({ page }) => {
+test('R5: Admin huỷ phiếu nhập: bắt buộc lý do, huỷ xong thấy Đã huỷ kèm lý do và hết nút huỷ', async ({
+  page,
+}) => {
   await logIn(page, ACCOUNTS.admin.username)
   await pickStore(page, STORES.second.name)
   const { productId, docId } = await createImportedDoc(page)
@@ -58,6 +60,10 @@ test('Admin huỷ phiếu nhập: bắt buộc lý do, huỷ xong phiếu thành
 
   await expect(page.getByText(t.importDocs.statuses.CANCELLED)).toBeVisible()
   await expect(page.getByRole('button', { name: t.cancelDoc.title })).toHaveCount(0)
+  const info = page.getByRole('region', { name: t.cancelDoc.info })
+  await expect(info).toContainText(`${t.cancelDoc.reason}: Nhập nhầm`)
+  await expect(info).toContainText(`${t.cancelDoc.by}: ${ACCOUNTS.admin.fullName}`)
+  await expect(info).toContainText(new RegExp(`${t.cancelDoc.at}: \\d`))
 
   // products.spec.ts chờ danh sách hàng đang kinh doanh trống khi xong, nên ngừng hàng của spec này.
   const retired = await page.request.post(`/api/v1/products/${productId}/deactivate`, {

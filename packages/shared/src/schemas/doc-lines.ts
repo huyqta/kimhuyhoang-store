@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { DocCancellation } from './cancel-doc'
 
 /** Dòng hàng của phiếu kho khi đọc ra: kèm chữ hiển thị để không phải tải lại danh mục. */
 export const DocLineView = z.object({
@@ -22,6 +23,7 @@ export const settledDocFields = {
   note: z.string(),
   createdBy: z.string(),
   createdAt: z.number().int(),
+  cancellation: DocCancellation,
   items: z.array(DocLineView),
 }
 
