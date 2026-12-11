@@ -199,6 +199,51 @@ describe('schema phiếu kho và sổ biến động', () => {
         'DOCUMENT_COMPLETED',
       )
     })
+
+    it('R5: lệnh huỷ không được đổi cột nào ngoài trạng thái và thông tin huỷ', async () => {
+      const docId = newUuid()
+      await insertDoc({ status: 'DONE' }, docId)
+      const otherStoreId = await createStore()
+      const otherWarehouseId = await createWarehouse({ storeId })
+      const otherUserId = await insertUser()
+      const cancelWith = (assignment: string, value: unknown) =>
+        run(
+          `UPDATE inventory_docs SET status = 'CANCELLED', cancelled_by = ?, cancelled_at = 1, ${assignment} WHERE id = ?`,
+          userId,
+          value,
+          docId,
+        )
+
+      const changes: [string, unknown][] = [
+        ['id = ?', newUuid()],
+        ['doc_no = ?', 'PN-KHAC'],
+        ['store_id = ?', otherStoreId],
+        ['type = ?', 'EXPORT'],
+        ['reason = ?', 'OPENING_STOCK'],
+        ['warehouse_id = ?', otherWarehouseId],
+        ['supplier_name = ?', 'Khác'],
+        ['note = ?', 'sửa lén'],
+        ['created_by = ?', otherUserId],
+        ['created_at = ?', 99],
+      ]
+      for (const [assignment, value] of changes) {
+        await expect(cancelWith(assignment, value), assignment).rejects.toThrow('DOCUMENT_COMPLETED')
+      }
+    })
+
+    it('R5: lệnh huỷ phiếu chuyển kho không được đổi kho đích', async () => {
+      const docId = newUuid()
+      await insertDoc({ type: 'TRANSFER', toWarehouseId: await createWarehouse({ storeId }) }, docId)
+
+      await expect(
+        run(
+          `UPDATE inventory_docs SET status = 'CANCELLED', cancelled_by = ?, cancelled_at = 1, to_warehouse_id = ? WHERE id = ?`,
+          userId,
+          await createWarehouse({ storeId }),
+          docId,
+        ),
+      ).rejects.toThrow('DOCUMENT_COMPLETED')
+    })
   })
 
   describe('stock_movements', () => {
@@ -208,6 +253,15 @@ describe('schema phiếu kho và sổ biến động', () => {
       await insertMovement(product, 5000, 5000)
       await insertMovement(product, -2000, 3000)
       await insertMovement(product, -1000, 2000, 'INVOICE')
+    })
+
+    it('R1: dòng sổ đã ghi không sửa, không xoá được', async () => {
+      await insertMovement(await createProduct(), 5000, 5000)
+
+      await expect(run('UPDATE stock_movements SET quantity_change = 1000')).rejects.toThrow(
+        'DOCUMENT_COMPLETED',
+      )
+      await expect(run('DELETE FROM stock_movements')).rejects.toThrow('DOCUMENT_COMPLETED')
     })
 
     it('R9: biến động là số nguyên khác 0', async () => {
