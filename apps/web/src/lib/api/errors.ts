@@ -5,6 +5,8 @@ export class ApiError extends Error {
   constructor(
     readonly status: number,
     message: string,
+    /** Mã lỗi nghiệp vụ trong body, khi giao diện phải xử lý riêng một loại lỗi. */
+    readonly code?: string,
   ) {
     super(message)
     this.name = 'ApiError'
@@ -15,7 +17,8 @@ export class ApiError extends Error {
 export function unwrap<T>({ data, error, response }: { data?: T; error?: unknown; response: Response }): T {
   if (!response.ok) {
     const body = ErrorResponse.safeParse(error)
-    throw new ApiError(response.status, body.success ? body.data.error.message : t.errors.unexpected)
+    if (!body.success) throw new ApiError(response.status, t.errors.unexpected)
+    throw new ApiError(response.status, body.data.error.message, body.data.error.code)
   }
   // 204 không có body: khi đó T là `undefined`.
   return data as T

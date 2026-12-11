@@ -1,9 +1,9 @@
-import { type OpeningStockBatch, type OpeningStockLookups } from '@kimhuyhoang/shared'
+import { ErrorCode, type OpeningStockBatch, type OpeningStockLookups } from '@kimhuyhoang/shared'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { t } from '../../i18n/vi'
 import { api } from '../../lib/api/client'
-import { unwrap } from '../../lib/api/errors'
+import { ApiError, unwrap } from '../../lib/api/errors'
 import { fetchAllPages } from '../../lib/api/pages'
 
 const PAGE_SIZE = 200
@@ -34,9 +34,32 @@ export async function fetchLookups(): Promise<OpeningStockLookups> {
   }
 }
 
+async function sendBatch({ id, warehouseId, lines }: OpeningStockBatch) {
+  unwrap(
+    await api.POST('/api/v1/import-docs', {
+      body: {
+        id,
+        warehouseId,
+        reason: 'OPENING_STOCK',
+        supplierName: '',
+        note: t.openingStock.note,
+        status: 'DONE',
+        items: lines.map(({ productId, quantity, unitPrice }) => ({ productId, quantity, unitPrice })),
+      },
+    }),
+  )
+}
+
+/** Phiếu máy chủ không nhận vì có hàng đã khai tồn đầu kỳ; `reason` nói hàng nào. */
+export interface RefusedBatch {
+  batch: OpeningStockBatch
+  reason: string
+}
+
 /**
- * Gửi lần lượt từng phiếu "tồn đầu kỳ" đã hoàn thành. Id phiếu có sẵn từ lúc đọc file nên gửi lại
- * sau lỗi là an toàn: phiếu đã lưu được trả về nguyên trạng (R13).
+ * Gửi lần lượt từng phiếu "tồn đầu kỳ" đã hoàn thành. Phiếu bị từ chối vì đã khai (F3) thì ghi lại
+ * rồi gửi tiếp; lỗi khác thì dừng. Id phiếu có sẵn từ lúc đọc file nên gửi lại sau lỗi là an toàn:
+ * phiếu đã lưu được trả về nguyên trạng (R13).
  */
 export function useSendOpeningStock() {
   const [sent, setSent] = useState(0)
@@ -44,23 +67,18 @@ export function useSendOpeningStock() {
   const mutation = useMutation({
     mutationFn: async (batches: OpeningStockBatch[]) => {
       setSent(0)
-      for (const [index, { id, warehouseId, lines }] of batches.entries()) {
+      const refused: RefusedBatch[] = []
+      for (const [index, batch] of batches.entries()) {
         setSent(index)
-        unwrap(
-          await api.POST('/api/v1/import-docs', {
-            body: {
-              id,
-              warehouseId,
-              reason: 'OPENING_STOCK',
-              supplierName: '',
-              note: t.openingStock.note,
-              status: 'DONE',
-              items: lines.map(({ productId, quantity, unitPrice }) => ({ productId, quantity, unitPrice })),
-            },
-          }),
-        )
+        try {
+          await sendBatch(batch)
+        } catch (error) {
+          if (!(error instanceof ApiError) || error.code !== ErrorCode.OpeningStockExists) throw error
+          refused.push({ batch, reason: error.message })
+        }
       }
       setSent(batches.length)
+      return refused
     },
     // Cả khi lỗi: các phiếu đầu có thể đã lưu.
     onSettled: () => client.invalidateQueries({ queryKey: ['import-docs'] }),

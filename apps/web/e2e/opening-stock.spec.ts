@@ -103,6 +103,14 @@ test('Admin nhập tồn đầu kỳ từ Excel: dòng lỗi báo theo số dòn
   const [stored] = await readItems<{ costPrice: number }>(page, `/products?q=${CODE}`)
   expect(stored?.costPrice).toBe(7000)
 
+  // F3: chọn lại đúng hàng đó thì máy chủ từ chối, không cộng tồn lần nữa.
+  await pickSheet(page, [header, [CODE, WAREHOUSE, '12,5', '7.000']])
+  await button(page, t.openingStock.submit(1)).click()
+  await expect(page.getByRole('status').filter({ hasText: t.openingStock.done(0, 0) })).toBeVisible()
+  await expect(page.getByRole('list', { name: t.openingStock.refused(1) })).toContainText(CODE)
+  await expect(page.getByText(t.openingStock.reimportRefused)).toBeVisible()
+  expect(await openingDocs(page)).toHaveLength(before + 1)
+
   const retired = await page.request.post(`/api/v1/products/${productId}/deactivate`, {
     headers: origin(page),
   })

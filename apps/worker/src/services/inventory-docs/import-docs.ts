@@ -14,6 +14,7 @@ import type { Actor, ServiceDeps } from '../deps'
 import { buildDocNumber } from '../doc-numbers'
 import { buildStockMovements } from '../stock'
 import { buildCostUpdate } from './import-cost'
+import { explainOpeningStockRefusal } from './opening-stock'
 import { assertWarehouseEligible, docNotFound, readImportDoc, workingStore } from './rows'
 
 const productNotFound = () => new DomainError(ErrorCode.NotFound, 'Không tìm thấy hàng hoá')
@@ -89,7 +90,7 @@ export async function createImportDoc(
     idTable: inventoryDocs,
     load: () => readImportDoc(db, storeId, input.id),
     constraints,
-  })
+  }).catch(explainOpeningStockRefusal(db, input))
   if (result.replayed) {
     // Cùng ID nhưng lần này đòi hoàn thành mà bản đã lưu còn nháp (lưu nháp rồi bấm Hoàn thành khi
     // form còn giữ ID): làm tiếp việc hoàn thành thay vì trả về nháp như thể đã xong.
@@ -137,7 +138,7 @@ export async function updateImportDoc(
       ...(input.status === 'DONE' ? buildCompletion(deps, actor, id, input) : []),
     ],
     constraints,
-  )
+  ).catch(explainOpeningStockRefusal(db, input))
   const doc = await readImportDoc(db, storeId, id)
   if (!doc) throw docNotFound()
   return doc

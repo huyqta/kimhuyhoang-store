@@ -71,6 +71,8 @@ export const inventoryDocItems = sqliteTable(
   },
   (table) => [
     index('inventory_doc_items_by_doc').on(table.docId),
+    // F3: trigger chặn khai tồn đầu kỳ hai lần tra theo hàng.
+    index('inventory_doc_items_by_product').on(table.productId, table.docId),
     check(
       'inventory_doc_items_quantity_valid',
       sql`typeof(${bare(table.quantity)}) = 'integer' AND ${bare(table.quantity)} > 0`,

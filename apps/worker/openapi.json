@@ -31,6 +31,7 @@
                   "FORBIDDEN",
                   "NOT_FOUND",
                   "INSUFFICIENT_STOCK",
+                  "OPENING_STOCK_EXISTS",
                   "DEBT_LIMIT_EXCEEDED",
                   "DEBT_CUSTOMER_REQUIRED",
                   "DOCUMENT_COMPLETED",

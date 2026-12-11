@@ -12,6 +12,7 @@ const STATUS = {
   [ErrorCode.Forbidden]: 403,
   [ErrorCode.NotFound]: 404,
   [ErrorCode.InsufficientStock]: 409,
+  [ErrorCode.OpeningStockExists]: 409,
   [ErrorCode.DebtLimitExceeded]: 409,
   [ErrorCode.DebtCustomerRequired]: 409,
   [ErrorCode.DocumentCompleted]: 409,

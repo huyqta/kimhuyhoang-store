@@ -494,7 +494,7 @@ export const t = {
   openingStock: {
     title: 'Nhập tồn đầu kỳ từ Excel',
     backToList: 'Về danh sách phiếu',
-    hint: 'Điền file mẫu: mã hàng, tên kho, số lượng và giá vốn (cả bốn cột đều bắt buộc). Chỉ hàng đang kinh doanh mới nhập được. Mỗi hàng chỉ khai một lần cho mỗi kho. Mỗi kho được ghi thành một hoặc nhiều phiếu nhập “Tồn đầu kỳ” đã hoàn thành, và giá vốn bình quân của hàng được tính lại theo giá vốn trong file.',
+    hint: 'Điền file mẫu: mã hàng, tên kho, số lượng và giá vốn (cả bốn cột đều bắt buộc). Chỉ hàng đang kinh doanh mới nhập được. Mỗi hàng chỉ khai một lần cho mỗi kho; khai sai thì huỷ phiếu rồi nhập lại. Mỗi kho được ghi thành một hoặc nhiều phiếu nhập “Tồn đầu kỳ” đã hoàn thành, và giá vốn bình quân của hàng được tính lại theo giá vốn trong file.',
     template: 'Tải file mẫu',
     templateFile: 'mau-ton-dau-ky.xlsx',
     sheetName: 'Tồn đầu kỳ',
@@ -519,6 +519,10 @@ export const t = {
     held: 'Chưa chọn file khác được cho tới khi nhập xong.',
     done: (lines: number, docs: number) => `Đã nhập ${String(lines)} dòng vào ${String(docs)} phiếu.`,
     reimport: 'Muốn nhập lại các dòng lỗi, hãy sửa file và chỉ giữ lại những dòng đó.',
+    refused: (count: number) => `${String(count)} phiếu bị từ chối, các dòng trong đó chưa được nhập:`,
+    refusedLines: (lines: string, reason: string) => `Dòng ${lines}: ${reason}`,
+    reimportRefused:
+      'Với phiếu bị từ chối: xoá khỏi file những hàng đã khai (nêu ở trên), giữ lại các dòng còn lại rồi nhập lại.',
     note: 'Nhập tồn đầu kỳ từ Excel',
     columns: {
       code: 'Mã hàng',
@@ -961,8 +965,8 @@ export const t = {
               'Chỉ quản trị lập phiếu nhập, xuất, chuyển kho.',
               'Lý do xuất (không phải bán): huỷ hàng hỏng, dùng nội bộ, trả nhà cung cấp, kiểm kê thiếu.',
               'Kiểm kê thấy lệch: thừa thì lập phiếu nhập “Kiểm kê thừa”, thiếu thì lập phiếu xuất “Kiểm kê thiếu”.',
-              'Khi mới dùng, có thể nhập tồn đầu kỳ hàng loạt từ file Excel. Trong một file, mỗi hàng chỉ khai một lần cho mỗi kho.',
-              'Cẩn thận: hệ thống không chặn việc nhập lại một file đã nhập. Nhập lại thì tồn bị cộng thêm lần nữa và giá vốn bị tính lại.',
+              'Khi mới dùng, có thể nhập tồn đầu kỳ hàng loạt từ file Excel.',
+              'Mỗi hàng chỉ khai tồn đầu kỳ một lần cho mỗi kho; phiếu có hàng đã khai bị từ chối. Khai sai thì huỷ phiếu rồi nhập lại (giá vốn không tự quay về).',
             ],
           },
           {
