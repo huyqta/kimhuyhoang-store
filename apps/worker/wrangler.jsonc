@@ -25,6 +25,11 @@
   ],
   // R2 tạo với --location apac, không công khai: ảnh chỉ đi qua API. Binding không được env kế thừa.
   "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "kimhuyhoang-store" }],
+  // ADR 0009: mỗi địa chỉ (IPv6 theo /64) tối đa 10 request đăng nhập trong 60 giây.
+  // `namespace_id` dùng chung cả tài khoản, nên mỗi môi trường một số. Binding không được env kế thừa.
+  "ratelimits": [
+    { "name": "LOGIN_RATE_LIMITER", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } },
+  ],
   // Staging là Worker riêng (kimhuyhoang-store-staging); khoá nào không khai lại thì kế thừa từ trên.
   "env": {
     "staging": {
@@ -38,6 +43,9 @@
         },
       ],
       "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "kimhuyhoang-store-staging" }],
+      "ratelimits": [
+        { "name": "LOGIN_RATE_LIMITER", "namespace_id": "1002", "simple": { "limit": 10, "period": 60 } },
+      ],
       "vars": { "DB_CHECK_ENABLED": "1" },
       // Staging không gửi báo cáo; tài khoản gói Free chỉ có 5 cron.
       "triggers": { "crons": ["0 18 * * *"] },

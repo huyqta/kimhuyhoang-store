@@ -6,6 +6,7 @@ import {
   StoreChoices,
 } from '@kimhuyhoang/shared'
 import type { App } from '../../create-app'
+import { limitLoginRequests } from '../../middleware/login-rate-limit'
 import { clearSessionCookie, writeSessionCookie } from '../../middleware/session-cookie'
 import { changePassword, login, logout, toCurrentUser } from '../../services/auth'
 import { listStoreChoices, selectStore } from '../../services/stores'
@@ -21,7 +22,7 @@ const loginRoute = defineRoute({
   responses: {
     200: currentUser,
     401: { description: 'Sai tên đăng nhập hoặc mật khẩu' },
-    429: { description: 'Đăng nhập sai quá nhiều lần' },
+    429: { description: 'Gửi hoặc đăng nhập sai quá nhiều lần' },
   },
 })
 
@@ -69,6 +70,8 @@ const changePasswordRoute = defineRoute({
 })
 
 export function registerAuthRoutes(app: App): void {
+  // `/*` để khớp cả đường dẫn gốc mà vẫn là middleware, không phải một route trong registry.
+  app.use('/auth/login/*', limitLoginRequests)
   app.openapi(changePasswordRoute, async (c) => {
     await changePassword(c.var.deps, c.var.actor, c.req.valid('json'))
     clearSessionCookie(c)

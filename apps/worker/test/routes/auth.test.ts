@@ -41,6 +41,38 @@ describe('đăng nhập / đăng xuất', () => {
     expect(await blocked.json()).toMatchObject({ error: { code: 'RATE_LIMITED' } })
   })
 
+  it('gửi dồn từ một /64: bị chặn 429 trước khi ghi D1, địa chỉ khác không bị vạ lây', async () => {
+    const send = (ip: string, body: object) =>
+      call('POST', '/auth/login', { body, headers: { 'cf-connecting-ip': ip } })
+    // Body thiếu trường vẫn tính vào giới hạn. Gửi tối đa 21 lần vì cửa sổ 60 giây có thể sang trang giữa chừng.
+    const statuses: number[] = []
+    while (statuses.length < 21 && !statuses.includes(429)) {
+      statuses.push((await send(`2001:db8:69::${String(statuses.length)}`, {})).status)
+    }
+    expect(statuses.slice(0, 10)).toEqual(Array<number>(10).fill(400))
+    expect(statuses.at(-1)).toBe(429)
+
+    const credentials = { username: 'bi-chan-tu-ngoai', password: 'sai-mat-khau' }
+    const blocked = await send('2001:db8:69::ffff', credentials)
+
+    expect(blocked.status).toBe(429)
+    expect(await blocked.json()).toMatchObject({ error: { code: 'RATE_LIMITED' } })
+    const written = await env.DB.prepare('SELECT COUNT(*) AS total FROM login_attempts WHERE username = ?')
+      .bind(credentials.username)
+      .first<{ total: number }>()
+    expect(written?.total).toBe(0)
+    expect((await send('2001:db8:70::1', credentials)).status).toBe(401)
+  })
+
+  it('GET không tính vào giới hạn: trang lạ nhúng link không khoá được đăng nhập của cửa hàng', async () => {
+    const headers = { 'cf-connecting-ip': '203.0.113.69' }
+    for (let i = 0; i < 21; i++) {
+      expect((await call('GET', '/auth/login', { headers })).status).toBe(404)
+    }
+
+    expect((await call('POST', '/auth/login', { body: {}, headers })).status).toBe(400)
+  })
+
   it('thiếu trường: 400', async () => {
     const response = await call('POST', '/auth/login', { body: { username: 'a' } })
 

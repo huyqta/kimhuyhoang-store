@@ -7,3 +7,6 @@ interface R2Bucket {
   put(key: string, value: Uint8Array, options: { httpMetadata: { contentType: string } }): Promise<unknown>
   delete(key: string): Promise<void>
 }
+interface RateLimit {
+  limit(options: { key: string }): Promise<{ success: boolean }>
+}

@@ -4,6 +4,8 @@ import { t } from '../src/i18n/vi'
 import { E2E_PASSWORD } from './accounts'
 
 export async function submitLogin(page: Page, username: string, password = E2E_PASSWORD) {
+  // Mọi spec chạy từ một máy: mỗi lần đăng nhập một "địa chỉ" riêng để không chạm giới hạn request.
+  await page.setExtraHTTPHeaders({ 'cf-connecting-ip': crypto.randomUUID() })
   await page.getByLabel(t.auth.username).fill(username)
   await page.getByLabel(t.auth.password).fill(password)
   await page.getByRole('button', { name: t.auth.submit }).click()

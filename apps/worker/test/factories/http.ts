@@ -27,8 +27,12 @@ export const call = (method: string, path: string, { cookie, body, raw, headers 
     ...(raw !== undefined && { body: raw }),
   })
 
+// Mỗi tài khoản một "địa chỉ" riêng, để các test không dùng chung giới hạn request của /auth/login.
 export const loginRequest = (username: string, password = PASSWORD) =>
-  call('POST', '/auth/login', { body: { username, password } })
+  call('POST', '/auth/login', {
+    body: { username, password },
+    headers: { 'cf-connecting-ip': username.trim().toLowerCase() },
+  })
 
 /** Đăng nhập qua API, trả header Cookie cho request sau. */
 export async function cookieFor(username: string) {
