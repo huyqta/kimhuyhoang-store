@@ -20,6 +20,7 @@
     "db:generate": "pnpm --filter @kimhuyhoang/worker db:generate",
     "db:migrate:local": "pnpm --filter @kimhuyhoang/worker db:migrate:local",
     "db:check": "node scripts/db-check.mjs",
+    "db:reconcile": "tsx scripts/reconcile.ts",
     "db:seed": "tsx scripts/seed.ts",
     "db:seed:e2e": "tsx scripts/e2e-seed.ts",
     "api:generate": "tsx scripts/openapi.ts",

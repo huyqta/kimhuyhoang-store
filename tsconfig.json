@@ -9,6 +9,7 @@
     "vitest.config.ts",
     "scripts/openapi.ts",
     "scripts/seed.ts",
+    "scripts/reconcile.ts",
     "scripts/e2e-seed.ts",
     "scripts/workers-globals.d.ts"
   ]
