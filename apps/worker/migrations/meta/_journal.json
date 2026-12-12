@@ -281,6 +281,13 @@
       "when": 1797059950275,
       "tag": "0039_lock_document_api_token",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "6",
+      "when": 1797066292079,
+      "tag": "0040_lock_inventory_doc_delete",
+      "breakpoints": true
     }
   ]
 }
