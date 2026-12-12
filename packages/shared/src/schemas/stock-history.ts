@@ -50,8 +50,9 @@ const StockCardLine = z.object({
   quantityAfter: z.number().int(),
   refType: z.enum(['INVOICE', 'INVENTORY_DOC']),
   refId: z.string(),
-  /** Số và loại phiếu kho gây ra biến động; `null` với hoá đơn. */
-  docNo: z.string().nullable(),
+  /** Số chứng từ gây ra biến động: phiếu kho, hoá đơn hoặc phiếu trả. */
+  docNo: z.string(),
+  /** Loại phiếu kho; `null` với hoá đơn và phiếu trả. */
   docType: StockDocType.nullable(),
   /** F5: biến động do phiếu trả hàng (`refType` vẫn là `INVOICE`). */
   isReturn: z.boolean(),

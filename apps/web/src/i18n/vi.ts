@@ -305,8 +305,6 @@ export const t = {
     quantityOut: 'Ra',
     after: 'Tồn sau',
     reversal: 'Bút toán đảo do huỷ chứng từ',
-    invoice: 'Hoá đơn',
-    saleReturn: 'Trả hàng',
     table: 'Biến động kho',
   },
   categories: {

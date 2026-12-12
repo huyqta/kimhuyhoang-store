@@ -2241,10 +2241,7 @@
                   "type": "string"
                 },
                 "docNo": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
+                  "type": "string"
                 },
                 "docType": {
                   "type": [
