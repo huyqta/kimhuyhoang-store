@@ -57,6 +57,9 @@ test('Admin lập phiếu nhập: lưu nháp, mở lại sửa rồi hoàn thàn
   const line = page.getByRole('listitem', { name: PRODUCT })
   await line.getByLabel(`${t.importDocs.quantity} (cây)`).fill('50')
   await line.getByLabel(t.importDocs.unitPrice).fill('3.000')
+  // R9: thành tiền của dòng và tổng ở thanh dưới tính ngay khi gõ.
+  await expect(line).toContainText('150.000đ')
+  await expect(page.getByRole('definition').filter({ hasText: '150.000đ' })).toBeVisible()
   await button(page, t.importDocs.saveDraft).click()
 
   const docs = page.getByRole('table', { name: t.importDocs.title })
@@ -73,6 +76,8 @@ test('Admin lập phiếu nhập: lưu nháp, mở lại sửa rồi hoàn thàn
   ).toContainText(t.importDocs.statuses.DONE)
   await docs.getByRole('link').first().click()
   await expect(page.getByRole('list', { name: t.importDocs.lines })).toContainText(PRODUCT)
+  await expect(page.getByRole('definition').filter({ hasText: t.importDocs.statuses.DONE })).toBeVisible()
+  await expect(page.getByRole('definition').filter({ hasText: '150.000đ' })).toBeVisible()
   await expect(button(page, t.importDocs.complete)).toHaveCount(0)
   await retireProduct(page, productId)
 })

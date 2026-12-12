@@ -29,7 +29,7 @@ export {
   StockValue,
   StockValueQuery,
 } from './schemas/stock-report'
-export { formatMoney, lineAmount, parseMoney } from './money'
+export { formatMoney, lineAmount, parseMoney, sumLineAmounts } from './money'
 export { returnTotals } from './return-totals'
 export { CreateSaleReturnInput, ReturnableInvoice, SaleReturn } from './schemas/sale-returns'
 export { formatCount } from './digits'

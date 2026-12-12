@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { newUuid, TransferDocFormInput } from '@kimhuyhoang/shared'
 import { useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
+import { DocumentEditor, DocumentFields, DocumentHeader } from '../../../components/layout/document-editor'
 import { ErrorAlert } from '../../../components/ui/error-alert'
 import { TextField } from '../../../components/ui/text-field'
 import { t } from '../../../i18n/vi'
@@ -38,33 +39,48 @@ export function TransferDocForm({ sources, targets }: Readonly<TransferDocFormPr
 
   const { errors } = formState
   return (
-    <form noValidate className="flex max-w-2xl flex-col gap-4" onSubmit={onSubmit}>
-      <WarehouseSelect
-        label={t.transferDocs.fromWarehouse}
-        warehouses={sources}
-        {...register('warehouseId')}
-      />
-      {errors.warehouseId && <ErrorAlert message={t.transferDocs.warehouseInvalid} />}
-      <WarehouseSelect
-        label={t.transferDocs.toWarehouse}
-        warehouses={targets.filter((w) => w.id !== fromId)}
-        placeholder={t.transferDocs.toWarehousePlaceholder}
-        defaultValue=""
-        {...register('toWarehouseId')}
-      />
-      {errors.toWarehouseId && <ErrorAlert message={t.transferDocs.toWarehouseInvalid} />}
-      <TextField
-        label={t.transferDocs.note}
-        autoComplete="off"
-        error={errors.note && t.transferDocs.tooLong}
-        {...register('note')}
-      />
-      <SettledDocLines
-        control={control}
-        quantity={t.transferDocs.quantity}
-        quantityInvalid={t.transferDocs.quantityInvalid}
-      />
-      <SettledDocFooter save={save} note={t.transferDocs.completeNote} submit={t.transferDocs.complete} />
+    <form noValidate onSubmit={onSubmit}>
+      <DocumentEditor>
+        <DocumentHeader>
+          <DocumentFields>
+            <div className="flex flex-col gap-1.5">
+              <WarehouseSelect
+                label={t.transferDocs.fromWarehouse}
+                warehouses={sources}
+                {...register('warehouseId')}
+              />
+              {errors.warehouseId && <ErrorAlert message={t.transferDocs.warehouseInvalid} />}
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <WarehouseSelect
+                label={t.transferDocs.toWarehouse}
+                warehouses={targets.filter((w) => w.id !== fromId)}
+                placeholder={t.transferDocs.toWarehousePlaceholder}
+                defaultValue=""
+                {...register('toWarehouseId')}
+              />
+              {errors.toWarehouseId && <ErrorAlert message={t.transferDocs.toWarehouseInvalid} />}
+            </div>
+            <TextField
+              label={t.transferDocs.note}
+              autoComplete="off"
+              error={errors.note && t.transferDocs.tooLong}
+              {...register('note')}
+            />
+          </DocumentFields>
+        </DocumentHeader>
+        <SettledDocLines
+          control={control}
+          quantity={t.transferDocs.quantity}
+          quantityInvalid={t.transferDocs.quantityInvalid}
+        />
+        <SettledDocFooter
+          control={control}
+          save={save}
+          note={t.transferDocs.completeNote}
+          submit={t.transferDocs.complete}
+        />
+      </DocumentEditor>
     </form>
   )
 }

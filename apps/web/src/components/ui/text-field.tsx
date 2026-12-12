@@ -2,15 +2,20 @@ import { useId, type ComponentProps } from 'react'
 import { cn } from './cn'
 import { fieldClass, labelClass } from './field'
 
-type TextFieldProps = ComponentProps<'input'> & { label: string; error?: string | undefined }
+type TextFieldProps = ComponentProps<'input'> & {
+  label: string
+  /** Lớp thêm cho nhãn, ví dụ ẩn nhãn khi lưới đã có tiêu đề cột. */
+  labelClassName?: string
+  error?: string | undefined
+}
 
 /** Ô nhập có nhãn; lỗi gắn với ô qua `aria-describedby`. */
-export function TextField({ label, error, className, ...props }: TextFieldProps) {
+export function TextField({ label, labelClassName, error, className, ...props }: TextFieldProps) {
   const id = useId()
   const errorId = `${id}-error`
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className={labelClass}>
+      <label htmlFor={id} className={cn(labelClass, labelClassName)}>
         {label}
       </label>
       <input

@@ -1,6 +1,6 @@
 import { formatMoney, formatVnDate, type InvoiceList } from '@kimhuyhoang/shared'
 import type { DataColumn } from '../../../components/layout/data-table'
-import { Badge } from '../../../components/ui/badge'
+import { StatusBadge } from '../../../components/ui/status-badge'
 import { t } from '../../../i18n/vi'
 import { InvoiceDetailButton } from './InvoiceDetail'
 
@@ -24,12 +24,7 @@ export function invoiceColumns(showSeller: boolean): DataColumn<InvoiceRow>[] {
     {
       id: 'status',
       header: t.table.status,
-      // Màu theo bảng trạng thái trong docs/conventions/ui.md §1.
-      cell: (invoice) => (
-        <Badge tone={invoice.status === 'DONE' ? 'success' : 'neutral'}>
-          {t.salesHistory.statuses[invoice.status]}
-        </Badge>
-      ),
+      cell: (invoice) => <StatusBadge status={invoice.status} />,
     },
     {
       id: 'soldAt',

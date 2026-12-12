@@ -1,9 +1,21 @@
 'use client'
 
 import { formatMoney, formatQuantity, formatVnDateTime, type ImportDoc } from '@kimhuyhoang/shared'
+import {
+  DocumentActionBar,
+  DocumentBody,
+  DocumentEditor,
+  DocumentFacts,
+  DocumentHeader,
+  LineGrid,
+  LineRow,
+  LineValue,
+} from '../../../components/layout/document-editor'
 import { LoadError } from '../../../components/ui/load-error'
 import { Loading } from '../../../components/ui/loading'
+import { StatusBadge } from '../../../components/ui/status-badge'
 import { t } from '../../../i18n/vi'
+import { formatTotal } from '../format-total'
 import { useImportDoc } from '../queries'
 import { useDocEditorData } from '../use-usable-warehouses'
 import { CancelDocButton } from './CancelDocButton'
@@ -13,25 +25,41 @@ import { ImportDocForm } from './ImportDocForm'
 
 function ReadOnlyDoc({ doc }: Readonly<{ doc: ImportDoc }>) {
   return (
-    <div className="flex max-w-2xl flex-col gap-3">
-      <p className="text-sm">
-        {t.importDocs.statuses[doc.status]} · {t.importDocs.reasons[doc.reason]} ·{' '}
-        {formatVnDateTime(doc.createdAt)}
-      </p>
-      {doc.supplierName && <p>{`${t.importDocs.supplier}: ${doc.supplierName}`}</p>}
-      {doc.note && <p>{`${t.importDocs.note}: ${doc.note}`}</p>}
-      <ul aria-label={t.importDocs.lines} className="divide-y divide-line border-y border-line">
-        {doc.items.map((item) => (
-          <li key={item.productId} className="flex flex-wrap items-baseline gap-x-4 py-2">
-            <span className="font-medium">{item.productName}</span>
-            <span className="text-sm tabular-nums">{`${formatQuantity(item.quantity)} ${item.unit}`}</span>
-            <span className="text-sm text-muted tabular-nums">{formatMoney(item.unitPrice)}</span>
-          </li>
-        ))}
-      </ul>
-      <CancellationInfo cancellation={doc.cancellation} />
-      <CancelDocButton id={doc.id} status={doc.status} />
-    </div>
+    <DocumentEditor>
+      <DocumentHeader>
+        <DocumentFacts
+          facts={[
+            { label: t.docTable.docNo, value: doc.docNo },
+            { label: t.table.status, value: <StatusBadge status={doc.status} /> },
+            { label: t.importDocs.reason, value: t.importDocs.reasons[doc.reason] },
+            { label: t.docTable.createdAt, value: formatVnDateTime(doc.createdAt) },
+            { label: t.importDocs.supplier, value: doc.supplierName },
+            { label: t.importDocs.note, value: doc.note },
+          ]}
+        />
+        <CancellationInfo cancellation={doc.cancellation} />
+      </DocumentHeader>
+      <DocumentBody title={t.importDocs.lines}>
+        <LineGrid
+          label={t.importDocs.lines}
+          columns={[t.importDocs.quantity, t.importDocs.unitPrice, t.documentEditor.amount]}
+        >
+          {doc.items.map((item) => (
+            <LineRow key={item.productId} name={item.productName} detail={item.productCode}>
+              <LineValue
+                label={t.importDocs.quantity}
+                value={`${formatQuantity(item.quantity)} ${item.unit}`}
+              />
+              <LineValue label={t.importDocs.unitPrice} value={formatMoney(item.unitPrice)} />
+              <LineValue label={t.documentEditor.amount} value={formatTotal([item])} />
+            </LineRow>
+          ))}
+        </LineGrid>
+      </DocumentBody>
+      <DocumentActionBar totals={[{ label: t.documentEditor.total, value: formatTotal(doc.items) }]}>
+        <CancelDocButton id={doc.id} status={doc.status} />
+      </DocumentActionBar>
+    </DocumentEditor>
   )
 }
 

@@ -3,6 +3,7 @@
 import { OPENING_STOCK_COLUMNS } from '@kimhuyhoang/shared'
 import { useMutation } from '@tanstack/react-query'
 import { useId, useState } from 'react'
+import { DocumentEditor, DocumentHeader } from '../../../components/layout/document-editor'
 import { Button } from '../../../components/ui/button'
 import { ErrorAlert } from '../../../components/ui/error-alert'
 import { LoadError } from '../../../components/ui/load-error'
@@ -30,43 +31,45 @@ function Importer() {
   const read = useMutation({ mutationFn: readOpeningStockFile })
 
   return (
-    <div className="flex max-w-2xl flex-col gap-3">
-      <p className="text-sm text-muted">{t.openingStock.hint}</p>
-      <Button
-        variant="outline"
-        className="self-start"
-        disabled={template.isPending}
-        onClick={() => {
-          template.mutate()
-        }}
-      >
-        {t.openingStock.template}
-      </Button>
-      {template.error && <ErrorAlert message={message(template.error)} />}
-      <div className="flex flex-col gap-1">
-        <label htmlFor={id} className="text-sm font-medium">
-          {t.openingStock.file}
-        </label>
-        <input
-          id={id}
-          type="file"
-          accept=".xlsx,.xls"
-          disabled={read.isPending || held}
-          className="w-full text-sm file:mr-2 file:min-h-11 file:rounded-md file:border file:border-line-strong file:bg-surface file:px-3"
-          onChange={(event) => {
-            const [file] = event.target.files ?? []
-            // Xoá lựa chọn để chọn lại đúng file đó (đã sửa) vẫn chạy.
-            event.target.value = ''
-            if (file) read.mutate(file)
+    <DocumentEditor>
+      <DocumentHeader>
+        <p className="text-sm text-muted">{t.openingStock.hint}</p>
+        <Button
+          variant="outline"
+          className="self-start"
+          disabled={template.isPending}
+          onClick={() => {
+            template.mutate()
           }}
-        />
-      </div>
-      {read.isPending && (
-        <p role="status" className="text-sm">
-          {t.openingStock.reading}
-        </p>
-      )}
-      {read.error && <ErrorAlert message={message(read.error)} />}
+        >
+          {t.openingStock.template}
+        </Button>
+        {template.error && <ErrorAlert message={message(template.error)} />}
+        <div className="flex flex-col gap-1">
+          <label htmlFor={id} className="text-sm font-medium">
+            {t.openingStock.file}
+          </label>
+          <input
+            id={id}
+            type="file"
+            accept=".xlsx,.xls"
+            disabled={read.isPending || held}
+            className="w-full text-sm file:mr-2 file:min-h-11 file:rounded-md file:border file:border-line-strong file:bg-surface file:px-3"
+            onChange={(event) => {
+              const [file] = event.target.files ?? []
+              // Xoá lựa chọn để chọn lại đúng file đó (đã sửa) vẫn chạy.
+              event.target.value = ''
+              if (file) read.mutate(file)
+            }}
+          />
+        </div>
+        {read.isPending && (
+          <p role="status" className="text-sm">
+            {t.openingStock.reading}
+          </p>
+        )}
+        {read.error && <ErrorAlert message={message(read.error)} />}
+      </DocumentHeader>
       {/* Mỗi file đọc xong là một lượt nhập mới. */}
       {read.data && (
         <OpeningStockResult
@@ -79,7 +82,7 @@ function Importer() {
           }}
         />
       )}
-    </div>
+    </DocumentEditor>
   )
 }
 

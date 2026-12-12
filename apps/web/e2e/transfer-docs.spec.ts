@@ -89,6 +89,7 @@ test('Admin chuyển kho: vượt tồn bị chặn, sửa lại số lượng t
   ).toContainText(t.transferDocs.route(FROM, TO))
   await docs.getByRole('link').first().click()
   await expect(page.getByRole('list', { name: t.transferDocs.lines })).toContainText(PRODUCT)
+  await expect(page.getByRole('definition').filter({ hasText: t.stockHistory.statuses.DONE })).toBeVisible()
   await retireProduct(page, productId)
 })
 

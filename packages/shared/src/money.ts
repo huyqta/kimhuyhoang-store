@@ -25,6 +25,20 @@ export function lineAmount(unitPrice: number, quantityMilli: number): number {
 }
 
 /**
+ * R9: tổng tiền hàng của chứng từ đang nhập (chưa trừ giảm giá). `null` khi còn dòng chưa hợp lệ hoặc
+ * tổng vượt số nguyên chính xác: thà chưa hiện tổng còn hơn hiện tổng sai.
+ */
+export function sumLineAmounts(lines: readonly { unitPrice: number; quantity: number }[]): number | null {
+  try {
+    const total = lines.reduce((sum, line) => sum + lineAmount(line.unitPrice, line.quantity), 0)
+    return Number.isSafeInteger(total) ? total : null
+  } catch (error) {
+    if (error instanceof RangeError) return null
+    throw error
+  }
+}
+
+/**
  * R9: phần của `amount` ứng với `part` trên `whole`, làm tròn half-up về đồng. `whole` bằng 0 thì
  * không có gì để chia.
  */
