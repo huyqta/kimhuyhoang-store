@@ -1,10 +1,4 @@
-import {
-  ErrorCode,
-  newUuid,
-  type ProductImportRow,
-  readImportRows,
-  typedCodesFirst,
-} from '@kimhuyhoang/shared'
+import { ErrorCode, newUuid, type ProductImportRow, readImportRows } from '@kimhuyhoang/shared'
 import { count, eq, inArray } from 'drizzle-orm'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { createCategory, db } from '../../../test/factories/catalog'
@@ -76,22 +70,14 @@ describe('nhập hàng hoá hàng loạt', () => {
     expect(await importAudits()).toHaveLength(before + 1)
   })
 
-  it('R4: mã tự sinh nối tiếp, kể cả sau mã SP gõ tay trong cùng lô; nhiều hàng không mã vạch', async () => {
-    const rows = [row(), row({ code: 'SP000700' }), row()]
+  it('R4: mã tự sinh nối tiếp nhau, xen mã gõ tay trong cùng lô; nhiều hàng không mã vạch', async () => {
+    const rows = [row(), row({ code: 'TAY-700' }), row()]
 
     expect(await run(...rows)).toEqual({ failed: [] })
 
-    expect(await codesOf(rows)).toEqual(['SP000701', 'SP000700', 'SP000702'])
-  })
-
-  it('R4: mã tự sinh của lô trước không chiếm mã gõ tay ở lô sau', async () => {
-    const rows = [row(), row(), row({ code: 'SP000802' }), row({ code: 'SP000801' })]
-    const ordered = typedCodesFirst(rows)
-
-    expect(await run(...ordered.slice(0, 2))).toEqual({ failed: [] })
-    expect(await run(...ordered.slice(2))).toEqual({ failed: [] })
-
-    expect(await codesOf(rows)).toEqual(['SP000803', 'SP000804', 'SP000802', 'SP000801'])
+    const [first, typed, second] = await codesOf(rows)
+    expect(typed).toBe('TAY-700')
+    expect(Number(second?.slice(2))).toBe(Number(first?.slice(2)) + 1)
   })
 
   it('R4: nhập lô sau khi xoá hàng giữ mã lớn nhất thì không cấp lại mã đó', async () => {

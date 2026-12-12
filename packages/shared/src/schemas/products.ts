@@ -15,8 +15,10 @@ const ProductCode = z
   .trim()
   .toUpperCase()
   .regex(/^[A-Z0-9._-]{1,32}$/)
-  // Chừa khoảng cho mã tự sinh: số SP quá lớn sẽ vượt tầm đếm và sinh lặp một mã.
-  .refine((code) => !/^SP\d{10,}$/.test(code))
+
+// Dạng `SP` + chữ số dành cho mã tự sinh. Form sửa gửi lại mã đang có nên chỉ chặn ở đây lúc thêm;
+// đổi mã do trigger `products_code_reserved` chặn.
+const TypedProductCode = ProductCode.refine((code) => !/^SP\d+$/.test(code))
 
 /** Form sửa gửi đủ các trường này; API cho phép gửi một phần (`UpdateProductInput`). */
 export const ProductProfile = z.object({
@@ -43,7 +45,7 @@ export type ProductProfile = z.infer<typeof ProductProfile>
 
 export const CreateProductInput = ProductProfile.extend({
   /** Chuỗi rỗng: hệ thống tự sinh. */
-  code: z.union([z.literal(''), ProductCode]),
+  code: z.union([z.literal(''), TypedProductCode]),
   /** Giá vốn ban đầu; sau đó chỉ phiếu nhập làm thay đổi (R6). */
   costPrice: Amount,
 }).meta({ id: 'CreateProductInput' })

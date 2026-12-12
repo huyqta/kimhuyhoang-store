@@ -328,7 +328,7 @@ export const t = {
   productImport: {
     open: 'Nhập Excel',
     title: 'Nhập hàng từ Excel',
-    hint: 'Điền hàng vào file mẫu rồi chọn file. Cột có dấu * là bắt buộc; để trống mã hàng thì hệ thống tự đặt. Nhóm con ghi theo đường dẫn, ví dụ “Đồ uống > Cà phê”; nhóm chưa có sẽ được tạo (dấu > luôn là dấu phân cấp). Mã vạch bắt đầu bằng số 0 cần định dạng ô kiểu Văn bản.',
+    hint: 'Điền hàng vào file mẫu rồi chọn file. Cột có dấu * là bắt buộc; để trống mã hàng thì hệ thống tự đặt, mã tự đặt không dùng dạng SP + số. Nhóm con ghi theo đường dẫn, ví dụ “Đồ uống > Cà phê”; nhóm chưa có sẽ được tạo (dấu > luôn là dấu phân cấp). Mã vạch bắt đầu bằng số 0 cần định dạng ô kiểu Văn bản.',
     onlyNew: 'Chỉ thêm hàng mới; dòng trùng mã hàng hoặc mã vạch đã có sẽ bị bỏ qua.',
     template: 'Tải file mẫu',
     templateFile: 'mau-nhap-hang.xlsx',
@@ -566,7 +566,7 @@ export const t = {
     nameInvalid: 'Tên hàng đang trống hoặc quá dài.',
     code: 'Mã hàng',
     codeAuto: 'Để trống mã hàng thì hệ thống tự đặt mã.',
-    codeInvalid: 'Dùng tối đa 32 ký tự: A-Z, 0-9, dấu chấm, gạch dưới, gạch nối.',
+    codeInvalid: 'Dùng tối đa 32 ký tự: A-Z, 0-9, dấu chấm, gạch dưới, gạch nối; không dùng dạng SP + số.',
     barcode: 'Mã vạch',
     category: 'Nhóm hàng',
     noCategory: 'Không thuộc nhóm nào',
@@ -1044,7 +1044,7 @@ export const t = {
             title: 'Thêm, ngừng và xoá hàng',
             points: [
               'Chỉ quản trị thêm, sửa, ngừng, xoá hàng và nhóm hàng.',
-              'Để trống mã hàng thì hệ thống tự đặt (SP000001, SP000002…). Mã vạch không được trùng.',
+              'Để trống mã hàng thì hệ thống tự đặt (SP000001, SP000002…); dạng SP + số không gõ tay được. Mã vạch không được trùng.',
               'Nhóm hàng lồng được nhiều cấp. Mỗi hàng có tối đa một ảnh.',
               'Chỉ xoá hẳn được hàng chưa có giao dịch. Hàng đã nhập, chuyển hoặc bán thì chọn “Ngừng kinh doanh”: không còn hiện ở màn bán nhưng vẫn có trong lịch sử và báo cáo.',
               'Nhập hàng loạt từ Excel chỉ thêm hàng mới, không sửa hàng đã có.',

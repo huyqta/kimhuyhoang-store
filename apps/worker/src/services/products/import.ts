@@ -74,7 +74,6 @@ export async function importProducts(
     WHERE p.created_at = ${at} AND p.id IN (SELECT value ->> 'id' FROM json_each(${json})))`
 
   const [typed, generated] = await runBatch(deps.db, [
-    // Mã gõ tay ghi trước, để mã tự sinh đếm tiếp sau chúng.
     buildInsert(deps, at, json, field('code'), true),
     buildInsert(deps, at, json, nextCode('SP', sql`row_number() OVER (ORDER BY r.key)`), false),
     buildAuditLog(deps, actor, entry, insertedSome),

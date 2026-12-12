@@ -33,6 +33,7 @@ const STATUS = {
   [ErrorCode.CategoryInUse]: 409,
   [ErrorCode.CategoryCycle]: 409,
   [ErrorCode.DuplicateProductCode]: 409,
+  [ErrorCode.ReservedProductCode]: 409,
   [ErrorCode.ProductInUse]: 409,
   [ErrorCode.DuplicateStoreCode]: 409,
   [ErrorCode.WarehouseHasStock]: 409,

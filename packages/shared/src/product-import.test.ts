@@ -6,7 +6,6 @@ import {
   type ImportColumn,
   readImportRows,
   toImportSheet,
-  typedCodesFirst,
   unknownHeadings,
 } from './product-import'
 import type { CategoryInput } from './schemas/categories'
@@ -105,6 +104,10 @@ describe('readImportRows', () => {
       expect(problemsOf({ salePrice })).toEqual([{ column: 'salePrice', kind: 'invalid' }])
     }
     expect(problemsOf({ minStock: 0.1 + 0.2 })).toEqual([{ column: 'minStock', kind: 'invalid' }])
+  })
+
+  it('mã dạng SP + số dành cho mã tự sinh là ô sai', () => {
+    expect(problemsOf({ code: 'sp000500' })).toEqual([{ column: 'code', kind: 'invalid' }])
   })
 
   it('báo mọi cột sai của một dòng', () => {
@@ -212,15 +215,6 @@ describe('assignCategories', () => {
 
     expect(created).toEqual([])
     expect(rows[0]?.categoryId).toBe('tea')
-  })
-})
-
-describe('typedCodesFirst', () => {
-  it('đưa dòng có mã lên trước, giữ thứ tự trong mỗi nhóm', () => {
-    const rows = [{ code: '' }, { code: 'B' }, { code: '', n: 2 }, { code: 'A' }]
-
-    expect(typedCodesFirst(rows)).toEqual([rows[1], rows[3], rows[0], rows[2]])
-    expect(rows[0]).toEqual({ code: '' })
   })
 })
 

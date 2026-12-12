@@ -53,7 +53,7 @@ describe('tạo hàng hoá', () => {
     expect(await auditOf(product.id)).toEqual(['product.create'])
   })
 
-  it('mã để trống thì sinh tiếp số lớn nhất, bỏ qua mã tay khác dạng', async () => {
+  it('mã để trống thì sinh tiếp số lớn nhất, kể cả mã SP có từ trước; bỏ qua mã khác dạng', async () => {
     await create({ code: 'SP000500' })
     await create({ code: 'SP9X' })
     await create({ code: 'SPA' })
@@ -77,6 +77,16 @@ describe('tạo hàng hoá', () => {
     const next = await create()
 
     expect(Number(next.code.slice(2))).toBe(Number(released.code.slice(2)) + 1)
+  })
+
+  it('R4: hàng có mã SP sửa được thông tin, nhưng không đổi được sang mã SP khác', async () => {
+    const { id, code } = await create()
+
+    await expect(updateProduct(deps, admin, id, { code, name: 'Tên mới' })).resolves.toMatchObject({ code })
+    await expect(updateProduct(deps, admin, id, { code: 'SP999999999' })).rejects.toThrow(
+      failsWith(ErrorCode.ReservedProductCode),
+    )
+    expect(await rowOf(id)).toMatchObject({ code, name: 'Tên mới' })
   })
 
   it('R4: hai request cùng lúc nhận hai mã tự sinh khác nhau', async () => {

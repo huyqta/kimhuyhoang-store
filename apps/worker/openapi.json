@@ -51,6 +51,7 @@
                   "CATEGORY_IN_USE",
                   "CATEGORY_CYCLE",
                   "DUPLICATE_PRODUCT_CODE",
+                  "RESERVED_PRODUCT_CODE",
                   "PRODUCT_IN_USE",
                   "DUPLICATE_STORE_CODE",
                   "WAREHOUSE_HAS_STOCK",
