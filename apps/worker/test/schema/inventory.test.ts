@@ -244,6 +244,31 @@ describe('schema phiếu kho và sổ biến động', () => {
         ),
       ).rejects.toThrow('DOCUMENT_COMPLETED')
     })
+
+    it('R5: không xoá được phiếu đã hoàn thành hoặc đã huỷ, kể cả khi không có dòng hàng', async () => {
+      const doneId = newUuid()
+      await insertDoc({ status: 'DONE' }, doneId)
+      const cancelledId = newUuid()
+      await insertDoc({ status: 'CANCELLED', cancelledBy: userId, cancelledAt: 1 }, cancelledId)
+
+      for (const docId of [doneId, cancelledId]) {
+        await expect(run('DELETE FROM inventory_docs WHERE id = ?', docId)).rejects.toThrow(
+          'DOCUMENT_COMPLETED',
+        )
+      }
+    })
+
+    it('R5: phiếu nháp vẫn xoá được sau khi xoá dòng hàng', async () => {
+      const docId = newUuid()
+      await insertDoc({ status: 'DRAFT' }, docId)
+      await insertItem(docId, await createProduct(), 1000)
+
+      await run('DELETE FROM inventory_doc_items WHERE doc_id = ?', docId)
+      await run('DELETE FROM inventory_docs WHERE id = ?', docId)
+
+      const left = await env.DB.prepare('SELECT id FROM inventory_docs WHERE id = ?').bind(docId).first()
+      expect(left).toBeNull()
+    })
   })
 
   describe('stock_movements', () => {
