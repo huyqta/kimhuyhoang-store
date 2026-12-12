@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CreateProductInput, Product, ProductQuery, UpdateProductInput } from './products'
+import { CreateProductInput, Product, ProductQuery, UpdateProductInput, ProductProfile } from './products'
 
 const input = {
   code: '',
@@ -27,7 +27,7 @@ describe('schema hàng hoá', () => {
   it.each([
     ['mã có khoảng trắng', { code: 'A B' }],
     ['mã có dấu', { code: 'BÚT' }],
-    ['mã SP có số quá lớn', { code: 'SP1000000000' }],
+    ['mã dạng SP + chữ số dành cho hệ thống', { code: 'sp000500' }],
     ['tên rỗng', { name: '  ' }],
     ['R9: giá lẻ', { salePrice: 1.5 }],
     ['R9: giá vốn âm', { costPrice: -1 }],
@@ -60,4 +60,8 @@ describe('schema hàng hoá', () => {
   it('mặc định chỉ lấy hàng đang kinh doanh', () => {
     expect(ProductQuery.parse({})).toEqual({ limit: 50, status: 'active' })
   })
+})
+
+it.each(['SP000001', 'SP1000000000'])('form sửa gửi lại được mã đang có %s', (code) => {
+  expect(ProductProfile.shape.code.parse(code)).toBe(code)
 })

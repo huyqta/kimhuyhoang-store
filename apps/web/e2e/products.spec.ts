@@ -80,12 +80,12 @@ test('Admin thêm, tìm, sửa, ngừng, xoá hàng hoá; nhân viên chỉ xem,
   await expect(row(page, NAME)).toContainText('18.000đ')
   await expect(row(page, NAME)).toContainText('2,5 gói')
 
-  // Trùng mã: báo lỗi và giữ hộp thoại.
+  // Dạng SP + số dành cho mã tự sinh: báo lỗi và giữ hộp thoại.
   await addProduct(page, 'Trà sen', [
     [t.products.code, 'sp000001'],
     [t.products.unit, 'hộp'],
   ])
-  await expect(dialog(page).getByRole('alert')).toBeVisible()
+  await expect(dialog(page)).toContainText(t.products.codeInvalid)
   await dialog(page).getByLabel(t.products.code).fill('')
   await save(page)
   await expect(row(page, 'Trà sen')).toContainText('SP000002')

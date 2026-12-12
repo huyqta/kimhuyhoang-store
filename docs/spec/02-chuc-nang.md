@@ -6,7 +6,7 @@
 - Thông tin: mã hàng (tự sinh hoặc nhập tay), mã vạch (không trùng), tên, nhóm hàng, đơn vị tính, giá bán, giá vốn, tồn tối thiểu, ảnh, ghi chú.
 - Nhóm hàng lồng nhiều cấp, dùng chung toàn chuỗi; Admin thêm, sửa, xoá, User chỉ xem. Không trùng tên trong cùng nhóm cha (không phân biệt hoa thường, có phân biệt dấu). Chỉ xoá được nhóm không có nhóm con và không có hàng.
 - Chỉ Admin thêm, sửa, ngừng, xoá hàng; User chỉ xem. Xoá hẳn chỉ được khi hàng chưa có giao dịch.
-- Mã hàng gõ tay dùng `A-Z 0-9 . _ -`, tối đa 32 ký tự, sửa được; để trống khi thêm thì tự sinh `SP000001`, `SP000002`… Mã `SP` kèm từ 10 chữ số trở lên không dùng được. Mã tự sinh đếm tiếp số `SP` lớn nhất từng dùng (kể cả mã gõ tay), nên xoá hàng hoặc đổi mã không làm mã cũ được cấp lại.
+- Mã hàng gõ tay dùng `A-Z 0-9 . _ -`, tối đa 32 ký tự, sửa được; để trống khi thêm thì tự sinh `SP000001`, `SP000002`… Dạng `SP` kèm chữ số dành cho mã tự sinh: không gõ tay được khi thêm, nhập Excel hay sửa (hàng đang mang mã dạng này vẫn giữ được). Mã tự sinh đếm tiếp số `SP` lớn nhất từng dùng, nên xoá hàng hoặc đổi mã không làm mã cũ được cấp lại.
 - Giá vốn chỉ nhập khi thêm hàng; sau đó chỉ phiếu nhập làm thay đổi (R6).
 - Mỗi hàng tối đa một ảnh, Admin chọn hoặc gỡ khi sửa hàng; trình duyệt thu nhỏ còn cạnh dài tối đa 800 px trước khi gửi. Người đã đăng nhập mới xem được ảnh.
 - Tìm theo mã, tên, mã vạch bằng FTS5 trên cột tên đã bỏ dấu (gõ "ca phe" ra "cà phê"), khớp từ đầu mỗi từ; lọc theo nhóm (gồm cả nhóm con), trạng thái, sắp hết hàng.

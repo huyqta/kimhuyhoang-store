@@ -103,7 +103,6 @@ export {
   readImportRows,
   REQUIRED_IMPORT_COLUMNS,
   toImportSheet,
-  typedCodesFirst,
   unknownHeadings,
 } from './product-import'
 export {

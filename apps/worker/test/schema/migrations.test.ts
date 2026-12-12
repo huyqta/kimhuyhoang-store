@@ -79,7 +79,7 @@ describe('D1 sau khi áp migration', () => {
 
     expect(triggers).toEqual([
       'products_code_counter_insert',
-      'products_code_counter_update',
+      'products_code_reserved',
       'products_fts_delete',
       'products_fts_insert',
       'products_fts_update',

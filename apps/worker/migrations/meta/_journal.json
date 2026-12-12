@@ -302,6 +302,13 @@
       "when": 1797098037511,
       "tag": "0042_track_code_counters",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "6",
+      "when": 1797099610825,
+      "tag": "0043_reserve_sp_codes",
+      "breakpoints": true
     }
   ]
 }

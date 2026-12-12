@@ -4,7 +4,6 @@ import {
   type ImportEntry,
   PRODUCT_IMPORT_CHUNK_SIZE,
   type ProductImportResult,
-  typedCodesFirst,
 } from '@kimhuyhoang/shared'
 import { useMutation } from '@tanstack/react-query'
 import { useState } from 'react'
@@ -30,7 +29,7 @@ export function useImportProducts() {
   const mutation = useMutation({
     mutationFn: async (entries: ImportEntry[]) => {
       setSent(0)
-      const rows = typedCodesFirst(await toRows(entries))
+      const rows = await toRows(entries)
       const failed: ProductImportResult['failed'] = []
       for (let start = 0; start < rows.length; start += PRODUCT_IMPORT_CHUNK_SIZE) {
         setSent(start)

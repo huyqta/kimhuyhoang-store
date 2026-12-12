@@ -57,15 +57,6 @@ export interface ImportRows {
 export const unknownHeadings = (table: ImportCell[][], labels: Record<ImportColumn, string>): string[] =>
   unknownColumnHeadings(table, labels, IMPORT_COLUMNS)
 
-/**
- * R4: mã tự sinh đếm từ mã lớn nhất đã lưu, nên mọi mã gõ tay phải được ghi trước lô đầu tiên
- * có mã tự sinh, kẻo mã tự sinh chiếm mất.
- */
-export const typedCodesFirst = <T extends { code: string }>(rows: T[]): T[] => [
-  ...rows.filter((row) => row.code !== ''),
-  ...rows.filter((row) => row.code === ''),
-]
-
 /** Ghép cột theo tiêu đề ở dòng đầu; `null` khi thiếu cột bắt buộc, tức không phải file mẫu. */
 export const toImportSheet = (
   table: ImportCell[][],
