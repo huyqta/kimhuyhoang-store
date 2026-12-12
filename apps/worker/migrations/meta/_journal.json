@@ -288,6 +288,20 @@
       "when": 1797066292079,
       "tag": "0040_lock_inventory_doc_delete",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "6",
+      "when": 1797098036554,
+      "tag": "0041_add_code_counters",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "6",
+      "when": 1797098037511,
+      "tag": "0042_track_code_counters",
+      "breakpoints": true
     }
   ]
 }

@@ -10,6 +10,7 @@ import { eq, sql } from 'drizzle-orm'
 import { FOREIGN_KEY_FAILED, runBatch } from '../../db/batch'
 import { customers } from '../../db/schema/customers'
 import { buildAuditLog } from '../audit'
+import { nextCode } from '../code-numbers'
 import type { Actor, ServiceDeps } from '../deps'
 import { customerColumns, customerNotFound } from './rows'
 
@@ -18,10 +19,6 @@ const SAVE_ERRORS = {
   'UNIQUE constraint failed: customers.phone': () =>
     new DomainError(ErrorCode.DuplicateCustomerPhone, 'Số điện thoại này đã có ở khách khác'),
 }
-
-// R4: tính ngay trong câu ghi nên hai request không nhận cùng mã.
-const nextCode = sql`'KH' || printf('%06d', 1 + coalesce(
-  (SELECT CAST(substr(max(c.code), 3) AS INTEGER) FROM customers AS c), 0))`
 
 // Đọc ngay trong câu ghi, cùng lúc với việc tạo khách.
 const defaultDebtLimit = sql`coalesce((SELECT default_debt_limit FROM settings), 0)`
@@ -55,7 +52,7 @@ export async function createCustomer(
           ...input,
           ...toName(input.name),
           id,
-          code: nextCode,
+          code: nextCode('KH'),
           phone: input.phone || null,
           debtLimit: input.debtLimit ?? defaultDebtLimit,
           createdAt: deps.now(),

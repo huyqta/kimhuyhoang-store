@@ -8,8 +8,8 @@ import { type SQL, sql } from 'drizzle-orm'
 import { runBatch } from '../../db/batch'
 import { products } from '../../db/schema/catalog'
 import { buildAuditLog } from '../audit'
+import { nextCode } from '../code-numbers'
 import type { Actor, ServiceDeps } from '../deps'
-import { autoCode } from './code'
 
 // D1 giới hạn 100 tham số mỗi câu và 50 câu mỗi request, nên cả lô đi vào bằng một tham số JSON.
 const jsonRows = (json: string) => sql`json_each(${json}) AS r`
@@ -76,7 +76,7 @@ export async function importProducts(
   const [typed, generated] = await runBatch(deps.db, [
     // Mã gõ tay ghi trước, để mã tự sinh đếm tiếp sau chúng.
     buildInsert(deps, at, json, field('code'), true),
-    buildInsert(deps, at, json, autoCode(sql`row_number() OVER (ORDER BY r.key)`), false),
+    buildInsert(deps, at, json, nextCode('SP', sql`row_number() OVER (ORDER BY r.key)`), false),
     buildAuditLog(deps, actor, entry, insertedSome),
   ])
 

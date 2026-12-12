@@ -78,6 +78,9 @@ test('Admin nhập 1.000 hàng từ file Excel; dòng lỗi được báo theo s
     2.5,
     '',
   ])
+  // Tìm trên lưới khớp chuỗi con ở cả mã, nên hàng dùng để tìm có tên không chứa chữ số.
+  const last = `${IMPORTED} cuối`
+  good[999]?.splice(1, 1, last)
   // Hai dòng đầu thuộc nhóm chưa có: nhóm được tạo khi nhập.
   good[0]?.splice(5, 1, `${GROUP} > Con`)
   good[1]?.splice(5, 1, GROUP.toUpperCase())
@@ -132,11 +135,11 @@ test('Admin nhập 1.000 hàng từ file Excel; dòng lỗi được báo theo s
   )
   await dialog(page).getByRole('button', { name: t.common.close }).click()
 
-  await page.getByLabel(t.products.search).fill('nhap mau 0999')
+  await page.getByLabel(t.products.search).fill('nhap mau cuoi')
   // Một dòng tiêu đề và một dòng hàng.
   await expect(table(page).getByRole('row')).toHaveCount(2)
-  await expect(row(page, `${IMPORTED} 0999`)).toContainText('12.000đ/cái')
-  await expect(row(page, `${IMPORTED} 0999`)).toContainText('2,5 cái')
+  await expect(row(page, last)).toContainText('12.000đ/cái')
+  await expect(row(page, last)).toContainText('2,5 cái')
 
   const stored = await readItems(page, `/products?limit=200&q=${encodeURIComponent(`${IMPORTED} 00`)}`)
   expect(stored).toHaveLength(100)

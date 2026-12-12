@@ -12,7 +12,7 @@ import { signIn, testDeps } from '../../../test/factories/users'
 import { products } from '../../db/schema/catalog'
 import { auditLogs } from '../../db/schema/documents'
 import type { Actor } from '../deps'
-import { importProducts, listProducts } from '.'
+import { deleteProduct, importProducts, listProducts } from '.'
 
 const { deps, clock } = testDeps()
 let admin: Actor
@@ -92,6 +92,19 @@ describe('nhập hàng hoá hàng loạt', () => {
     expect(await run(...ordered.slice(2))).toEqual({ failed: [] })
 
     expect(await codesOf(rows)).toEqual(['SP000803', 'SP000804', 'SP000802', 'SP000801'])
+  })
+
+  it('R4: nhập lô sau khi xoá hàng giữ mã lớn nhất thì không cấp lại mã đó', async () => {
+    const before = [row()]
+    await run(...before)
+    const [released] = await codesOf(before)
+    await deleteProduct(deps, admin, before[0]?.id ?? '')
+    const after = [row()]
+
+    await run(...after)
+
+    const [next] = await codesOf(after)
+    expect(Number(next?.slice(2))).toBe(Number(released?.slice(2)) + 1)
   })
 
   it('đồng hồ chạy giữa hai lần đọc thì vẫn ghi audit', async () => {
