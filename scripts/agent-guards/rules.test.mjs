@@ -88,6 +88,74 @@ describe('checkCommand: push', () => {
   })
 })
 
+describe('checkCommand: other spellings', () => {
+  it('denies pushing to main however the target is written', () => {
+    const commands = [
+      'git push origin refs/heads/main',
+      'git push origin HEAD:refs/heads/main',
+      'git push origin +main',
+      'git push origin "main"',
+      "git push origin 'main'",
+      'git push origin HEAD:"main"',
+      '(git push origin main)',
+      'bash -c "git push origin main"',
+      'git -C . push origin main',
+      'git -C "my repo" --no-pager push origin main',
+    ]
+    expect(decisions(commands)).toEqual(all(commands, 'deny'))
+  })
+
+  it('denies force push behind git options or written as a + refspec', () => {
+    const commands = [
+      'git -C . push --force',
+      'git -c push.default=current push -f',
+      'git push origin +feat/x',
+      'git push origin "+feat/x"',
+      'git push origin +HEAD:feat/x',
+      'git push origin +"feat/x"',
+      "git push origin +'main'",
+      'git push origin +@:feat/x',
+    ]
+    expect(decisions(commands)).toEqual(all(commands, 'deny'))
+  })
+
+  it('denies changing or overriding core.hooksPath', () => {
+    const commands = [
+      'git -C . config core.hooksPath x',
+      'git -c core.hooksPath=/dev/null commit -m x',
+      'git -c "core.hooksPath=" push origin feat/x',
+      'git -C . -c core.hookspath=x commit -m x',
+      'git --config-env=core.hooksPath=EMPTY commit -m x',
+      'git config core.hookspath x',
+      'git config Core.HooksPath x',
+    ]
+    expect(decisions(commands)).toEqual(all(commands, 'deny'))
+  })
+
+  it('stays fast on a long run of git options', () => {
+    for (const option of ['--git-dir=a', '--config-env=a=B', '-c']) {
+      expect(checkCommand(`git ${`${option} `.repeat(40)}status`).decision).toBe('allow')
+    }
+  })
+
+  it('still allows the harmless look-alikes', () => {
+    const commands = [
+      'git push -u origin feat/147-x && gh pr create --base main',
+      'git push origin feat/main-menu',
+      'git push origin refs/heads/main-menu',
+      'git push origin main-menu',
+      'git push origin "feat/main"',
+      'git -C . push origin feat/x',
+      'git push origin feat/x-$(date +%F)',
+      'git config --get core.hooksPath',
+      'git -C . config --get core.hookspath',
+      'git -c core.quotePath=false status',
+      'git commit -m "docs: explain -c core.hooksPath"',
+    ]
+    expect(decisions(commands)).toEqual(all(commands, 'allow'))
+  })
+})
+
 describe('checkCommand: core.hooksPath', () => {
   it('allows reading the value', () => {
     const commands = [
