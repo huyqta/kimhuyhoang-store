@@ -120,6 +120,8 @@ export type Invoice = z.infer<typeof Invoice>
 export const InvoiceReceipt = Invoice.extend({
   store: Store.pick({ name: true, address: true, phone: true, receiptFooter: true }),
   sellerName: z.string(),
+  /** R14: token đã tạo hoá đơn. R12: chỉ Admin; `null` khi tạo trên web hoặc người xem không phải Admin. */
+  apiToken: z.object({ id: z.string(), name: z.string(), createdAt: z.number().int() }).nullable(),
   /** `null`: khách lẻ. */
   customer: z.object({ name: z.string(), phone: z.string().nullable() }).nullable(),
   /** R11: dư nợ của khách ngay trước và sau hoá đơn này; `null` với khách lẻ. */

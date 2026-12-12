@@ -40,7 +40,9 @@ const columns: DataColumn<ApiToken>[] = [
     cell: (token) => (
       <div className="min-w-40">
         <p className="font-medium break-words">{token.name}</p>
-        <p className="text-xs text-muted">{t.apiTokens.createdBy(token.createdByName)}</p>
+        <p className="text-xs text-muted">
+          {t.apiTokens.createdBy(token.createdByName, formatVnDateTime(token.createdAt))}
+        </p>
       </div>
     ),
     sortValue: (token) => token.name,

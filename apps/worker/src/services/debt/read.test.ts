@@ -79,7 +79,7 @@ async function adjust(amount: number) {
   )
 }
 
-const ledger = (page = 1, pageSize = 50) => getDebtLedger(deps, customerId, { page, pageSize })
+const ledger = (page = 1, pageSize = 50) => getDebtLedger(deps, shop.admin, customerId, { page, pageSize })
 
 const debtorOf = async (id = customerId) =>
   (await listDebtors(deps, { limit: 200 })).items.find((row) => row.id === id)
@@ -201,7 +201,7 @@ describe('sổ công nợ của một khách', () => {
   })
 
   it('khách không tồn tại thì báo không tìm thấy', async () => {
-    await expect(getDebtLedger(deps, newUuid(), { page: 1, pageSize: 50 })).rejects.toThrow(
+    await expect(getDebtLedger(deps, shop.admin, newUuid(), { page: 1, pageSize: 50 })).rejects.toThrow(
       expect.objectContaining({ code: ErrorCode.NotFound }) as Error,
     )
   })

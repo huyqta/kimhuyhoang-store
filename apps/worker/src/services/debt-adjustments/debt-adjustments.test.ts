@@ -251,7 +251,7 @@ describe('lưu phiếu', () => {
     await owe(100_000)
     await adjust({ amount: 30_000, reason: 'Tính nhầm' })
 
-    const { items } = await getDebtLedger(deps, customerId, { page: 1, pageSize: 50 })
+    const { items } = await getDebtLedger(deps, admin, customerId, { page: 1, pageSize: 50 })
 
     expect(items.map((row) => [row.kind, row.reason])).toEqual([
       ['ADJUSTMENT', 'Tính nhầm'],

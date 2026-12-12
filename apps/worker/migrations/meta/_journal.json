@@ -267,6 +267,20 @@
       "when": 1797007861766,
       "tag": "0037_lock_stock_ledger",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "6",
+      "when": 1797059297085,
+      "tag": "0038_add_document_api_token",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "6",
+      "when": 1797059950275,
+      "tag": "0039_lock_document_api_token",
+      "breakpoints": true
     }
   ]
 }

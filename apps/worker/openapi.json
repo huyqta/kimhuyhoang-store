@@ -2953,6 +2953,24 @@
           "createdByName": {
             "type": "string"
           },
+          "apiToken": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "createdAt": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "name",
+              "createdAt"
+            ]
+          },
           "amount": {
             "type": "integer"
           },
@@ -2968,6 +2986,7 @@
           "reason",
           "storeName",
           "createdByName",
+          "apiToken",
           "amount",
           "balanceAfter"
         ]
@@ -4162,6 +4181,28 @@
           "sellerName": {
             "type": "string"
           },
+          "apiToken": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "createdAt": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "createdAt"
+            ]
+          },
           "customer": {
             "type": [
               "object",
@@ -4220,6 +4261,7 @@
           "items",
           "store",
           "sellerName",
+          "apiToken",
           "customer",
           "debt"
         ]

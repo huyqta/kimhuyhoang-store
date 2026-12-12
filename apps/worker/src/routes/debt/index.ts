@@ -30,7 +30,7 @@ const debtorsRoute = defineRoute({
 
 export function registerDebtRoutes(app: App): void {
   app.openapi(ledgerRoute, async (c) =>
-    c.json(await getDebtLedger(c.var.deps, c.req.valid('param').id, c.req.valid('query')), 200),
+    c.json(await getDebtLedger(c.var.deps, c.var.actor, c.req.valid('param').id, c.req.valid('query')), 200),
   )
   app.openapi(debtorsRoute, async (c) => c.json(await listDebtors(c.var.deps, c.req.valid('query')), 200))
 }

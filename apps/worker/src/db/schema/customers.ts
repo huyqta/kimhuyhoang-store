@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm'
 import { check, index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
+import { apiTokens } from './api-tokens'
 import { bare, cancelInfo, isInteger, isNonNegativeInteger, isPositiveInteger } from './checks'
 import { stores } from './stores'
 import { users } from './users'
@@ -61,6 +62,8 @@ export const debtPayments = sqliteTable(
     createdAt: integer('created_at').notNull(),
     cancelledBy: text('cancelled_by').references(() => users.id),
     cancelledAt: integer('cancelled_at'),
+    /** R14: API token đã tạo chứng từ; NULL = tạo trên web. */
+    apiTokenId: text('api_token_id').references(() => apiTokens.id),
   },
   (table) => [
     isPositiveInteger('debt_payments_amount_valid', table.amount),

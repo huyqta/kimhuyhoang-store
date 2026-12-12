@@ -27,6 +27,11 @@ export const DebtLedgerEntry = z
     reason: z.string().nullable(),
     storeName: z.string(),
     createdByName: z.string(),
+    /**
+     * R14: token đã tạo chứng từ, chỉ ở dòng gốc (dòng huỷ do người huỷ tạo). Tên được trùng nên kèm
+     * thời điểm tạo token. R12: chỉ Admin; `null` khi tạo trên web hoặc người xem khác.
+     */
+    apiToken: z.object({ name: z.string(), createdAt: z.number().int() }).nullable(),
     /** R9: VNĐ, dương là ghi nợ, âm là giảm nợ. */
     amount: z.number().int(),
     /** Dư nợ ngay sau dòng này. */

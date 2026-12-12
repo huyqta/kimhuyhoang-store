@@ -1,5 +1,5 @@
 // Tên file đứng sau products.spec.ts: spec đó đòi danh sách hàng trống.
-import { newUuid } from '@kimhuyhoang/shared'
+import { formatVnDateTime, newUuid } from '@kimhuyhoang/shared'
 import { expect, test, type Page } from '@playwright/test'
 import { t } from '../src/i18n/vi'
 import { ACCOUNTS, STORES } from './accounts'
@@ -577,4 +577,73 @@ test('F8: lọc khách đang nợ, xem sổ công nợ và thu hết nợ ngay t
   const payment = ledger.getByRole('row').filter({ hasText: t.debt.kinds.PAYMENT })
   await expect(payment).toContainText('-5.000đ')
   await expect(payment).toContainText('0đ')
+})
+
+test('R14: Admin thấy hoá đơn và phiếu thu nào do API token tạo', async ({ page, playwright }) => {
+  const token = 'Bot bán hàng E2E'
+  await logIn(page, ACCOUNTS.admin.username)
+  await pickStore(page, STORES.first.name)
+  const menu = page.getByRole('navigation', { name: t.nav.label })
+  await expect(menu).toBeVisible()
+
+  const stores = await page.request.get('/api/v1/stores')
+  const { items } = (await stores.json()) as { items: { id: string; code: string }[] }
+  const created = await post(page, '/api-tokens', {
+    name: token,
+    storeId: items.find((store) => store.code === STORES.first.code)?.id,
+    scopes: ['sales:write', 'debt:write'],
+    expiresInDays: null,
+  })
+  expect(created.status()).toBe(201)
+  const secret = ((await created.json()) as { token: string }).token
+  const tokens = await page.request.get('/api/v1/api-tokens')
+  const listed = (await tokens.json()) as { items: { name: string; createdAt: number }[] }
+  const tokenCreatedAt = listed.items.find((item) => item.name === token)?.createdAt ?? 0
+  const catalog = await page.request.get('/api/v1/pos/catalog')
+  const stock = (await catalog.json()) as { items: { id: string; code: string }[] }
+  const customers = await page.request.get(`/api/v1/customers?q=${DEBTOR.phone}`)
+  const customerId = ((await customers.json()) as { items: { id: string }[] }).items[0]?.id
+
+  // Context riêng, không có cookie của Admin.
+  const bot = await playwright.request.newContext({
+    baseURL: new URL(page.url()).origin,
+    extraHTTPHeaders: { authorization: `Bearer ${secret}` },
+  })
+  const sold = await bot.post('/api/v1/invoices', {
+    data: {
+      id: newUuid(),
+      customerId,
+      items: [
+        {
+          productId: stock.items.find((item) => item.code === RULER.code)?.id,
+          quantity: 1000,
+          unitPrice: RULER.salePrice,
+          discount: 0,
+        },
+      ],
+      discount: 0,
+      paidCash: 0,
+      paidTransfer: 0,
+    },
+  })
+  expect(sold.status()).toBe(201)
+  const { invoiceNo } = (await sold.json()) as { invoiceNo: string }
+  const collected = await bot.post('/api/v1/debt-payments', {
+    data: { id: newUuid(), customerId, amount: 1000, method: 'CASH', note: '' },
+  })
+  expect(collected.status()).toBe(201)
+  const { docNo } = (await collected.json()) as { docNo: string }
+  await bot.dispose()
+
+  await openHistory(page)
+  await page.getByRole('button', { name: t.salesHistory.open(invoiceNo) }).click()
+  const detail = page.getByRole('dialog', { name: t.salesHistory.detailTitle(invoiceNo) })
+  const byToken = t.apiTokens.documentCreatedBy(token, formatVnDateTime(tokenCreatedAt))
+  await expect(detail.getByText(byToken)).toBeVisible()
+  await page.keyboard.press('Escape')
+
+  await menu.getByRole('link', { name: t.nav.customers, exact: true }).click()
+  await page.getByRole('button', { name: t.debt.openLedger(DEBTOR.name) }).click()
+  const ledger = page.getByRole('dialog', { name: t.debt.ledgerTitle(DEBTOR.name) })
+  await expect(ledger.getByRole('row').filter({ hasText: docNo })).toContainText(byToken)
 })
