@@ -4,6 +4,7 @@ import { createProduct, createStore, createWarehouse, quantityOf } from '../../.
 import { createUser, testDeps } from '../../../test/factories/users'
 import type { Actor } from '../deps'
 import { cancelInventoryDoc, createExportDoc, createImportDoc, createTransferDoc } from '../inventory-docs'
+import { cancelInvoice, createInvoice, createSaleReturn } from '../sales'
 import { getStockCard, listStockDocs } from './index'
 
 const { deps, clock } = testDeps()
@@ -16,7 +17,7 @@ let admin: Actor
 
 beforeEach(async () => {
   storeId = await createStore({ code: `S${newUuid().slice(-8)}` })
-  warehouseId = await createWarehouse({ storeId })
+  warehouseId = await createWarehouse({ storeId, isDefaultForStore: true })
   otherId = await createWarehouse({ storeId })
   const user = await createUser({ role: 'ADMIN' })
   admin = {
@@ -318,12 +319,74 @@ describe('thẻ kho', () => {
     expect((await getStockCard(deps, admin, { limit: 50, productId, warehouseId: shared })).items).toEqual([])
   })
 
-  it('R12: kho tổng không lộ số phiếu của cửa hàng khác', async () => {
+  it('R1, R5: dòng bán, trả hàng và bút toán đảo đều có số chứng từ', async () => {
+    const productId = await createProduct()
+    await importDoc(productId, 5000)
+    const sell = () =>
+      createInvoice(deps, admin, {
+        id: newUuid(),
+        customerId: null,
+        items: [{ productId, quantity: 1000, unitPrice: 10_000, discount: 0 }],
+        discount: 0,
+        paidCash: 10_000,
+        paidTransfer: 0,
+      }).then((r) => r.invoice)
+    const returned = await sell()
+    const { saleReturn } = await createSaleReturn(deps, admin, returned.id, {
+      id: newUuid(),
+      items: [{ productId, quantity: 1000 }],
+      refundMethod: 'CASH',
+    })
+    const cancelled = await sell()
+    await cancelInvoice(deps, admin, cancelled.id, { reason: 'Bán nhầm' })
+
+    const card = await getStockCard(deps, admin, { limit: 4, productId, warehouseId })
+
+    expect(card.items.map((line) => [line.docNo, line.isReturn, line.isReversal])).toEqual([
+      [cancelled.invoiceNo, false, true],
+      [cancelled.invoiceNo, false, false],
+      [saleReturn.docNo, true, false],
+      [returned.invoiceNo, false, false],
+    ])
+  })
+
+  it('R5, R12: phiếu chuyển của cửa hàng khác hiện số, loại và bút toán đảo khi huỷ', async () => {
+    const productId = await createProduct()
+    const elsewhere = await createStore({ code: `S${newUuid().slice(-8)}` })
+    const source = await createWarehouse({ storeId: elsewhere })
+    const otherAdmin = { ...admin, currentStoreId: elsewhere }
+    await createImportDoc(deps, otherAdmin, {
+      id: newUuid(),
+      warehouseId: source,
+      reason: 'PURCHASE',
+      supplierName: '',
+      note: '',
+      status: 'DONE',
+      items: [{ productId, quantity: 5000, unitPrice: 1 }],
+    })
+    const { doc } = await createTransferDoc(deps, otherAdmin, {
+      id: newUuid(),
+      warehouseId: source,
+      toWarehouseId: warehouseId,
+      note: '',
+      items: [{ productId, quantity: 5000 }],
+    })
+    await cancelInventoryDoc(deps, otherAdmin, doc.id, { reason: 'Chuyển nhầm' })
+
+    const card = await getStockCard(deps, admin, { limit: 50, productId, warehouseId })
+
+    expect(card.items.map((line) => [line.docNo, line.docType, line.isReversal])).toEqual([
+      [doc.docNo, 'TRANSFER', true],
+      [doc.docNo, 'TRANSFER', false],
+    ])
+  })
+
+  it('R12: Admin thấy số phiếu của cửa hàng khác ở kho tổng', async () => {
     const productId = await createProduct()
     const shared = await createWarehouse({ storeId: null })
     const elsewhere = await createStore({ code: `S${newUuid().slice(-8)}` })
     const otherAdmin = { ...admin, currentStoreId: elsewhere }
-    await createImportDoc(deps, otherAdmin, {
+    const { doc } = await createImportDoc(deps, otherAdmin, {
       id: newUuid(),
       warehouseId: shared,
       reason: 'PURCHASE',
@@ -335,6 +398,6 @@ describe('thẻ kho', () => {
 
     const card = await getStockCard(deps, admin, { limit: 50, productId, warehouseId: shared })
 
-    expect(card.items).toMatchObject([{ docNo: null, docType: null, quantityAfter: 1000 }])
+    expect(card.items).toMatchObject([{ docNo: doc.docNo, docType: 'IMPORT', quantityAfter: 1000 }])
   })
 })

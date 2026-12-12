@@ -7943,7 +7943,7 @@ export interface components {
                 /** @enum {string} */
                 refType: "INVOICE" | "INVENTORY_DOC";
                 refId: string;
-                docNo: string | null;
+                docNo: string;
                 /** @enum {string|null} */
                 docType: "IMPORT" | "EXPORT" | "TRANSFER" | null;
                 isReturn: boolean;

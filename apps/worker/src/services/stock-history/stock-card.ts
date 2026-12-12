@@ -44,7 +44,7 @@ export async function getStockCard(
         quantityAfter: stockMovements.quantityAfter,
         refType: stockMovements.refType,
         refId: stockMovements.refId,
-        docNo: inventoryDocs.docNo,
+        docNo: sql<string>`coalesce(${inventoryDocs.docNo}, ${invoices.invoiceNo})`,
         docType: inventoryDocs.type,
         invoiceType: invoices.type,
         // R5: mỗi (chứng từ, hàng, kho) có đúng một dòng gốc; dòng ghi sổ sau nó của chứng từ đã huỷ là
@@ -57,14 +57,11 @@ export async function getStockCard(
             AND first.warehouse_id = stock_movements.warehouse_id))`,
       })
       .from(stockMovements)
+      // R12: không lọc phiếu theo cửa hàng – chỉ Admin xem thẻ kho, và phiếu của cửa hàng khác (chuyển
+      // đến, hoặc qua kho tổng) vẫn đổi tồn của kho đang xem.
       .leftJoin(
         inventoryDocs,
-        and(
-          eq(stockMovements.refType, 'INVENTORY_DOC'),
-          eq(inventoryDocs.id, stockMovements.refId),
-          // R12: kho tổng dùng chung, nhưng số phiếu của cửa hàng khác không được lộ.
-          eq(inventoryDocs.storeId, storeId),
-        ),
+        and(eq(stockMovements.refType, 'INVENTORY_DOC'), eq(inventoryDocs.id, stockMovements.refId)),
       )
       .leftJoin(invoices, and(eq(stockMovements.refType, 'INVOICE'), eq(invoices.id, stockMovements.refId)))
       .where(
