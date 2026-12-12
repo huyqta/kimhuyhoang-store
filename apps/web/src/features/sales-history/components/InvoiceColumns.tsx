@@ -1,5 +1,6 @@
 import { formatMoney, formatVnDate, type InvoiceList } from '@kimhuyhoang/shared'
 import type { DataColumn } from '../../../components/layout/data-table'
+import { Badge } from '../../../components/ui/badge'
 import { StatusBadge } from '../../../components/ui/status-badge'
 import { t } from '../../../i18n/vi'
 import { InvoiceDetailButton } from './InvoiceDetail'
@@ -24,7 +25,14 @@ export function invoiceColumns(showSeller: boolean): DataColumn<InvoiceRow>[] {
     {
       id: 'status',
       header: t.table.status,
-      cell: (invoice) => <StatusBadge status={invoice.status} />,
+      cell: (invoice) => (
+        <span className="inline-flex flex-wrap gap-1">
+          <StatusBadge status={invoice.status} />
+          {invoice.returnStatus !== 'NONE' && (
+            <Badge tone="warning">{t.salesHistory.returnStatuses[invoice.returnStatus]}</Badge>
+          )}
+        </span>
+      ),
     },
     {
       id: 'soldAt',
@@ -42,6 +50,12 @@ export function invoiceColumns(showSeller: boolean): DataColumn<InvoiceRow>[] {
       id: 'total',
       header: t.salesHistory.total,
       cell: (invoice) => formatMoney(invoice.total),
+      numeric: true,
+    },
+    {
+      id: 'returnedTotal',
+      header: t.salesHistory.returnedTotal,
+      cell: (invoice) => formatMoney(invoice.returnedTotal),
       numeric: true,
     },
     {

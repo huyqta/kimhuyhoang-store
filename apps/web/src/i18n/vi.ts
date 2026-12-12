@@ -846,6 +846,10 @@ export const t = {
     seller: 'Nhân viên',
     total: 'Tổng tiền',
     debt: 'Ghi nợ',
+    // Không dùng "Đã trả": trên hoá đơn chữ đó là tiền khách đã thanh toán.
+    returnedTotal: 'Tiền hàng trả',
+    returnState: 'Trả hàng',
+    returnStatuses: { PARTIAL: 'Trả một phần', FULL: 'Trả hết hàng' },
     statuses: { DONE: 'Hoàn thành', CANCELLED: 'Đã huỷ' },
     customerFilter: (name: string) => `Khách: ${name}`,
     allSellers: 'Mọi nhân viên',
@@ -1088,6 +1092,7 @@ export const t = {
             points: [
               'Hiện hoá đơn của cửa hàng đang làm việc, mặc định trong tháng này, theo ngày bán.',
               'Nhân viên chỉ thấy hoá đơn do mình lập; quản trị thấy tất cả.',
+              'Hoá đơn có hàng trả được gắn nhãn “Trả một phần” hoặc “Trả hết hàng”, kèm tiền hàng trả. Phiếu trả đã huỷ không tính.',
             ],
           },
         ],

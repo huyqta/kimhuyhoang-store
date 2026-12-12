@@ -343,6 +343,42 @@ test('R5: Admin huỷ hoá đơn ghi nợ, tồn và dư nợ trở về như tr
   await adminPage.close()
 })
 
+test('F5: lịch sử bán hàng cho biết hoá đơn đã trả một phần, rồi trả hết', async ({ page }) => {
+  await openPos(page)
+  await scan(page, PEN.barcode)
+  await scan(page, PEN.barcode)
+  await page.keyboard.press('F9')
+  await expect(savedNotice(page)).toContainText('10.000đ')
+  const invoiceNo = /HD-CH01-[\d-]+\d/.exec(await savedNotice(page).innerText())?.[0] ?? ''
+  expect(invoiceNo).not.toBe('')
+  await openHistory(page)
+  const row = historyRow(page, invoiceNo)
+  await expect(row).not.toContainText(t.salesHistory.returnStatuses.PARTIAL)
+
+  await page.getByRole('button', { name: t.salesHistory.open(invoiceNo) }).click()
+  const detail = page.getByRole('dialog', { name: t.salesHistory.detailTitle(invoiceNo) })
+  const returnOne = async () => {
+    await detail.getByRole('button', { name: t.salesHistory.returnGoods }).click()
+    const form = page.getByRole('dialog', { name: t.salesHistory.returnGoods })
+    await form.getByLabel(t.salesHistory.returnQuantity(PEN.name)).fill('1')
+    await form.getByRole('button', { name: t.salesHistory.submitReturn }).click()
+    await expect(form.getByRole('status')).toContainText('TH-CH01-')
+    await form.getByRole('button', { name: t.common.close }).last().click()
+    await expect(form).toBeHidden()
+  }
+  const close = () => detail.getByRole('button', { name: t.common.close }).click()
+
+  await returnOne()
+  await close()
+  await expect(row).toContainText(t.salesHistory.returnStatuses.PARTIAL)
+  await expect(row.getByRole('cell', { name: '5.000đ', exact: true })).toBeVisible()
+
+  await page.getByRole('button', { name: t.salesHistory.open(invoiceNo) }).click()
+  await returnOne()
+  await close()
+  await expect(row).toContainText(t.salesHistory.returnStatuses.FULL)
+})
+
 test('F8: nợ ở cửa hàng 1, thu ở cửa hàng 2 rồi in phiếu; mất mạng gửi lại không thu hai lần (R13)', async ({
   page,
   browser,

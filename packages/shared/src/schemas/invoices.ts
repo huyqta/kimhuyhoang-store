@@ -69,6 +69,9 @@ export const InvoiceListQuery = PageNumberQuery.extend({
 
 export type InvoiceListQuery = z.infer<typeof InvoiceListQuery>
 
+/** F5: hàng của hoá đơn đã trả lại chưa, một phần hay hết, tính theo số lượng. */
+const InvoiceReturnStatus = z.enum(['NONE', 'PARTIAL', 'FULL'])
+
 const InvoiceSummary = z.object({
   id: z.string(),
   invoiceNo: z.string(),
@@ -76,6 +79,9 @@ const InvoiceSummary = z.object({
   soldAt: z.number().int(),
   total: z.number().int(),
   debtAmount: z.number().int(),
+  /** R5: tổng tiền các phiếu trả chưa huỷ của hoá đơn. */
+  returnedTotal: z.number().int(),
+  returnStatus: InvoiceReturnStatus,
   /** `null`: khách lẻ. */
   customerName: z.string().nullable(),
   sellerName: z.string(),

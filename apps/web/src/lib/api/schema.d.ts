@@ -8312,6 +8312,9 @@ export interface components {
                 soldAt: number;
                 total: number;
                 debtAmount: number;
+                returnedTotal: number;
+                /** @enum {string} */
+                returnStatus: "NONE" | "PARTIAL" | "FULL";
                 customerName: string | null;
                 sellerName: string;
             }[];
