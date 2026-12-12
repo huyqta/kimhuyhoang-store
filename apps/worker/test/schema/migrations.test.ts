@@ -3,7 +3,7 @@ import { getTableConfig } from 'drizzle-orm/sqlite-core'
 import { describe, expect, it } from 'vitest'
 import { categories, products, storePrices } from '../../src/db/schema/catalog'
 import { customerDebtLedger, customers, debtPayments } from '../../src/db/schema/customers'
-import { auditLogs, docCounters } from '../../src/db/schema/documents'
+import { auditLogs, codeCounters, docCounters } from '../../src/db/schema/documents'
 import { inventoryDocItems, inventoryDocs, stockMovements } from '../../src/db/schema/inventory'
 import { debtPaymentAllocations, invoiceItems, invoices } from '../../src/db/schema/sales'
 import { settings } from '../../src/db/schema/settings'
@@ -23,6 +23,7 @@ const TABLES = [
   storePrices,
   stock,
   docCounters,
+  codeCounters,
   auditLogs,
   inventoryDocs,
   inventoryDocItems,
@@ -71,17 +72,50 @@ describe('D1 sau khi áp migration', () => {
     )
   })
 
-  it('có đủ trigger tồn kho (R3) và đồng bộ FTS5', async () => {
+  it('có đủ trigger tồn kho (R3), đồng bộ FTS5 và bộ đếm mã hàng', async () => {
     const triggers = await names(
       "SELECT name FROM sqlite_master WHERE type = 'trigger' AND tbl_name IN ('stock', 'products')",
     )
 
     expect(triggers).toEqual([
+      'products_code_counter_insert',
+      'products_code_counter_update',
       'products_fts_delete',
       'products_fts_insert',
       'products_fts_update',
       'stock_no_negative_insert',
       'stock_no_negative_update',
+    ])
+  })
+
+  it('R4: bộ đếm mã trên database đang có dữ liệu bắt đầu từ mã lớn nhất', async () => {
+    await env.DB.batch(
+      ['KH000009', 'KH000002', 'KHAC'].map((code) =>
+        env.DB.prepare("INSERT INTO customers (id, code, name, created_at) VALUES (?, ?, 'Khách', 0)").bind(
+          code,
+          code,
+        ),
+      ),
+    )
+    await env.DB.batch(
+      ['SP000007', 'SP9X', 'CF01'].map((code) =>
+        env.DB.prepare(
+          "INSERT INTO products (id, code, name, name_unaccent, unit, sale_price, cost_price, created_at, updated_at) VALUES (?, ?, 'Hàng', 'hang', 'cái', 0, 0, 0, 0)",
+        ).bind(code, code),
+      ),
+    )
+    await env.DB.prepare('DELETE FROM code_counters').run()
+    const backfill = env.TEST_MIGRATIONS.find(({ name }) => name === '0042_track_code_counters.sql')
+    const inserts = backfill?.queries.filter((query) => query.includes('ORDER BY 2 DESC')) ?? []
+
+    for (const query of inserts) await env.DB.prepare(query).run()
+
+    const { results } = await env.DB.prepare(
+      'SELECT prefix, last_no FROM code_counters ORDER BY prefix',
+    ).all()
+    expect(results).toEqual([
+      { prefix: 'KH', last_no: 9 },
+      { prefix: 'SP', last_no: 7 },
     ])
   })
 })

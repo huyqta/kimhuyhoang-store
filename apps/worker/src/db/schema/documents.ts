@@ -19,6 +19,19 @@ export const docCounters = sqliteTable(
   ],
 )
 
+/**
+ * Số lớn nhất từng xuất hiện trong mã khách (`KH`) và mã hàng (`SP`), để xoá bản ghi không trả
+ * lại mã. Chỉ trigger trên `customers`, `products` ghi vào đây.
+ */
+export const codeCounters = sqliteTable(
+  'code_counters',
+  {
+    prefix: text('prefix').primaryKey(),
+    lastNo: integer('last_no').notNull(),
+  },
+  (table) => [isNonNegativeInteger('code_counters_last_no_valid', table.lastNo)],
+)
+
 /** Dấu vết cho huỷ, điều chỉnh, thay đổi quyền. */
 export const auditLogs = sqliteTable(
   'audit_logs',

@@ -53,6 +53,15 @@ describe('tạo khách hàng', () => {
     expect(await auditActions(first.id)).toEqual(['customer.create'])
   })
 
+  it('R4: xoá khách giữ mã lớn nhất thì khách tạo sau không nhận lại mã đó', async () => {
+    const removed = await create()
+    await deleteCustomer(deps, admin, removed.id)
+
+    const next = await create()
+
+    expect(Number(next.code.slice(2))).toBe(Number(removed.code.slice(2)) + 1)
+  })
+
   it('R4: nhiều request tạo cùng lúc không nhận cùng mã', async () => {
     const created = await Promise.all(Array.from({ length: 5 }, () => create()))
 

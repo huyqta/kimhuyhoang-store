@@ -67,6 +67,18 @@ describe('tạo hàng hoá', () => {
     expect((await create()).code).toBe('SP1000000001')
   })
 
+  it.each([
+    ['xoá hàng', (id: string) => deleteProduct(deps, admin, id)],
+    ['đổi sang mã khác', (id: string) => updateProduct(deps, admin, id, { code: `DOI-${id.slice(-12)}` })],
+  ])('R4: %s đang giữ mã lớn nhất thì mã đó không được cấp lại', async (_, release) => {
+    const released = await create()
+    await release(released.id)
+
+    const next = await create()
+
+    expect(Number(next.code.slice(2))).toBe(Number(released.code.slice(2)) + 1)
+  })
+
   it('R4: hai request cùng lúc nhận hai mã tự sinh khác nhau', async () => {
     const [first, second] = await Promise.all([create(), create()])
 

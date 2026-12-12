@@ -6,7 +6,7 @@
 - Thông tin: mã hàng (tự sinh hoặc nhập tay), mã vạch (không trùng), tên, nhóm hàng, đơn vị tính, giá bán, giá vốn, tồn tối thiểu, ảnh, ghi chú.
 - Nhóm hàng lồng nhiều cấp, dùng chung toàn chuỗi; Admin thêm, sửa, xoá, User chỉ xem. Không trùng tên trong cùng nhóm cha (không phân biệt hoa thường, có phân biệt dấu). Chỉ xoá được nhóm không có nhóm con và không có hàng.
 - Chỉ Admin thêm, sửa, ngừng, xoá hàng; User chỉ xem. Xoá hẳn chỉ được khi hàng chưa có giao dịch.
-- Mã hàng gõ tay dùng `A-Z 0-9 . _ -`, tối đa 32 ký tự, sửa được; để trống khi thêm thì tự sinh `SP000001`, `SP000002`… Mã `SP` kèm từ 10 chữ số trở lên không dùng được.
+- Mã hàng gõ tay dùng `A-Z 0-9 . _ -`, tối đa 32 ký tự, sửa được; để trống khi thêm thì tự sinh `SP000001`, `SP000002`… Mã `SP` kèm từ 10 chữ số trở lên không dùng được. Mã tự sinh đếm tiếp số `SP` lớn nhất từng dùng (kể cả mã gõ tay), nên xoá hàng hoặc đổi mã không làm mã cũ được cấp lại.
 - Giá vốn chỉ nhập khi thêm hàng; sau đó chỉ phiếu nhập làm thay đổi (R6).
 - Mỗi hàng tối đa một ảnh, Admin chọn hoặc gỡ khi sửa hàng; trình duyệt thu nhỏ còn cạnh dài tối đa 800 px trước khi gửi. Người đã đăng nhập mới xem được ảnh.
 - Tìm theo mã, tên, mã vạch bằng FTS5 trên cột tên đã bỏ dấu (gõ "ca phe" ra "cà phê"), khớp từ đầu mỗi từ; lọc theo nhóm (gồm cả nhóm con), trạng thái, sắp hết hàng.
@@ -109,7 +109,7 @@
 ## F8. Công nợ khách hàng
 
 - Danh mục khách hàng: mã, tên, số điện thoại (không trùng), địa chỉ, nhóm khách, hạn mức nợ, ghi chú; dùng chung cho tất cả cửa hàng.
-  - Mã tự sinh `KH000001`, `KH000002`… Số điện thoại không bắt buộc, gồm 8–15 chữ số; khoảng trắng, dấu chấm, gạch nối được bỏ và `+84` đổi thành `0` trước khi lưu.
+  - Mã tự sinh `KH000001`, `KH000002`…; mã của khách đã xoá không được cấp lại. Số điện thoại không bắt buộc, gồm 8–15 chữ số; khoảng trắng, dấu chấm, gạch nối được bỏ và `+84` đổi thành `0` trước khi lưu.
   - Mọi người đã đăng nhập thêm và sửa được thông tin khách. Chỉ Admin đặt hạn mức nợ và xoá khách; chỉ xoá được khách chưa có giao dịch.
   - Khách mới nhận hạn mức nợ mặc định trong Cài đặt (ban đầu 0đ), trừ khi Admin nhập hạn mức riêng. Đổi mặc định không ảnh hưởng khách đã có.
   - Tìm theo tên (không cần dấu), một phần số điện thoại, hoặc đúng mã khách. Thêm nhanh được ngay trên màn hình bán.

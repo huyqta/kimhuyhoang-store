@@ -6,12 +6,12 @@ import {
   type ProductForAdmin,
   type UpdateProductInput,
 } from '@kimhuyhoang/shared'
-import { eq, sql } from 'drizzle-orm'
+import { eq } from 'drizzle-orm'
 import { FOREIGN_KEY_FAILED, runBatch } from '../../db/batch'
 import { products } from '../../db/schema/catalog'
 import { buildAuditLog } from '../audit'
+import { nextCode } from '../code-numbers'
 import type { Actor, ServiceDeps } from '../deps'
-import { autoCode } from './code'
 import { adminColumns, productExists, productNotFound } from './rows'
 
 // R4: ràng buộc UNIQUE quyết định; ở đây chỉ đổi thành lỗi nghiệp vụ.
@@ -44,7 +44,7 @@ export async function createProduct(
           ...input,
           ...toName(input.name),
           id,
-          code: input.code || autoCode(sql`1`),
+          code: input.code || nextCode('SP'),
           barcode: input.barcode || null,
           createdAt: now,
           updatedAt: now,
