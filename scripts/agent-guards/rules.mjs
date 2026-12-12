@@ -56,14 +56,38 @@ export function isJournalAppend(before, after) {
   }
 }
 
+// Option chung đứng giữa `git` và lệnh con (`-C <dir>`, `-c <key=value>`, `--no-pager`…).
+const GIT_ARG = String.raw`(?:"[^"]*"|'[^']*'|[^\s"'])+`
+// Các nhánh phải loại trừ nhau, nếu không regex backtracking theo cấp số nhân.
+const GIT_VALUE_FLAG = String.raw`(?:-[Cc]|--(?:git-dir|work-tree|namespace|config-env))`
+const GIT_OPTION = String.raw`(?:${GIT_VALUE_FLAG}\s+${GIT_ARG}|(?!${GIT_VALUE_FLAG}(?!\S))--?[A-Za-z][\w-]*(?:=${GIT_ARG})?)`
+const GIT_OPTIONS = new RegExp(String.raw`\bgit(?:\s+${GIT_OPTION})+(?=\s)`, 'g')
+
+const HOOKS_PATH_REASON = 'Không được đổi core.hooksPath (tắt git hooks).'
+
 const DENY_COMMANDS = [
   [/git\s+push\b[^\n]*(--force\b|\s-f\b|--force-with-lease\b)/, 'Cấm force push.'],
-  [/git\s+push\b[^\n]*\s(\S+:)?main(\s|$)/, 'Cấm push thẳng lên main. Hãy push nhánh và mở PR.'],
+  // Refspec bắt đầu bằng `+` cũng là force push.
+  [/git\s+push\b[^\n]*\s["']?\+["']?[\w$*:@]/, 'Cấm force push.'],
+  [
+    // Đích có thể là `main`, `x:main`, `refs/heads/main`, nằm trong nháy hoặc sát `)`.
+    /git\s+push\b[^\n]*[\s:]["']?\+?["']?(?:(?:refs\/)?heads\/)?main(?=[\s"'`)}<>|&;]|$)/,
+    'Cấm push thẳng lên main. Hãy push nhánh và mở PR.',
+  ],
   [/git\s+(reset\s+--hard|clean\s+-[a-z]*f)/, 'Lệnh xoá thay đổi không hoàn tác được; hãy hỏi chủ dự án.'],
   [
     // Chỉ cho đọc bằng --get / --get-all; mọi dạng khác có thể đổi giá trị.
-    /git\s+config\b(?!(\s+--(local|global|system|worktree|show-origin|show-scope))*\s+--get(-all)?\s+core\.hooksPath\b)[^\n]*core\.hooksPath/,
-    'Không được đổi core.hooksPath (tắt git hooks).',
+    // Tên khoá git không phân biệt hoa thường.
+    /git\s+config\b(?!(\s+--(local|global|system|worktree|show-origin|show-scope))*\s+--get(-all)?\s+core\.hooksPath\b)[^\n]*core\.hooksPath/i,
+    HOOKS_PATH_REASON,
+  ],
+  [
+    // Ghi đè cho một lệnh. Chỉ xét ở vị trí option chung, không xét trong tham số của lệnh con.
+    new RegExp(
+      String.raw`\bgit(?:\s+${GIT_OPTION})*?\s+(?:-c\s+|--config-env(?:=|\s+))["']?core\.hookspath\b`,
+      'i',
+    ),
+    HOOKS_PATH_REASON,
   ],
   [/--no-verify\b/, 'Không bỏ qua kiểm tra (--no-verify).'],
   [/wrangler[^\n]*\bdeploy\b[^\n]*(--env[ =]production|-e[ =]production)/, 'Chỉ CI được deploy production.'],
@@ -124,7 +148,8 @@ function splitCommands(cmd) {
 /** Kiểm tra một lệnh shell sắp chạy (dùng cho agent; git hooks không cần). */
 export function checkCommand(cmd) {
   if (!cmd) return allow
-  const parts = splitCommands(cmd)
+  // Xét cả bản gốc lẫn bản đã bỏ option chung của git, để `git -C . push` cũng khớp `git push`.
+  const parts = splitCommands(cmd).flatMap((part) => [part, part.replace(GIT_OPTIONS, 'git')])
   const find = (rules) => rules.find(([re]) => parts.some((part) => re.test(part)))
   const denied = find(DENY_COMMANDS)
   if (denied) return { decision: 'deny', reason: denied[1] }
