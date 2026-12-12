@@ -1,5 +1,6 @@
 'use client'
 
+import { formatVnDateTime } from '@kimhuyhoang/shared'
 import { Printer } from 'lucide-react'
 import Link from 'next/link'
 import { useState } from 'react'
@@ -31,6 +32,12 @@ function Detail({ id }: Readonly<{ id: string }>) {
         {/* R5: còn phiếu trả chưa huỷ thì không huỷ được hoá đơn. */}
         {isAdmin && data.status === 'DONE' && !hasReturns && <CancelInvoiceButton id={id} />}
       </div>
+      {/* R14: chỉ Admin nhận được trường này; nằm ngoài tờ hoá đơn nên không bị in ra. */}
+      {data.apiToken && (
+        <p className="text-sm text-muted">
+          {t.apiTokens.documentCreatedBy(data.apiToken.name, formatVnDateTime(data.apiToken.createdAt))}
+        </p>
+      )}
       <SaleReturns invoiceId={id} canReturn={data.status === 'DONE'} />
       <ReceiptA5 receipt={data} />
     </>

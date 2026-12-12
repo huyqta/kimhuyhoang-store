@@ -18,6 +18,11 @@ const columns: DataColumn<DebtLedgerEntry>[] = [
         <p className="font-medium">{t.debt.kinds[entry.kind]}</p>
         {entry.docNo && <p className="text-xs text-muted tabular-nums">{entry.docNo}</p>}
         {entry.reason && <p className="text-xs break-words text-muted">{entry.reason}</p>}
+        {entry.apiToken && (
+          <p className="text-xs break-words text-muted">
+            {t.apiTokens.documentCreatedBy(entry.apiToken.name, formatVnDateTime(entry.apiToken.createdAt))}
+          </p>
+        )}
       </div>
     ),
     fixed: true,

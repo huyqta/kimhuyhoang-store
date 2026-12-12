@@ -87,6 +87,20 @@ describe('schema khách hàng, hoá đơn, công nợ', () => {
     return id
   }
 
+  const insertApiToken = async () => {
+    const id = newUuid()
+    await insert('api_tokens', {
+      id,
+      name: 'Bot thử',
+      token_hash: id,
+      scopes: '[]',
+      store_id: storeId,
+      created_by: userId,
+      created_at: 0,
+    })
+    return id
+  }
+
   const insertLedger = async (overrides: Row = {}) =>
     insert('customer_debt_ledger', {
       id: newUuid(),
@@ -225,8 +239,12 @@ describe('schema khách hàng, hoá đơn, công nợ', () => {
       "invoice_no = 'khac'",
       'customer_id = NULL, created_at = 9',
       'sold_at = 9',
+      'api_token_id = NULL',
     ])('R5: lệnh huỷ không được sửa kèm dữ liệu khác: %s', async (change) => {
-      const id = await insertInvoice({ customer_id: await insertCustomer() })
+      const id = await insertInvoice({
+        customer_id: await insertCustomer(),
+        api_token_id: await insertApiToken(),
+      })
 
       await expect(
         run(
@@ -331,17 +349,20 @@ describe('schema khách hàng, hoá đơn, công nợ', () => {
       await expect(cancel('debt_payments', id)).rejects.toThrow('DOCUMENT_COMPLETED')
     })
 
-    it('R5: lệnh huỷ phiếu thu không được sửa kèm số tiền', async () => {
-      const id = await insertPayment()
+    it.each(['amount = 1', 'api_token_id = NULL'])(
+      'R5: lệnh huỷ phiếu thu không được sửa kèm dữ liệu khác: %s',
+      async (change) => {
+        const id = await insertPayment({ api_token_id: await insertApiToken() })
 
-      await expect(
-        run(
-          `UPDATE debt_payments SET status = 'CANCELLED', cancelled_by = ?, cancelled_at = 1, amount = 1 WHERE id = ?`,
-          userId,
-          id,
-        ),
-      ).rejects.toThrow('DOCUMENT_COMPLETED')
-    })
+        await expect(
+          run(
+            `UPDATE debt_payments SET status = 'CANCELLED', cancelled_by = ?, cancelled_at = 1, ${change} WHERE id = ?`,
+            userId,
+            id,
+          ),
+        ).rejects.toThrow('DOCUMENT_COMPLETED')
+      },
+    )
   })
 
   describe('customer_debt_ledger', () => {

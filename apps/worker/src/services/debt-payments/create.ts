@@ -44,6 +44,7 @@ export async function createDebtPayment(
       status: 'DONE',
       createdBy: actor.userId,
       createdAt: now,
+      apiTokenId: actor.apiTokenId, // R14
     }),
     buildAllocations(deps, input),
     ...buildCredit(db, {

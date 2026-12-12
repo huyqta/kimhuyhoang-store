@@ -1,6 +1,7 @@
 import { DomainError, ErrorCode, type InvoiceReceipt } from '@kimhuyhoang/shared'
 import { and, desc, eq, gt, lte, sql } from 'drizzle-orm'
 import type { Database } from '../../db/client'
+import { apiTokens } from '../../db/schema/api-tokens'
 import { customerDebtLedger, customers } from '../../db/schema/customers'
 import { invoices } from '../../db/schema/sales'
 import { stores } from '../../db/schema/stores'
@@ -22,12 +23,13 @@ export async function getInvoiceReceipt(
   const invoice = await readInvoice(db, id, scopeFor(actor))
   const header = invoice && (await readHeader(db, id))
   if (!invoice || !header) throw new DomainError(ErrorCode.NotFound, 'Không tìm thấy hoá đơn')
-  const { sellerName, customerName, customerPhone } = header
+  const { sellerName, customerName, customerPhone, apiToken } = header
   const { name, address, phone, receiptFooter } = toStore(header.store)
   return {
     ...invoice,
     store: { name, address, phone, receiptFooter },
     sellerName,
+    apiToken: actor.role === 'ADMIN' ? apiToken : null,
     customer: customerName === null ? null : { name: customerName, phone: customerPhone },
     debt: invoice.customerId === null ? null : await debtAround(db, invoice.customerId, invoice),
   }
@@ -46,11 +48,13 @@ const readHeader = (db: Database, id: string) =>
       sellerName: users.fullName,
       customerName: customers.name,
       customerPhone: customers.phone,
+      apiToken: { id: apiTokens.id, name: apiTokens.name, createdAt: apiTokens.createdAt },
     })
     .from(invoices)
     .innerJoin(stores, eq(stores.id, invoices.storeId))
     .innerJoin(users, eq(users.id, invoices.createdBy))
     .leftJoin(customers, eq(customers.id, invoices.customerId))
+    .leftJoin(apiTokens, eq(apiTokens.id, invoices.apiTokenId))
     .where(eq(invoices.id, id))
     .get()
 

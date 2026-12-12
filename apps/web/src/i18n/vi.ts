@@ -657,7 +657,9 @@ export const t = {
     days: (count: number) => `${String(count)} ngày`,
     never: 'Không hết hạn',
     neverUsed: 'Chưa dùng',
-    createdBy: (name: string) => `Tạo bởi ${name}`,
+    createdBy: (name: string, time: string) => `Tạo bởi ${name} lúc ${time}`,
+    documentCreatedBy: (name: string, tokenCreatedAt: string) =>
+      `Tạo bằng API token “${name}” (token tạo lúc ${tokenCreatedAt})`,
     token: 'Token',
     shownOnce: 'Sao chép ngay: token chỉ hiện một lần.',
     copy: 'Sao chép',

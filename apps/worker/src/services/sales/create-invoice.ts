@@ -55,6 +55,7 @@ export async function createInvoice(
       paidCash: input.paidCash,
       paidTransfer: input.paidTransfer,
       debtAmount: priced.debtAmount,
+      apiTokenId: actor.apiTokenId, // R14
       ...header,
     }),
     buildItemsInsert(deps, input.id, priced),

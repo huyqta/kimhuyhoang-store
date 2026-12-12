@@ -8100,6 +8100,10 @@ export interface components {
             reason: string | null;
             storeName: string;
             createdByName: string;
+            apiToken: {
+                name: string;
+                createdAt: number;
+            } | null;
             amount: number;
             balanceAfter: number;
         };
@@ -8388,6 +8392,11 @@ export interface components {
                 receiptFooter: string;
             };
             sellerName: string;
+            apiToken: {
+                id: string;
+                name: string;
+                createdAt: number;
+            } | null;
             customer: {
                 name: string;
                 phone: string | null;

@@ -8,6 +8,7 @@ import {
   sqliteTable,
   text,
 } from 'drizzle-orm/sqlite-core'
+import { apiTokens } from './api-tokens'
 import { products } from './catalog'
 import { bare, cancelInfo, isNonNegativeInteger, isPositiveInteger } from './checks'
 import { customers, debtAdjustments, debtPayments } from './customers'
@@ -50,6 +51,8 @@ export const invoices = sqliteTable(
     createdAt: integer('created_at').notNull(),
     cancelledBy: text('cancelled_by').references(() => users.id),
     cancelledAt: integer('cancelled_at'),
+    /** R14: API token đã tạo chứng từ; NULL = tạo trên web. */
+    apiTokenId: text('api_token_id').references(() => apiTokens.id),
   },
   (table) => [
     index('invoices_by_store').on(table.storeId, table.createdAt, table.id),

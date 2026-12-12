@@ -4,11 +4,12 @@ import { runBatch } from '../../db/batch'
 import { debtLedgerRows } from '../../db/queries/debt-ledger'
 import { customerDebtLedger, customers } from '../../db/schema/customers'
 import { customerNotFound } from '../customers'
-import type { ServiceDeps } from '../deps'
+import type { Actor, ServiceDeps } from '../deps'
 
-/** F8: sổ công nợ của một khách, gồm bút toán ở mọi cửa hàng (R11). */
+/** F8: sổ công nợ của một khách, gồm bút toán ở mọi cửa hàng (R11). R12: tên API token chỉ cho Admin. */
 export async function getDebtLedger(
   { db }: ServiceDeps,
+  actor: Actor,
   customerId: string,
   { page, pageSize }: DebtLedgerQuery,
 ): Promise<DebtLedger> {
@@ -21,5 +22,13 @@ export async function getDebtLedger(
     debtLedgerRows(db, customerId, pageSize, (page - 1) * pageSize),
   ])
   if (found.length === 0) throw customerNotFound()
-  return { items, total: counted[0]?.total ?? 0, page, pageSize }
+  const isAdmin = actor.role === 'ADMIN'
+  const entries = items.map(({ apiTokenName, apiTokenCreatedAt, ...item }) => ({
+    ...item,
+    apiToken:
+      isAdmin && apiTokenName !== null && apiTokenCreatedAt !== null
+        ? { name: apiTokenName, createdAt: apiTokenCreatedAt }
+        : null,
+  }))
+  return { items: entries, total: counted[0]?.total ?? 0, page, pageSize }
 }
