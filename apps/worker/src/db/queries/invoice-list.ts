@@ -1,7 +1,9 @@
-import type { InvoiceListQuery } from '@kimhuyhoang/shared'
-import { and, asc, desc, eq, gte, lt } from 'drizzle-orm'
+import type { InvoiceList, InvoiceListQuery } from '@kimhuyhoang/shared'
+import { and, asc, desc, eq, gte, lt, sql } from 'drizzle-orm'
 import { dayWindow } from '../../lib/date-range'
 import { invoices } from '../schema/sales'
+
+type InvoiceReturnStatus = InvoiceList['items'][number]['returnStatus']
 
 export type InvoiceListFilter = Omit<InvoiceListQuery, 'page' | 'pageSize'> & {
   /** R12: lấy từ phiên. */
@@ -9,6 +11,29 @@ export type InvoiceListFilter = Omit<InvoiceListQuery, 'page' | 'pageSize'> & {
 }
 
 const SORT_COLUMNS = { soldAt: invoices.soldAt }
+
+/**
+ * F5: hàng trả của từng hoá đơn trên trang, chỉ tính phiếu chưa huỷ (R5). Trạng thái xét theo số
+ * lượng vì tiền không đủ: hàng giá 0đ trả hay chưa thì tổng tiền vẫn thế. R3: mỗi hàng không trả
+ * quá số đã bán nên so hai tổng là đủ. Subquery chạy trên index `invoices_by_original`; cột của bảng ngoài ghi đủ tên bảng vì drizzle bỏ tiền tố trong subquery.
+ */
+export const invoiceReturnColumns = {
+  returnedTotal: sql<number>`(
+    SELECT COALESCE(SUM(r.total), 0) FROM invoices AS r
+    WHERE r.original_invoice_id = invoices.id AND r.status = 'DONE'
+  )`,
+  returnStatus: sql<InvoiceReturnStatus>`CASE
+    WHEN NOT EXISTS (
+      SELECT 1 FROM invoices AS r WHERE r.original_invoice_id = invoices.id AND r.status = 'DONE'
+    ) THEN 'NONE'
+    WHEN (SELECT SUM(quantity) FROM invoice_items WHERE invoice_id = invoices.id) > (
+      SELECT SUM(ri.quantity) FROM invoices AS r
+      JOIN invoice_items AS ri ON ri.invoice_id = r.id
+      WHERE r.original_invoice_id = invoices.id AND r.status = 'DONE'
+    ) THEN 'PARTIAL'
+    ELSE 'FULL'
+  END`,
+}
 
 /** Điều kiện và thứ tự của lịch sử bán hàng, chạy trên index `(store_id, sold_at, id)` (ADR 0008). */
 export function invoiceListClauses({

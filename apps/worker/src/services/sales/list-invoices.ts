@@ -1,7 +1,7 @@
 import type { InvoiceList, InvoiceListQuery } from '@kimhuyhoang/shared'
 import { count, sql } from 'drizzle-orm'
 import { runBatch } from '../../db/batch'
-import { invoiceListClauses } from '../../db/queries/invoice-list'
+import { invoiceListClauses, invoiceReturnColumns } from '../../db/queries/invoice-list'
 import { invoices } from '../../db/schema/sales'
 import type { Actor, ServiceDeps } from '../deps'
 import { workingStore } from '../inventory-docs'
@@ -31,6 +31,7 @@ export async function listInvoices(
         soldAt: invoices.soldAt,
         total: invoices.total,
         debtAmount: invoices.debtAmount,
+        ...invoiceReturnColumns,
         // Subquery thay cho join để dòng bị OFFSET bỏ qua không phải tra thêm bảng khác.
         // Cột của bảng ngoài phải ghi đủ tên bảng: drizzle bỏ tiền tố trong subquery.
         customerName: sql<string | null>`(SELECT name FROM customers WHERE id = invoices.customer_id)`,

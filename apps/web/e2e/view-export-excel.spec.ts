@@ -124,6 +124,8 @@ test('R12: xuất Excel đúng định dạng tiền và ngày; file của nhân
   expect(invoiceFile.fileName).toMatch(/^hoa-don-tu-\d{4}-\d{2}-01-den-\d{4}-\d{2}-\d{2}\.xlsx$/)
   const invoices = rowsOf(invoiceFile.book)
   expect(invoices.columns).toContain(t.salesHistory.seller)
+  expect(invoices.columns).toContain(t.salesHistory.returnState)
+  expect(invoices.rows[0]?.[t.salesHistory.returnedTotal]).toMatchObject({ t: 'n', v: 0, z: MONEY })
   const soldAt = invoices.rows[0]?.[t.salesHistory.soldAt]
   // `w` là chữ Excel sẽ hiện trong ô.
   expect(soldAt).toMatchObject({ t: 'n', z: DATE, w: formatVnDate(Date.now()) })
@@ -168,6 +170,8 @@ test('Xuất danh sách hoá đơn lấy đủ mọi trang, không chỉ trang �
       soldAt: Date.now(),
       total: 1000,
       debtAmount: 0,
+      returnedTotal: 0,
+      returnStatus: index === 0 ? 'FULL' : 'NONE',
       customerName: null,
       sellerName: 'E2E',
     }))
@@ -180,5 +184,6 @@ test('Xuất danh sách hoá đơn lấy đủ mọi trang, không chỉ trang �
   const { rows } = rowsOf((await exportTable(page, t.nav.sales)).book)
 
   expect(rows).toHaveLength(total)
+  expect(rows[0]?.[t.salesHistory.returnState]?.v).toBe(t.salesHistory.returnStatuses.FULL)
   expect(rows.at(-1)?.[t.salesHistory.invoiceNo]?.v).toBe('HD149')
 })

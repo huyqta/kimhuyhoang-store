@@ -13,10 +13,15 @@ export function invoiceSheet(invoices: InvoiceRow[], showSeller: boolean) {
     [
       { header: text.invoiceNo, value: (row) => row.invoiceNo },
       { header: t.table.status, value: (row) => text.statuses[row.status] },
+      {
+        header: text.returnState,
+        value: (row) => (row.returnStatus === 'NONE' ? '' : text.returnStatuses[row.returnStatus]),
+      },
       { header: text.soldAt, format: 'date', value: (row) => row.soldAt },
       { header: text.customer, value: (row) => row.customerName ?? t.customers.walkIn },
       ...(showSeller ? [seller] : []),
       { header: text.total, format: 'money', value: (row) => row.total },
+      { header: text.returnedTotal, format: 'money', value: (row) => row.returnedTotal },
       { header: text.debt, format: 'money', value: (row) => row.debtAmount },
     ],
     invoices,

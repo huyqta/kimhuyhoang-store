@@ -5,8 +5,9 @@ import { changeStock, createProduct, createStore, createWarehouse, db } from '..
 import { createDebtor } from '../../../test/factories/customers'
 import { createUser, testDeps } from '../../../test/factories/users'
 import { invoices } from '../../db/schema/sales'
+import { warehouses } from '../../db/schema/stores'
 import type { Actor } from '../deps'
-import { createInvoice, listInvoices } from '.'
+import { cancelSaleReturn, createInvoice, createSaleReturn, listInvoices } from '.'
 
 const { deps, clock } = testDeps()
 // 10/12/2026 12:00 giờ Việt Nam.
@@ -83,6 +84,8 @@ describe('danh sách hoá đơn', () => {
           debtAmount: 6000,
           customerName: 'Chị Lan',
           sellerName: 'Nhân viên Hoa',
+          returnedTotal: 0,
+          returnStatus: 'NONE',
         },
       ],
       total: 1,
@@ -114,6 +117,96 @@ describe('danh sách hoá đơn', () => {
 
     expect(page).toMatchObject({ total: 3, page: 2, pageSize: 2 })
     expect(page.items.map((item) => item.id)).toEqual([first.id])
+  })
+})
+
+/** Trả `quantity` (× 1000) của một mặt hàng trên hoá đơn. */
+const giveBack = async (invoiceId: string, returned = productId, quantity = 1000) =>
+  (
+    await createSaleReturn(deps, staff, invoiceId, {
+      id: newUuid(),
+      items: [{ productId: returned, quantity }],
+      refundMethod: 'CASH',
+    })
+  ).saleReturn
+
+/** Bán hai món 10.000đ, kèm một món tặng giá 0 nếu có. */
+const sellTwo = (gift?: string) =>
+  sell(staff, {
+    items: [
+      { productId, quantity: 2000, unitPrice: 10_000, discount: 0 },
+      ...(gift ? [{ productId: gift, quantity: 1000, unitPrice: 0, discount: 0 }] : []),
+    ],
+    paidCash: 20_000,
+  })
+
+const returnsOfRows = async () =>
+  (await list(staff)).items.map(({ returnedTotal, returnStatus }) => ({ returnedTotal, returnStatus }))
+
+const createGift = async () => {
+  const gift = await createProduct({ costPrice: 0 })
+  const warehouse = await db.select().from(warehouses).where(eq(warehouses.storeId, storeId)).get()
+  await changeStock(gift, warehouse?.id ?? '', 1000).run()
+  return gift
+}
+
+describe('hàng trả trên danh sách', () => {
+  it('F5, F6: trả một phần thì hiện tiền hàng trả và trạng thái trả một phần', async () => {
+    const invoice = await sellTwo()
+    await giveBack(invoice.id)
+
+    expect(await returnsOfRows()).toEqual([{ returnedTotal: 10_000, returnStatus: 'PARTIAL' }])
+  })
+
+  it('F5, F6: trả hết qua nhiều phiếu thì cộng dồn và là trả hết', async () => {
+    const invoice = await sellTwo()
+    await giveBack(invoice.id)
+    await giveBack(invoice.id)
+
+    expect(await returnsOfRows()).toEqual([{ returnedTotal: 20_000, returnStatus: 'FULL' }])
+  })
+
+  it('R5: phiếu trả đã huỷ không tính', async () => {
+    const invoice = await sellTwo()
+    await giveBack(invoice.id)
+    const second = await giveBack(invoice.id)
+    await cancelSaleReturn(deps, admin, second.id, { reason: 'Nhập nhầm' })
+
+    expect(await returnsOfRows()).toEqual([{ returnedTotal: 10_000, returnStatus: 'PARTIAL' }])
+  })
+
+  it('R5: mọi phiếu trả đã huỷ thì coi như chưa trả', async () => {
+    const invoice = await sellTwo()
+    const only = await giveBack(invoice.id)
+    await cancelSaleReturn(deps, admin, only.id, { reason: 'Nhập nhầm' })
+
+    expect(await returnsOfRows()).toEqual([{ returnedTotal: 0, returnStatus: 'NONE' }])
+  })
+
+  it('F5: chỉ trả món tặng giá 0 thì vẫn là trả một phần', async () => {
+    const gift = await createGift()
+    const invoice = await sellTwo(gift)
+    await giveBack(invoice.id, gift)
+
+    expect(await returnsOfRows()).toEqual([{ returnedTotal: 0, returnStatus: 'PARTIAL' }])
+  })
+
+  it('F5: trả đủ tiền nhưng còn món tặng thì chưa phải trả hết', async () => {
+    const invoice = await sellTwo(await createGift())
+    await giveBack(invoice.id, productId, 2000)
+
+    expect(await returnsOfRows()).toEqual([{ returnedTotal: 20_000, returnStatus: 'PARTIAL' }])
+  })
+
+  it('phiếu trả của hoá đơn này không tính sang hoá đơn khác cùng mặt hàng', async () => {
+    const first = await sellTwo()
+    await sellTwo()
+    await giveBack(first.id, productId, 2000)
+
+    expect(await returnsOfRows()).toEqual([
+      { returnedTotal: 0, returnStatus: 'NONE' },
+      { returnedTotal: 20_000, returnStatus: 'FULL' },
+    ])
   })
 })
 

@@ -3853,6 +3853,17 @@
                 "debtAmount": {
                   "type": "integer"
                 },
+                "returnedTotal": {
+                  "type": "integer"
+                },
+                "returnStatus": {
+                  "type": "string",
+                  "enum": [
+                    "NONE",
+                    "PARTIAL",
+                    "FULL"
+                  ]
+                },
                 "customerName": {
                   "type": [
                     "string",
@@ -3870,6 +3881,8 @@
                 "soldAt",
                 "total",
                 "debtAmount",
+                "returnedTotal",
+                "returnStatus",
                 "customerName",
                 "sellerName"
               ]
