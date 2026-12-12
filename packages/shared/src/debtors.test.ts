@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { debtAge, debtAgeStarts, debtorView, matchesDebtor } from './debtors'
+import { debtAge, debtAgeStarts, debtorView, matchesDebtor, zaloChatUrl } from './debtors'
 import type { Debtor } from './schemas/debt'
 
 const NOW = Date.parse('2026-12-11T08:00:00+07:00')
@@ -88,5 +88,15 @@ describe('bộ lọc khách nợ', () => {
 
   it('lọc theo tuổi nợ bỏ khách không có hoá đơn nợ', () => {
     expect(matchesDebtor({ ...debtor, openByStore: [] }, { age: 'UP_TO_30' }, NOW)).toBe(false)
+  })
+})
+
+describe('khung chat Zalo', () => {
+  it('F8: mở theo số điện thoại đã lưu', () => {
+    expect(zaloChatUrl('0905123456')).toBe('https://zalo.me/0905123456')
+  })
+
+  it('F8: khách không có số điện thoại thì không có khung chat', () => {
+    expect(zaloChatUrl('')).toBeNull()
   })
 })

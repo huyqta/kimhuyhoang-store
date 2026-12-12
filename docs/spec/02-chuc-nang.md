@@ -123,6 +123,10 @@
   - Tuổi nợ tính theo hoá đơn cũ nhất còn nợ, đếm ngày theo giờ Việt Nam từ ngày bán.
   - Lọc theo cửa hàng: khách còn hoá đơn chưa trả ở cửa hàng đó; số tiền và tuổi nợ tính theo các hoá đơn ấy, kèm cột tổng nợ.
   - Nợ không gắn hoá đơn nào (nợ điều chỉnh) nằm trong tổng nợ nhưng không có tuổi và không thuộc cửa hàng nào.
+- Nhắc nợ qua Zalo, gửi tay, từ danh sách khách đang nợ. Mọi người đã đăng nhập dùng được.
+  - Tin soạn sẵn gồm tên khách, cửa hàng đang làm việc, ngày nhắc và tổng dư nợ (R11), kể cả khi đang lọc một cửa hàng; sửa được trước khi gửi.
+  - App sao chép tin và mở khung chat Zalo theo số điện thoại; người dùng tự dán và gửi. Khách không có số thì không nhắc được.
+  - App không tự gửi và không lưu lịch sử nhắc nợ.
 - Phiếu điều chỉnh công nợ (xoá nợ, sửa sai) chỉ Admin được tạo, bắt buộc ghi lý do.
   - Chọn giảm nợ hoặc tăng nợ và nhập số tiền. Giảm không được vượt dư nợ; tăng được vượt hạn mức. Ghi tại cửa hàng đang làm việc, ghi `audit_logs`.
   - Tăng nợ không gắn hoá đơn nào. Giảm nợ trừ vào phần nợ không gắn hoá đơn trước, phần còn lại trừ vào các hoá đơn nợ cũ nhất trước; nhờ vậy lập phiếu giảm để sửa một phiếu tăng nhầm không đụng tới hoá đơn.

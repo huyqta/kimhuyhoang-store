@@ -14,6 +14,7 @@ import { t } from '../../../i18n/vi'
 import { AdjustDebtButton } from '../../debt-adjustments/components/AdjustDebtButton'
 import { CollectDebtButton } from '../../debt-payments/components/CollectDebtButton'
 import { DebtLedgerButton } from './DebtLedgerButton'
+import { RemindDebtButton } from './RemindDebtButton'
 
 const AGE_TONES = {
   UP_TO_30: 'neutral',
@@ -26,7 +27,7 @@ interface ColumnOptions {
   storeId: string | undefined
   now: number
   isAdmin: boolean
-  /** Hộp thoại thu nợ hoặc điều chỉnh nợ trên một dòng vừa mở hay đóng. */
+  /** Hộp thoại thu nợ, nhắc nợ hoặc điều chỉnh nợ trên một dòng vừa mở hay đóng. */
   onDialogOpenChange: (open: boolean) => void
 }
 
@@ -56,7 +57,12 @@ export function debtorColumns(options: ColumnOptions): DataColumn<Debtor>[] {
       fixed: true,
       priority: true,
     },
-    { id: 'phone', header: t.customers.columns.phone, cell: (debtor) => debtor.phone },
+    {
+      id: 'phone',
+      header: t.customers.columns.phone,
+      // Không có số thì nút nhắc nợ bị khoá: nói rõ lý do ngay trên dòng.
+      cell: (debtor) => debtor.phone || <span className="text-muted">{t.debtReminder.noPhone}</span>,
+    },
     {
       id: 'owing',
       header: storeId ? t.debt.owingAtStore : t.debt.owing,
@@ -91,6 +97,7 @@ export function debtorColumns(options: ColumnOptions): DataColumn<Debtor>[] {
       cell: (debtor) => (
         <div className="flex justify-end">
           <CollectDebtButton customer={debtor} onOpenChange={onDialogOpenChange} />
+          <RemindDebtButton customer={debtor} onOpenChange={onDialogOpenChange} />
           {isAdmin && <AdjustDebtButton customer={debtor} onOpenChange={onDialogOpenChange} />}
         </div>
       ),
