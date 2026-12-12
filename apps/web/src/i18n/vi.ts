@@ -783,6 +783,18 @@ export const t = {
     total: 'Tổng nợ',
     oldest: 'Nợ từ ngày',
   },
+  debtReminder: {
+    title: 'Nhắc nợ qua Zalo',
+    remind: (name: string) => `Nhắc nợ qua Zalo khách ${name}`,
+    noPhone: 'Chưa có số',
+    copied: 'Đã sao chép tin nhắn.',
+    message: 'Nội dung tin nhắn',
+    text: (name: string, store: string, date: string, amount: string) =>
+      `Chào ${name}, ${store} xin nhắc: đến ngày ${date}, số nợ của quý khách là ${amount}. Quý khách vui lòng thanh toán khi thuận tiện. Xin cảm ơn!`,
+    hint: 'Sửa được trước khi gửi. Zalo mở ở thẻ mới, bạn dán tin vào khung chat rồi bấm gửi.',
+    send: 'Sao chép và mở Zalo',
+    copyFailed: 'Không sao chép được. Tin nhắn đã được bôi đen, bạn sao chép bằng tay.',
+  },
   debtAdjustments: {
     title: 'Điều chỉnh nợ',
     adjust: (name: string) => `Điều chỉnh nợ khách ${name}`,

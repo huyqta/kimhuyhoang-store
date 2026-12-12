@@ -59,3 +59,8 @@ export function matchesDebtor(
   if (!age) return true
   return view.oldestSoldAt !== null && debtAge(view.oldestSoldAt, now) === age
 }
+
+/** F8: khung chat Zalo của khách để gửi tay lời nhắc nợ; `null` khi khách không có số. */
+export function zaloChatUrl(phone: string): string | null {
+  return phone ? `https://zalo.me/${phone}` : null
+}
