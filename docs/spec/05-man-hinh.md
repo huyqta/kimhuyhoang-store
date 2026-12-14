@@ -17,6 +17,8 @@ Phiên bản 1 có 10 màn hình; màn hình Bán hàng là nơi dùng nhiều n
 
 Ngoài 10 màn hình trên có trang **Tài khoản của tôi** (đổi mật khẩu), mọi vai trò mở được bằng cách bấm vào tên ở góc trên.
 
+Trang **Hướng dẫn sử dụng** (menu, mọi vai trò) liệt kê các bước cho người mới theo thứ tự làm việc: Admin từ thiết lập cửa hàng, hàng hoá, tồn đầu kỳ đến bán hàng và báo cáo; User chỉ thấy phần việc của mình. Tổng quan mời xem trang này cho tới khi bấm ẩn (trình duyệt nhớ theo từng tài khoản). Luồng màn hình đổi thì cập nhật trang này.
+
 ## Luồng bán hàng
 
 1. Nhân viên mở màn hình Bán hàng; con trỏ nằm sẵn ở ô tìm.

@@ -133,6 +133,7 @@ export const t = {
     paletteInput: 'Tên chức năng',
     paletteEmpty: 'Không có chức năng phù hợp.',
     dashboard: 'Tổng quan',
+    gettingStarted: 'Hướng dẫn sử dụng',
     products: 'Hàng hoá',
     stores: 'Cửa hàng & kho',
     inventoryDocs: 'Nhập / Xuất / Chuyển kho',
@@ -920,6 +921,174 @@ export const t = {
       'Doanh thu trong ngày và hàng sắp hết, gửi vào nhóm gia đình theo giờ Việt Nam. Hoá đơn lập sau giờ này không có trong báo cáo hôm đó.',
     hourOption: (hour: number) => `${String(hour).padStart(2, '0')}:00`,
     saveReportHour: 'Đổi giờ gửi',
+  },
+  // Trang Hướng dẫn sử dụng: các bước cho người mới. Thứ tự, vai trò và liên kết ở features/getting-started/steps.ts.
+  gettingStarted: {
+    title: 'Hướng dẫn sử dụng',
+    adminDescription: 'Làm lần lượt từ trên xuống: thiết lập cửa hàng và hàng hoá, rồi bán hàng và theo dõi.',
+    userDescription: 'Những việc bạn làm hằng ngày, theo thứ tự từ lúc đăng nhập.',
+    howItWorks: 'Cách hệ thống tính toán',
+    open: (screen: string) => `Mở ${screen}`,
+    invite: {
+      title: 'Mới dùng ứng dụng?',
+      hint: 'Xem từng bước làm việc, từ đầu đến cuối.',
+      open: 'Xem hướng dẫn',
+      dismiss: 'Ẩn lời mời',
+    },
+    phases: {
+      basics: 'Làm quen',
+      setup: 'Thiết lập ban đầu',
+      sales: 'Bán hàng hằng ngày',
+      inventory: 'Nhập, xuất, chuyển kho',
+      review: 'Theo dõi và sửa sai',
+    },
+    steps: {
+      account: {
+        title: 'Đăng nhập và đổi mật khẩu',
+        points: [
+          'Đăng nhập bằng tên đăng nhập và mật khẩu được cấp. Làm ở nhiều cửa hàng thì chọn cửa hàng bạn đang đứng.',
+          'Đổi mật khẩu được cấp: bấm vào tên hoặc chữ cái đầu tên bạn ở góc trên bên phải. Đổi xong thì đăng nhập lại.',
+          'Dùng máy chung thì bấm nút đăng xuất khi xong việc.',
+        ],
+      },
+      navigation: {
+        title: 'Tìm chức năng',
+        points: [
+          'Các chức năng nằm ở menu bên trái. Trên điện thoại, bấm nút menu ở góc trên.',
+          'Trên máy tính, bấm Ctrl K rồi gõ tên chức năng (không cần dấu) để mở nhanh.',
+          'Tên cửa hàng đang làm việc ở trên cùng. Hoá đơn và phiếu thu được ghi cho cửa hàng này, nên kiểm tra trước khi làm.',
+        ],
+      },
+      stores: {
+        title: 'Tạo cửa hàng và kho',
+        points: [
+          'Bấm “Thêm cửa hàng”. Hệ thống tạo luôn kho bán hàng cho cửa hàng đó.',
+          'Mã cửa hàng nằm trong số hoá đơn và không đổi được sau khi tạo.',
+          'Cần thêm kho phụ hoặc kho tổng thì bấm “Thêm kho” hoặc “Thêm kho tổng”.',
+        ],
+      },
+      users: {
+        title: 'Thêm tài khoản cho nhân viên',
+        points: [
+          'Bấm “Thêm tài khoản”, chọn vai trò và cửa hàng nhân viên được làm việc.',
+          'Đưa tên đăng nhập và mật khẩu cho nhân viên, nhắc họ đổi mật khẩu sau khi đăng nhập.',
+        ],
+      },
+      categories: {
+        title: 'Tạo nhóm hàng',
+        points: [
+          'Nhóm hàng giúp lọc và tìm hàng. Nhóm có thể lồng nhiều cấp.',
+          'Bỏ qua được nếu bạn nhập hàng từ Excel: nhóm chưa có sẽ được tạo theo file.',
+        ],
+      },
+      products: {
+        title: 'Thêm hàng hoá',
+        points: [
+          'Ít hàng thì bấm “Thêm hàng”. Nhiều hàng thì bấm “Nhập Excel”, điền theo file mẫu, chọn file, rồi bấm “Nhập … hàng” để ghi.',
+          'Giá vốn chỉ nhập được lúc thêm hàng, sau đó chỉ phiếu nhập kho làm thay đổi.',
+          'Cửa hàng nào bán giá khác thì sửa hàng và đặt ở mục “Giá theo cửa hàng”.',
+          'Đặt tồn tối thiểu để được báo khi hàng sắp hết.',
+        ],
+      },
+      openingStock: {
+        title: 'Khai tồn kho đang có',
+        points: [
+          'Đếm hàng thực tế trong từng kho, bấm “Tải file mẫu” và điền mã hàng, kho, số lượng, giá vốn.',
+          'Chọn file, xem lỗi từng dòng, rồi bấm “Nhập … dòng” thì tồn mới được ghi.',
+          'Mỗi hàng chỉ khai một lần cho mỗi kho. Kiểm tra file trước khi nhập: muốn làm lại phải huỷ cả phiếu rồi nhập lại mọi hàng trong phiếu, và giá vốn không tự trở về như cũ.',
+          'Kho chưa có tồn thì không bán được, trừ khi kho cho phép tồn âm.',
+        ],
+      },
+      debtSettings: {
+        title: 'Đặt hạn mức nợ và giờ báo cáo',
+        points: [
+          'Hạn mức nợ mặc định ban đầu là 0đ, nghĩa là chưa cho ai mua nợ. Đặt mức trước khi thêm khách.',
+          'Khách đã có giữ hạn mức cũ; muốn đổi thì sửa từng khách.',
+          'Nếu dùng bot Telegram, chọn giờ gửi báo cáo cuối ngày.',
+        ],
+      },
+      sale: {
+        title: 'Bán một đơn hàng',
+        points: [
+          'Quét mã vạch hoặc gõ tên, mã hàng rồi chọn. Quét lại cùng mã thì tăng số lượng.',
+          'Sửa số lượng, đơn giá, giảm giá nếu cần.',
+          'Khách trả đủ tiền mặt thì để trống “Tiền khách đưa”, hoặc nhập số khách đưa để xem tiền thừa. Chuyển khoản thì nhập vào ô chuyển khoản.',
+          'Bấm “Thanh toán (F9)”, sau đó in hoá đơn khổ K80 hoặc A5.',
+          'Mất mạng khi đang lưu thì bấm “Gửi lại (F9)”: đơn không bị lưu trùng. Đừng tải lại trang hay nhập lại đơn.',
+        ],
+      },
+      debtSale: {
+        title: 'Bán nợ cho khách',
+        points: [
+          'Trên màn hình bán hàng, chọn khách hoặc thêm nhanh khách mới có tên và số điện thoại.',
+          'Nhập số tiền khách đưa ít hơn tổng tiền (đưa 0đ thì nhập 0). Phần thiếu được ghi nợ.',
+          'Vượt hạn mức nợ thì chỉ quản trị cho qua được.',
+        ],
+      },
+      collect: {
+        title: 'Thu nợ',
+        points: [
+          'Mở tab “Đang nợ”, bấm nút thu nợ ở dòng của khách, nhập số tiền, chọn Tiền mặt hoặc Chuyển khoản rồi bấm “Thu tiền”.',
+          'Phiếu thu không huỷ được, nên kiểm tra số tiền và hình thức trước khi bấm.',
+          'Không chọn hoá đơn thì tiền trừ vào hoá đơn cũ nhất trước. Thu xong in được phiếu thu.',
+          'Muốn nhắc nợ thì bấm nút nhắc qua Zalo, bấm “Sao chép và mở Zalo”, dán tin vào khung chat rồi gửi. Khách không có số điện thoại thì không nhắc được.',
+        ],
+      },
+      returns: {
+        title: 'Khách trả hàng',
+        points: [
+          'Mở Lịch sử bán hàng, xem hoá đơn gốc rồi bấm “Trả hàng”. Không thấy hoá đơn cũ thì đổi khoảng ngày (mặc định là tháng này).',
+          'Nhập số lượng trả, chọn cách hoàn tiền rồi bấm “Lưu phiếu trả”.',
+          'Hàng trả được cộng lại kho. Hoá đơn còn nợ thì trừ vào nợ trước, phần còn lại hoàn cho khách.',
+          'Nhân viên chỉ trả được hoá đơn do mình lập.',
+        ],
+      },
+      importGoods: {
+        title: 'Nhập hàng mua về',
+        points: [
+          'Bấm “Tạo phiếu nhập”, chọn kho, thêm hàng với số lượng và giá nhập.',
+          'Chưa xong thì “Lưu nháp”. Bấm “Hoàn thành phiếu” mới cộng tồn và tính lại giá vốn.',
+          'Kiểm tra giá nhập trước khi hoàn thành: để 0đ sẽ kéo giá vốn xuống.',
+        ],
+      },
+      moveGoods: {
+        title: 'Xuất bỏ và chuyển kho',
+        points: [
+          'Hàng hỏng, dùng nội bộ, trả nhà cung cấp hoặc kiểm kê thiếu: bấm “Tạo phiếu xuất”.',
+          'Đưa hàng giữa hai kho hoặc hai cửa hàng: bấm “Tạo phiếu chuyển kho”.',
+          'Phiếu xuất và chuyển kho không có bản nháp: bấm “Xuất kho” hoặc “Chuyển kho” là tồn đổi ngay.',
+        ],
+      },
+      today: {
+        title: 'Xem tình hình hôm nay',
+        points: [
+          'Trang Tổng quan cho biết doanh thu, số hoá đơn hôm nay, tổng nợ phải thu và hàng sắp hết.',
+          'Nhân viên chỉ thấy doanh thu và hoá đơn do mình lập; tổng nợ là của mọi cửa hàng.',
+          'Lịch sử bán hàng xem lại và in lại hoá đơn.',
+        ],
+      },
+      stock: {
+        title: 'Xem tồn kho',
+        points: ['Xem số còn trong các kho của cửa hàng và những hàng sắp hết.'],
+      },
+      reports: {
+        title: 'Xem tồn kho và báo cáo',
+        points: [
+          'Xem tồn hiện tại, hàng sắp hết, xuất – nhập – tồn, doanh thu, lãi gộp và công nợ.',
+          'Tồn hiện tại và các báo cáo theo kỳ xuất được ra file Excel.',
+          'Muốn biết một hàng đã vào ra thế nào, mở Hàng hoá rồi bấm nút thẻ kho.',
+        ],
+      },
+      mistakes: {
+        title: 'Khi làm sai',
+        points: [
+          'Chứng từ đã lưu không sửa được. Hoá đơn, phiếu trả, phiếu nhập, xuất, chuyển kho thì quản trị huỷ được rồi lập cái mới.',
+          'Phiếu thu nợ và phiếu điều chỉnh nợ không huỷ được. Thu nhầm thì báo quản trị lập phiếu điều chỉnh nợ.',
+          'Hoá đơn đã thu nợ hoặc đã điều chỉnh giảm nợ thì không huỷ được. Hoá đơn có phiếu trả thì phải huỷ phiếu trả trước.',
+          'Nhân viên bán nhầm thì báo quản trị, kèm số hoá đơn.',
+        ],
+      },
+    },
   },
   // Nội dung trang Hướng dẫn: quy tắc nghiệp vụ (docs/spec/) viết lại cho người dùng. Đổi quy tắc thì sửa ở đây.
   guide: {
