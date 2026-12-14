@@ -8,6 +8,7 @@ const LOGIN_URL = /\/login\/$/
 // Thứ tự theo nhóm nghiệp vụ trong features/shell/nav.ts.
 const ADMIN_MENU = [
   t.nav.dashboard,
+  t.nav.gettingStarted,
   t.nav.pos,
   t.nav.sales,
   t.nav.customers,
@@ -17,7 +18,15 @@ const ADMIN_MENU = [
   t.nav.stores,
   t.nav.settings,
 ]
-const USER_MENU = [t.nav.dashboard, t.nav.pos, t.nav.sales, t.nav.customers, t.nav.products, t.nav.reports]
+const USER_MENU = [
+  t.nav.dashboard,
+  t.nav.gettingStarted,
+  t.nav.pos,
+  t.nav.sales,
+  t.nav.customers,
+  t.nav.products,
+  t.nav.reports,
+]
 
 const menuLinks = (page: Page) => page.getByRole('navigation', { name: t.nav.label }).getByRole('link')
 const heading = (page: Page, name: string) => page.getByRole('heading', { level: 1, name })

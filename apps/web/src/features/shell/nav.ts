@@ -1,6 +1,7 @@
 import type { CurrentUser } from '@kimhuyhoang/shared'
 import {
   ArrowLeftRight,
+  BookOpen,
   ChartColumn,
   History,
   LayoutDashboard,
@@ -26,6 +27,13 @@ export interface NavItem {
 /** Vai trò theo bảng màn hình ở docs/spec/05-man-hinh.md. Chỉ để dễ dùng; quyền thật nằm ở API. */
 const NAV_ITEMS: NavItem[] = [
   { href: '/', label: t.nav.dashboard, icon: LayoutDashboard, adminOnly: false, group: 'overview' },
+  {
+    href: '/getting-started',
+    label: t.nav.gettingStarted,
+    icon: BookOpen,
+    adminOnly: false,
+    group: 'overview',
+  },
   { href: '/pos', label: t.nav.pos, icon: ShoppingCart, adminOnly: false, group: 'sales' },
   { href: '/sales', label: t.nav.sales, icon: History, adminOnly: false, group: 'sales' },
   { href: '/customers', label: t.nav.customers, icon: Users, adminOnly: false, group: 'sales' },

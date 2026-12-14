@@ -10,6 +10,7 @@ import { Switch } from '../../../components/ui/switch'
 import { t } from '../../../i18n/vi'
 import { useStoredString } from '../../../lib/use-stored-string'
 import { useCurrentUser } from '../../auth/queries'
+import { GettingStartedInvite } from '../../getting-started/components/GettingStartedInvite'
 import { lowStockColumns } from '../../stock-report/components/StockColumns'
 import { LOW_STOCK_HREF } from '../../stock-report/links'
 import { useDashboard } from '../queries'
@@ -20,7 +21,8 @@ const text = t.dashboard
 
 /** Số liệu nhanh trong ngày; Admin xem thêm so sánh giữa các cửa hàng. */
 export function DashboardView() {
-  const isAdmin = useCurrentUser().data?.role === 'ADMIN'
+  const user = useCurrentUser().data
+  const isAdmin = user?.role === 'ADMIN'
   const { data, error, refetch } = useDashboard()
   const [view, setView] = useStoredString('dashboard-revenue-view', 'gross')
   const deductReturns = view === 'net'
@@ -40,6 +42,7 @@ export function DashboardView() {
           />
         }
       />
+      {user && <GettingStartedInvite userId={user.id} />}
       {error && <LoadError error={error} onRetry={() => void refetch()} />}
       {!data && !error && <Loading />}
       {data && (
